@@ -1,0 +1,47 @@
+// filepath: /Users/jrsarath/Documents/GitHub/aura-ota/src/http/ota.http
+# baseURL
+@baseURL = http://localhost:3000
+
+###
+# Download latest firmware for a device hardware revision (serves latest for that revision)
+# Checks to perform on response:
+# - Status: 200
+# - Content-Type: application/octet-stream
+# - Content-Disposition: attachment; filename="..."
+# - X-Device-HW-Revision header present
+GET {{ baseURL }}/aura/climate/rev1
+Accept: application/octet-stream
+User-Agent: TestClient/1.0
+
+###
+# Download a specific firmware filename for a hardware revision: /aura/:device/:hardwareRevision/:filename
+GET {{ baseURL }}/aura/climate/rev1/firmware-rev1.bin
+Accept: application/octet-stream
+
+###
+# List available hardware revisions and firmware files for a device
+GET {{ baseURL }}/aura/climate/versions
+Accept: application/json
+
+###
+# Download latest and simulate a client IP via X-Forwarded-For header (proxies)
+GET {{ baseURL }}/aura/climate/rev1
+X-Forwarded-For: 203.0.113.5
+User-Agent: OTA-Device/2.0
+
+###
+# Expect 404 when device/hardware revision has no firmware available
+GET {{ baseURL }}/aura/unknown-device/revX
+
+###
+# Expect 404 when requesting a specific filename that doesn't exist for the hardware revision
+GET {{ baseURL }}/aura/climate/rev1/nonexistent-firmware.bin
+
+###
+# Helpful curl example (outside REST client): download latest and save to file
+# curl -v -o firmware.bin "{{ baseURL }}/aura/climate/rev1"
+
+###
+# Notes:
+# - The server will asynchronously log downloads; check server logs or DB for download entries.
+# - If you want to test logging behavior, include a User-Agent and X-Forwarded-For header.
