@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
+import { RATE_LIMIT_ADMIN_PER_MINUTE, RATE_LIMIT_DEVICE_PER_MINUTE } from '@config';
 import { AuthenticatedRequest } from '@common/interfaces/auth.interface';
 import { HttpException } from '@common/exceptions/http.exception';
 import { SlidingWindowRateLimiter } from '@utils/rate-limit';
 import { getClientIp } from '@utils/request.util';
 
 /**
- * Rate limiting for the admin API.
+ * Rate limiting for the admin API and for the device-facing OTA endpoints.
  *
  * Limits are per process (see docs/webui-design.md §3). Login is limited on two axes: by source IP to
  * blunt distributed guessing, and by IP+account to bound damage to a single credential. The login path
@@ -14,6 +15,10 @@ import { getClientIp } from '@utils/request.util';
  *
  * A rejected request is not counted, so a client that backs off is not penalised for the retries it
  * already made.
+ *
+ * `adminApiLimiter` and `deviceApiLimiter` are mounted on their path prefixes by `configurePlatform`, so
+ * they cover every route under `/api/admin` and `/aura` — including unmatched paths. The limiters here
+ * are the only two that may be disabled (limit 0 means "do not mount").
  */
 
 const FIFTEEN_MINUTES = 15 * 60_000;
@@ -21,10 +26,19 @@ const ONE_MINUTE = 60_000;
 
 export const loginIpLimiter = new SlidingWindowRateLimiter({ limit: 30, windowMs: FIFTEEN_MINUTES });
 export const loginAccountLimiter = new SlidingWindowRateLimiter({ limit: 10, windowMs: FIFTEEN_MINUTES });
-export const adminApiLimiter = new SlidingWindowRateLimiter({ limit: 300, windowMs: ONE_MINUTE });
+
+/** Every dashboard request, keyed by client IP. */
+export const adminApiLimiter = new SlidingWindowRateLimiter({ limit: RATE_LIMIT_ADMIN_PER_MINUTE, windowMs: ONE_MINUTE });
+
+/**
+ * Every `/aura` request, keyed by client IP. Mounted only when `RATE_LIMIT_DEVICE_PER_MINUTE` is set to a
+ * positive number; the default is deliberately loose so a NAT'd fleet is never throttled.
+ */
+export const deviceApiLimiter = new SlidingWindowRateLimiter({ limit: RATE_LIMIT_DEVICE_PER_MINUTE, windowMs: ONE_MINUTE });
+
 export const signingLimiter = new SlidingWindowRateLimiter({ limit: 20, windowMs: ONE_MINUTE });
 
-const ALL_LIMITERS = [loginIpLimiter, loginAccountLimiter, adminApiLimiter, signingLimiter];
+const ALL_LIMITERS = [loginIpLimiter, loginAccountLimiter, adminApiLimiter, deviceApiLimiter, signingLimiter];
 
 /** Test seam: clears every limiter's state. */
 export const resetAllLimiters = (): void => {

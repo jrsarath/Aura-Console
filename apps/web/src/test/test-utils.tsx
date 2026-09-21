@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AppProviders } from '@/components/providers/app-providers';
-import type { Capability, SafeUser } from '@/types/api';
+import type { Capability, FirmwareRecord, SafeUser } from '@/types/api';
 
 /**
  * Test harness.
@@ -61,6 +61,18 @@ export const makeUser = (overrides: Partial<SafeUser> = {}): SafeUser => ({
   status: 'active',
   lastLoginAt: new Date('2026-01-01T10:00:00.000Z').toISOString(),
   createdAt: new Date('2025-12-01T10:00:00.000Z').toISOString(),
+  ...overrides,
+});
+
+export const makeFirmware = (overrides: Partial<FirmwareRecord> = {}): FirmwareRecord => ({
+  id: 'firmware-1',
+  relativePath: 'aura-sensor/rev-c/aura-1.4.2.bin',
+  device: 'aura-sensor',
+  hardwareRevision: 'rev-c',
+  filename: 'aura-1.4.2.bin',
+  size: 1024,
+  modifiedAt: new Date('2026-01-01T10:00:00.000Z').toISOString(),
+  signature: null,
   ...overrides,
 });
 

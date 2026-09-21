@@ -1,17 +1,17 @@
 import { existsSync } from 'fs';
-import { Dirent } from 'fs';
-import { readdir, stat } from 'fs/promises';
-import { join } from 'path';
+import { stat } from 'fs/promises';
 import { FIRMWARE_DIR } from '@config';
 import { HttpException } from '@common/exceptions/http.exception';
 import { logger } from '@utils/logger';
 import { resolveBaseDir, resolveRelativeWithinBase } from '@utils/safe-path';
+import { scanFirmwareTree } from '@utils/firmware-tree';
 import { byVersionDescending } from '@utils/version';
 
 /**
  * Read model over the on-disk firmware tree.
  *
- * Layouts supported (identical to `OTAService`, so the dashboard and `/aura` agree):
+ * Layouts supported (identical to `OTAService`, because both now walk the tree with
+ * `@utils/firmware-tree`):
  *   firmwares/<device>/<hardwareRevision>/*.bin   preferred
  *   firmwares/<device>/*.bin                      legacy, hardwareRevision = null
  *
@@ -19,11 +19,10 @@ import { byVersionDescending } from '@utils/version';
  * firmware root). Absolute server paths never reach the browser, and the identifier stays stable if
  * the firmware root moves between hosts.
  *
- * The `logs` directory that `OTAService` writes download logs into lives inside the firmware root, so
- * it is explicitly skipped rather than presented as a device.
+ * The `logs` directory that the OTA service writes download logs into lives inside the firmware root,
+ * so it is skipped rather than presented as a device.
  */
 
-const LOG_DIRECTORY_NAME = 'logs';
 const MAX_ID_LENGTH = 4096;
 
 export interface FirmwareRecord {
@@ -186,71 +185,16 @@ export default class FirmwareInventoryService {
   private async scan(): Promise<FirmwareRecord[]> {
     if (!existsSync(this.baseDir)) return [];
 
-    let deviceEntries: Dirent[];
-    try {
-      deviceEntries = await readdir(this.baseDir, { withFileTypes: true });
-    } catch (error) {
-      logger.error(`Failed to read firmware directory ${this.baseDir}: ${error}`);
-      return [];
-    }
+    const files = await scanFirmwareTree(this.baseDir);
 
-    const records: FirmwareRecord[] = [];
-
-    for (const deviceEntry of deviceEntries) {
-      if (!deviceEntry.isDirectory()) continue;
-      if (deviceEntry.name === LOG_DIRECTORY_NAME || deviceEntry.name.startsWith('.')) continue;
-
-      const device = deviceEntry.name;
-      const deviceDir = join(this.baseDir, device);
-
-      let children: Dirent[];
-      try {
-        children = await readdir(deviceDir, { withFileTypes: true });
-      } catch (error) {
-        logger.error(`Failed to read device directory ${device}: ${error}`);
-        continue;
-      }
-
-      for (const child of children) {
-        if (child.name.startsWith('.')) continue;
-
-        if (child.isFile()) {
-          if (!child.name.toLowerCase().endsWith('.bin')) continue;
-          const record = await this.describe(`${device}/${child.name}`, join(deviceDir, child.name));
-          if (record) records.push(record);
-          continue;
-        }
-
-        if (!child.isDirectory()) continue;
-
-        const revision = child.name;
-        const revisionDir = join(deviceDir, revision);
-
-        let files: Dirent[];
-        try {
-          files = await readdir(revisionDir, { withFileTypes: true });
-        } catch (error) {
-          logger.error(`Failed to read revision directory ${device}/${revision}: ${error}`);
-          continue;
-        }
-
-        for (const file of files) {
-          if (!file.isFile() || file.name.startsWith('.')) continue;
-          if (!file.name.toLowerCase().endsWith('.bin')) continue;
-
-          const record = await this.describe(`${device}/${revision}/${file.name}`, join(revisionDir, file.name));
-          if (record) records.push(record);
-        }
-      }
-    }
-
-    return records.sort((a, b) => {
-      if (a.device !== b.device) return a.device.localeCompare(b.device);
-
-      const revisionOrder = byVersionDescending(a.hardwareRevision, b.hardwareRevision);
-      if (revisionOrder !== 0) return revisionOrder;
-
-      return a.filename.localeCompare(b.filename);
-    });
+    return files.map(file => ({
+      id: this.encodeFirmwareId(file.relativePath),
+      relativePath: file.relativePath,
+      device: file.device,
+      hardwareRevision: file.hardwareRevision,
+      filename: file.filename,
+      size: file.size,
+      modifiedAt: file.modifiedAt,
+    }));
   }
 }

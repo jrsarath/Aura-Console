@@ -6,7 +6,9 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import hpp from 'hpp';
 import morgan from 'morgan';
-import { CREDENTIALS, LOG_FORMAT, NODE_ENV, ORIGIN, TRUST_PROXY } from '@config';
+import { CREDENTIALS, LOG_FORMAT, NODE_ENV, ORIGIN, RATE_LIMIT_ADMIN_PER_MINUTE, RATE_LIMIT_DEVICE_PER_MINUTE, TRUST_PROXY } from '@config';
+import { adminApiLimiter, deviceApiLimiter } from '@common/rate-limit';
+import { rateLimitMiddleware } from '@common/middleware/rate-limit.middleware';
 import { requestContext } from '@common/middleware/request-context.middleware';
 import { logger, stream } from '@utils/logger';
 
@@ -66,6 +68,22 @@ export const configurePlatform = (app: NestExpressApplication): void => {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
   app.use(cookieParser());
+
+  // Rate limiting is installed last so that a rejected request still carries the security headers applied
+  // above. Prefix mounts cover every route beneath them — and unmatched paths, which is where probing
+  // traffic ends up. A limit of 0 disables the limiter entirely; see the config comments for why the
+  // device limit is far looser than the admin one, and why a NAT'd fleet depends on TRUST_PROXY.
+  if (RATE_LIMIT_ADMIN_PER_MINUTE > 0) {
+    app.use('/api/admin', rateLimitMiddleware({ limiter: adminApiLimiter, name: 'admin-api' }));
+  } else {
+    logger.warn('Admin API rate limiting is disabled (RATE_LIMIT_ADMIN_PER_MINUTE=0).');
+  }
+
+  if (RATE_LIMIT_DEVICE_PER_MINUTE > 0) {
+    app.use('/aura', rateLimitMiddleware({ limiter: deviceApiLimiter, name: 'device-ota' }));
+  } else {
+    logger.warn('Device OTA rate limiting is disabled (RATE_LIMIT_DEVICE_PER_MINUTE=0).');
+  }
 };
 
 /**

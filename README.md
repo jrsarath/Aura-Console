@@ -24,6 +24,23 @@ packages/contracts   Types shared by both applications (roles, capabilities, res
 
 Tasks are orchestrated by Turborepo, so `--filter` and caching apply to everything below.
 
+## Architecture at a glance
+
+| Concern | Where it lives | Notes |
+| --- | --- | --- |
+| Frontend | `apps/web` | Vite + React + TypeScript SPA (TanStack Query, shadcn/ui), built to `apps/web/dist` and served by the API at `/admin` |
+| Backend | `apps/api` | NestJS 10 on Express 4, one process. Device API, admin API and signing |
+| Shared types | `packages/contracts` | Types only, no build step. The dashboard imports it, so dropping an API field is a compile error rather than an empty cell |
+| Authentication | `apps/api/src/modules/auth` | Opaque session tokens — only the SHA-256 digest is stored — in `HttpOnly`, `SameSite=Strict` cookies, plus a session-bound CSRF token on mutating requests and scrypt password hashing. No JWT, no external IdP |
+| RBAC | `apps/api/src/utils/rbac.ts` | Roles `viewer` / `operator` / `admin` map to capabilities, enforced per route by `CapabilityGuard` (fails closed). The dashboard only hides what you cannot do |
+| Firmware storage | `apps/api/firmwares/` | Derived from the filesystem on every read — no registration step. Paths are resolved through `apps/api/src/utils/safe-path.ts` and walked by `firmware-tree.ts` |
+| Signing | `apps/api/src/modules/signing` | Detached ECDSA P-256 `.sig` beside the artifact; PKCS#8 key read from `SIGNING_KEY_PATH` and never returned, logged or audited |
+| OTA transport | `GET /aura/**` | Plain HTTP download, unauthenticated by design for ESP32 compatibility — see the security model below |
+| Logging | three stores | Application (winston → `LOG_DIR`), audit (`AuditLog` collection), OTA/download (text log under `firmwares/logs/` plus `Download` records). Kept separate on purpose — [docs/webui-design.md](docs/webui-design.md) §4.7 |
+| Testing | Jest + supertest + `mongodb-memory-server` (API), Vitest + Testing Library (dashboard) | `npm test` runs both. Integration suites start their own ephemeral `mongod`, so no local MongoDB is needed for tests |
+| Deployment | PM2 (`apps/api/ecosystem.config.js`) behind nginx | [`docs/webui-design.md`](docs/webui-design.md) §10 and `AGENTS.md` §11 |
+| CI | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Node 20: lint → typecheck → API unit → API integration → dashboard tests → build |
+
 ## Getting started
 
 ```bash
@@ -68,12 +85,9 @@ npm run signing:generate-key            # generate the firmware signing key
 npm run deploy:prod                     # build, then start under PM2
 ```
 
-Firmware binaries live in `apps/api/firmwares/<device>/<hardwareRevision>/*.bin`. To see what the server
-would register without writing to the database:
-
-```bash
-npx ts-node -r tsconfig-paths/register apps/api/src/scripts/register-firmware.ts --dry-run
-```
+Firmware binaries live in `apps/api/firmwares/<device>/<hardwareRevision>/*.bin`. Drop a new `.bin` in the
+right directory and it appears in the dashboard and on `/aura` immediately — the inventory is derived from
+the filesystem on every read, and files are addressed by an opaque id rather than by path.
 
 ## Serving a device
 
@@ -98,6 +112,14 @@ and ship or mount `apps/web/dist`.
 
 ## Security notes
 
+- **`/aura/**` is unauthenticated by design.** Devices in the field have no credential to present and the
+  contract must not change, so this endpoint is hardened instead of gated: every URL parameter is
+  validated, the resolved file has to stay inside `FIRMWARE_DIR` (symlinks included, checked after
+  `realpath`), malformed and absolute paths are rejected, responses never disclose filesystem paths, and a
+  per-IP device limit (`RATE_LIMIT_DEVICE_PER_MINUTE`, default 600/min) bounds probing. Rejections are
+  logged. **There is no device authentication today** — device identity and authenticated OTA are a later
+  pass; nothing in this repository should be read as claiming otherwise. Details:
+  [`docs/webui-design.md`](docs/webui-design.md) §4.6.
 - Sessions are opaque tokens; only their SHA-256 digest is stored. Cookies are `HttpOnly`, `SameSite=Strict`
   and `Secure` in production.
 - Mutating admin requests require a CSRF token bound to the session, and are origin-checked.
@@ -106,4 +128,12 @@ and ship or mount `apps/web/dist`.
 - Passwords are hashed with scrypt at OWASP parameters and never leave the browser in any persisted form.
 - The firmware signing key is read from `SIGNING_KEY_PATH` (gitignored) and never returned, logged or
   written to an audit row. `docs/webui-design.md` §8 describes exactly what is and is not signed.
-- `.env.*.local` files are tracked in this repository and must not contain real secrets.
+- `.env.*.local` files are tracked in this repository and must not contain real secrets — they are
+  configuration templates, and deploy-time values arrive through the process environment, which dotenv
+  never overrides. Any other `.env*` file is gitignored.
+- Download records keep a small allowlist of diagnostic request headers (`Accept`, `Accept-Encoding`,
+  `Content-Type`, `Range`, `If-None-Match`, `X-Request-Id`) rather than the full header set, so
+  `Authorization`, cookies and browser fingerprinting headers are never persisted.
+- Retention windows (`OTA_LOG_RETENTION_DAYS`, `DOWNLOAD_RECORD_RETENTION_DAYS`, `AUDIT_LOG_RETENTION_DAYS`)
+  are configurable and disabled by default; nothing is deleted automatically yet —
+  [`docs/webui-design.md`](docs/webui-design.md) §4.7.

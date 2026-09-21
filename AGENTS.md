@@ -76,6 +76,10 @@ npx turbo run dev --filter=@aura/web
 Inside `apps/api`: `npm run test:unit`, `npm run test:integration`, `npm run test:coverage`.
 Inside `apps/web`: `npm run test:watch`, `npm run test:coverage`.
 
+`test:unit` and `test:integration` are the two halves of `npm test` and the two that CI runs, so a new API
+suite belongs in `src/tests/unit/` or `src/tests/integration/` — a file left directly under `src/tests/`
+would pass locally and never run in CI.
+
 Operations (from the root; each forwards to the API workspace):
 
 ```bash
@@ -102,12 +106,9 @@ ephemeral instance, so `npm test` works on a clean machine (the first run downlo
 caches it). Full stack: `docker compose up` — the API listens on container port 3000, published on host
 port **9000**, and receives `DB_HOST=mongo`.
 
-Firmware metadata scan (see caveats in §10):
-
-```bash
-npx ts-node -r tsconfig-paths/register apps/api/src/scripts/register-firmware.ts --dry-run
-npx ts-node -r tsconfig-paths/register apps/api/src/scripts/register-firmware.ts --device=climate
-```
+Firmware metadata: there is no registration step. The inventory is derived from the filesystem on every
+read (see §10), so adding or removing a `.bin` under `apps/api/firmwares/<device>/<hardwareRevision>/` is
+the whole workflow.
 
 ## 4. Request / data flow
 
@@ -215,6 +216,13 @@ Platform middleware (`bootstrap/configure-platform.ts`, runs before routing):
 `requestContext` (correlation id) → `morgan` → `cors` (scoped to `/aura`) → `hpp` → `helmet` →
 `compression` → `express.json` (1 MiB) → `urlencoded` (1 MiB) → `cookieParser`
 
+Then the two prefix limiters, mounted with `forRoutes` at the end of `configurePlatform` so they see the
+final path: `adminApiLimiter` on `api/admin` and `deviceApiLimiter` on `aura`
+(`common/middleware/rate-limit.middleware.ts`). Each is a per-IP sliding window read from configuration at
+construction time; a limit of `0` means the limiter is **not mounted at all**. The limiter sits on the
+prefix — not on individual handlers — so a route added later is covered by default instead of silently
+escaping the quota.
+
 Admin chain (`AuthModule.configure`, middleware because it must cover **unregistered** paths):
 
 `SessionMiddleware` (resolve the session cookie → `req.auth`; clears stale cookies, 401 on failure) →
@@ -269,12 +277,70 @@ thrown. It writes an ISO-timestamped line to `firmwares/logs/<device>.log` and c
 document (`device`, `hardwareRevision`, `filename`, `clientIp`, `userAgent`, `headers`, `size`,
 `durationMs`, `status`, `errorMessage`).
 
+Two things about that path are deliberate and must not regress:
+
+- **`headers` is an allowlist, not the raw header set.** `pickDiagnosticHeaders` in
+  `@utils/request.util` keeps `accept`, `accept-encoding`, `content-type`, `range`, `if-none-match` and
+  `x-request-id` (values truncated to 200 chars). `Authorization`, `Cookie` and the browser-fingerprinting
+  headers are never persisted. Adding a field to that list is a data-protection decision.
+- **The log file name is contained.** `<device>` has already passed `assertSafePathSegment` and the log
+  directory itself comes from `resolveDirectoryWithinBase`, so a device name can neither escape
+  `firmwares/logs/` nor append to an unrelated file.
+
+### Device-facing `/aura/**` security model
+
+`/aura/**` is **unauthenticated on purpose**. Devices in the field poll it with whatever HTTP client the
+firmware ships, have no credential to present, and the URL contract cannot change without bricking the
+fleet — so the operator auth chain (session + CSRF) is deliberately *not* applied here. What protects the
+endpoint instead:
+
+| Control | Implementation |
+| --- | --- |
+| Parameter validation | `assertSafePathSegment` on device, hardware revision and filename: a single path component, no `.`/`..`, no leading dot, no `/`, `\\`, NUL or control characters, ≤ 64 chars. Rejected with `400`, no filesystem detail in the body |
+| Path containment | `resolveWithinBase` / `resolveDirectoryWithinBase` (`@utils/safe-path`): resolve the configured root, resolve the candidate, then `fs.realpath` it and require the result to stay inside the real root — which is what defeats symlink escapes. Missing/non-directory targets resolve to `null` and become `404`s |
+| Layout discovery | `scanFirmwareTree` (`@utils/firmware-tree`) walks non-hidden entries and only accepts `.bin` files, so probing cannot turn up a log, source file or unrelated extension |
+| Log-write containment | The per-device text log path is built from a validated segment under a contained directory, so a device name cannot append to an arbitrary file |
+| Rate limiting | `deviceApiLimiter` on the whole prefix (default 600/min per IP). Generous by design: a large fleet behind one NAT must not be blocked |
+| Error shape | `{ message }` with no absolute paths, no `errno`, no stack |
+| Monitoring | Every rejection is logged with the request id, client IP and raw path; successful downloads write the OTA log line and a `Download` record |
+
+**There is no device authentication.** Adding it (device identity, per-device credentials, signed
+manifests) is a later pass; nothing in the code or docs pretends otherwise.
+`src/tests/integration/ota-security.test.ts` is the regression suite — 44 cases covering raw-socket
+`../` and `%2e%2e` probes, absolute paths, NUL bytes, symlink escapes, log-write escapes and header
+minimisation. Any change to `safe-path.ts`, `firmware-tree.ts` or the OTA controller must keep it green.
+
+### Three log stores, kept separate
+
+| Store | What it is | Written by | Notes |
+| --- | --- | --- | --- |
+| Application log | winston, `join(__dirname, LOG_DIR)`, rotated by `LOG_MAX_FILES` | `bootstrap/logger` | process/HTTP diagnostics; not a security record |
+| Audit log | `AuditLog` MongoDB collection, append-only in application code | `AuditService`, called by the admin modules | who did what, with actor, IP, user agent, target and result. This is the security record |
+| Firmware download / OTA log | free-text `firmwares/logs/<device>.log` + `Download` documents | `OTAService.logDownload` | device-facing traffic. Deliberately *not* merged into the audit log: it is high-volume, unauthenticated and has a different retention story |
+
+Device diagnostics (telemetry pushed *from* devices) do **not** exist and are not part of this pass.
+
+Retention is expressed in configuration and enforced by nothing yet — no automatic deletion runs:
+
+| Variable | Default | Applies to |
+| --- | --- | --- |
+| `LOG_MAX_FILES` | 30 | winston rotation (the only existing pruning mechanism) |
+| `OTA_LOG_RETENTION_DAYS` | 0 = keep forever | `firmwares/logs/<device>.log` |
+| `DOWNLOAD_RECORD_RETENTION_DAYS` | 0 = keep forever | `Download` collection |
+| `AUDIT_LOG_RETENTION_DAYS` | 0 = keep forever | `AuditLog` collection |
+
+`@utils/retention` turns those into a policy object (`retentionPolicy`, `retentionWindow`, `retentionCutoff`,
+`describeRetention`) so a future deletion job — and the dashboard's explanation of it — cannot disagree
+about what a window means. Zero always means "keep", never "delete immediately".
+
 ## 8. Configuration
 
 `apps/api/src/config/index.ts` loads `.env.${NODE_ENV || 'development'}.local` at import time, so every
 module that imports `@config` depends on that side effect. Files present in `apps/api/`:
 `.env.development.local`, `.env.test.local`, `.env.production.local` — all three are **tracked in git**
-(the corresponding `.gitignore` lines are commented out). Do not add real secrets to them.
+(the corresponding `.gitignore` lines are commented out). They are configuration templates and contain no
+secrets: real values arrive through the process environment, and dotenv never overrides a variable that is
+already set. Any other `.env*` file is ignored. Do not add secrets to the tracked three.
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
@@ -282,9 +348,14 @@ module that imports `@config` depends on that side effect. Files present in `app
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE` | `database/index.ts` | composed into `mongodb://host:port/db` |
 | `DB_URI` | `database/index.ts` | takes precedence when set; used by tests and needed for Atlas/replica sets |
 | `LOG_FORMAT` | morgan | e.g. `dev` |
-| `LOG_DIR` | winston | resolved relative to the compiled module dir |
+| `LOG_DIR` | winston | default `../logs`, resolved relative to the compiled module dir |
+| `LOG_MAX_FILES` | winston | default 30; rotated file count |
+| `OTA_LOG_RETENTION_DAYS` | `OTAService` / `@utils/retention` | default 0 = keep forever; nothing deletes automatically yet |
+| `DOWNLOAD_RECORD_RETENTION_DAYS` | `@utils/retention` | default 0 = keep forever |
+| `AUDIT_LOG_RETENTION_DAYS` | `@utils/retention` | default 0 = keep forever |
+| `RATE_LIMIT_ADMIN_PER_MINUTE` | `adminApiLimiter` on `/api/admin` | default 300, per client IP; **0 disables the limiter entirely**. Login routes are inside this budget as well as their own |
+| `RATE_LIMIT_DEVICE_PER_MINUTE` | `deviceApiLimiter` on `/aura` | default 600, per client IP; device fleet traffic is chatty, keep it generous. 0 disables |
 | `ORIGIN`, `CREDENTIALS` | cors | `CREDENTIALS === 'true'`; CORS applies **only** to `/aura` |
-| `SECRET_KEY` | unused today | leftover from the starter; sessions use opaque tokens, not JWTs |
 | `FIRMWARE_DIR` | `@config` | optional, default `firmwares`; not present in `.env` files |
 | `SESSION_TTL_MINUTES` | session idle expiry | default 480 |
 | `SESSION_ABSOLUTE_TTL_HOURS` | session hard ceiling | default 24 |
@@ -373,9 +444,9 @@ that owns the behaviour, not here.
   asserts `/admin/` is served, so the failure cannot come back unnoticed.
 - Middleware path patterns must be given as **both** `api/admin` and `api/admin/*`
   (`AuthModule.configure`) or nested admin routes escape the auth chain.
-- `src/scripts/register-firmware.ts` imports `minimist`; it is declared as a devDependency now, but it
-  is only used by that script. Its header comment suggests `tsx`, which is not a dependency — use
-  `ts-node -r tsconfig-paths/register`.
+- `src/scripts/register-firmware.ts` used to import `minimist`; both are gone (the `Firmware` model was
+  never read by the application — firmware is discovered from disk — so the script only ever wrote rows
+  nothing consumed).
 - `@types/hpp` and `@types/compression` are built against a different Express request type. They are
   cast through `RequestHandler` with a comment saying why (`configure-platform.ts`); without the cast,
   `app.use(...)` fails overload resolution.
@@ -393,6 +464,13 @@ that owns the behaviour, not here.
 - `.env.development.local` ships `ORIGIN=*` together with `CREDENTIALS=true`. Browsers reject a wildcard
   origin on credentialled requests, so cross-origin device clients are effectively non-credentialled.
   Left as-is to avoid changing device-facing behaviour.
+- **`.gitignore` patterns are anchored, and that is deliberate.** An unanchored `logs`, `firmwares` or
+  `keys` also matches source directories — it had already silently excluded `apps/api/src/modules/logs/**`
+  and `apps/web/src/features/firmwares/**` from git while `LogsModule` imported them, so a fresh clone
+  could not compile. The rules are now `/logs/`, `/firmwares/`, `/keys/` at the repository root and
+  `/firmwares`, `/keys`, `/logs` inside `apps/api`. Adding an unanchored pattern whose name could also be a
+  directory name is how that comes back. Related: `.env.*.local` is ignored except for the three tracked
+  defaults, so a machine-specific env file cannot be committed by accident.
 - **Unmatched routes now return a JSON error body.** Express's `finalhandler` used to serve an HTML page
   (`Cannot GET /missing`) and replaced helmet's CSP with its own `default-src 'none'`; Nest's not-found
   path returns the exception filter's `{ message, requestId }` and leaves the application CSP in place.
@@ -430,3 +508,10 @@ that owns the behaviour, not here.
   will be attributed to the proxy.
 - Before serving the dashboard in production: `npm run build`, then set `COOKIE_SECURE=true`, a real
   `TRUST_PROXY` value, and a mode-0600 `SIGNING_KEY_PATH` outside version control.
+- **CI:** `.github/workflows/ci.yml` runs on every push and pull request — Node 20, `npm ci`, then lint →
+  typecheck → API unit tests → API integration tests → dashboard tests → `npm run build`. Integration
+  suites use `mongodb-memory-server`, so the workflow needs no MongoDB service; `~/.cache/mongodb-binaries`
+  is cached on the lockfile hash so the `mongod` download happens once per dependency change. The same six
+  commands run locally (`npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run test:integration`,
+  `npm test --workspace @aura/web`, `npm run build`) — run them before opening a PR, since a green local
+  `npm test` does **not** imply a green lint or build.

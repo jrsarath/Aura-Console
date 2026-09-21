@@ -2,7 +2,15 @@ import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync, symlinkSyn
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { HttpException } from '@common/exceptions/http.exception';
-import { hashFileSha256, isWithin, resolveBaseDir, resolveRelativeWithinBase } from '@utils/safe-path';
+import {
+  assertSafePathSegment,
+  hashFileSha256,
+  isWithin,
+  MAX_PATH_SEGMENT_LENGTH,
+  resolveBaseDir,
+  resolveDirectoryWithinBase,
+  resolveRelativeWithinBase,
+} from '@utils/safe-path';
 
 /**
  * Path containment is the boundary between an HTTP request and the filesystem, so these tests cover
@@ -25,6 +33,9 @@ describe('safe-path', () => {
 
     // A symlink inside the tree pointing outside it must not be followed.
     symlinkSync(join(outside, 'secret.bin'), join(base, 'escape.bin'));
+    // ...including when it points at an outside *directory*.
+    symlinkSync(outside, join(base, 'escape-dir'));
+    mkdirSync(join(outside, 'nested'), { recursive: true });
   });
 
   afterAll(() => {
@@ -113,6 +124,109 @@ describe('safe-path', () => {
 
     it('tolerates redundant separators and dot segments that stay inside', () => {
       expect(resolveRelativeWithinBase(base, './climate//2/./firmware.bin')).toBe(join(base, 'climate', '2', 'firmware.bin'));
+    });
+  });
+
+  describe('assertSafePathSegment', () => {
+    it('returns a legitimate single segment unchanged', () => {
+      for (const segment of ['climate', '2.0.0', 'firmware-1.0.0.bin', 'revA', '0']) {
+        expect(assertSafePathSegment(segment, 'Invalid device name')).toBe(segment);
+      }
+    });
+
+    it('rejects traversal, separators and absolute paths in every encoding that reaches a handler', () => {
+      const attempts = [
+        '..',
+        '.',
+        '../../etc/passwd',
+        'climate/../../etc',
+        'a/b',
+        '/etc/passwd',
+        'C:\\Windows',
+        '..\\..\\etc',
+        '..%2f..%2fetc',
+        '..%5c..%5cetc',
+        'x/..',
+        'x\\..',
+      ];
+
+      for (const attempt of attempts) {
+        expect(() => assertSafePathSegment(attempt, 'Invalid device name')).toThrow(HttpException);
+      }
+    });
+
+    it('treats a doubly-encoded traversal as an opaque name that resolves to nothing', () => {
+      // `%2e%2e%2fetc` only becomes `/etc` if something decodes it a second time. Express does not, so
+      // the value is a single (nonsensical) directory name — accepting it is safe, and this test pins
+      // that it can never reach outside the base even so.
+      const attempt = '%2e%2e%2fetc';
+
+      expect(assertSafePathSegment(attempt, 'Invalid device name')).toBe(attempt);
+      expect(resolveDirectoryWithinBase(base, attempt, 'Invalid device name')).toBeNull();
+      expect(() => resolveRelativeWithinBase(base, attempt)).toThrow(HttpException);
+    });
+
+    it('rejects control characters, NUL and hidden names', () => {
+      for (const attempt of ['climate\u0000', 'cli\nmate', '\u0007bell', '.hidden', '.env.production.local']) {
+        expect(() => assertSafePathSegment(attempt, 'Invalid device name')).toThrow(HttpException);
+      }
+    });
+
+    it('rejects empty, untrimmed, trailing-dot and over-long values', () => {
+      for (const attempt of ['', '   ', ' climate', 'climate ', 'climate.', 'a'.repeat(MAX_PATH_SEGMENT_LENGTH + 1)]) {
+        expect(() => assertSafePathSegment(attempt, 'Invalid device name')).toThrow(HttpException);
+      }
+
+      expect(assertSafePathSegment('a'.repeat(MAX_PATH_SEGMENT_LENGTH), 'Invalid device name')).toHaveLength(MAX_PATH_SEGMENT_LENGTH);
+    });
+
+    it('rejects non-string input', () => {
+      for (const attempt of [undefined, null, 42, {}, [], true]) {
+        expect(() => assertSafePathSegment(attempt, 'Invalid device name')).toThrow(HttpException);
+      }
+    });
+
+    it('reports the caller-supplied message and a 400 status', () => {
+      try {
+        assertSafePathSegment('..', 'Invalid firmware filename');
+        throw new Error('expected a rejection');
+      } catch (error) {
+        expect((error as HttpException).status).toBe(400);
+        expect((error as HttpException).message).toBe('Invalid firmware filename');
+        expect(JSON.stringify(error)).not.toContain('..');
+      }
+    });
+  });
+
+  describe('resolveDirectoryWithinBase', () => {
+    it('resolves a legitimate nested directory and accepts the base itself', () => {
+      expect(resolveDirectoryWithinBase(base, 'climate/2', 'Invalid device name')).toBe(join(base, 'climate', '2'));
+      expect(resolveDirectoryWithinBase(base, 'adir', 'Invalid device name')).toBe(join(base, 'adir'));
+    });
+
+    it('returns null for a target that does not exist or is not a directory', () => {
+      expect(resolveDirectoryWithinBase(base, 'ghost', 'Invalid device name')).toBeNull();
+      expect(resolveDirectoryWithinBase(base, 'top.bin', 'Invalid device name')).toBeNull();
+    });
+
+    it('rejects traversal and absolute paths rather than reporting them as missing', () => {
+      for (const attempt of ['../..', '../../etc', '/etc', outside, 'climate/../../..']) {
+        expect(() => resolveDirectoryWithinBase(base, attempt, 'Invalid device name')).toThrow(HttpException);
+      }
+    });
+
+    it('refuses a symlinked directory that escapes the base', () => {
+      expect(() => resolveDirectoryWithinBase(base, 'escape-dir', 'Invalid device name')).toThrow(HttpException);
+      expect(() => resolveDirectoryWithinBase(base, 'escape-dir/nested', 'Invalid device name')).toThrow(HttpException);
+    });
+
+    it('allows the base directory itself to be a symlink', () => {
+      // Mounting firmware from another volume is a legitimate deployment, so the comparison is made
+      // against the base's real path rather than against the configured string.
+      const linkedBase = join(outside, 'linked-base');
+      symlinkSync(join(base, 'climate'), linkedBase);
+
+      expect(resolveDirectoryWithinBase(linkedBase, '2', 'Invalid device name')).toBe(join(base, 'climate', '2'));
     });
   });
 

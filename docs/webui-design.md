@@ -165,13 +165,78 @@ production. `no-store` on API responses so operator data never lands in a shared
 
 ### 4.5 Rate limits (sliding window, per process)
 
-| Scope | Limit |
+| Scope | Limit | Configurable | Enforced by |
+| --- | --- | :-: | --- |
+| Login per IP + email | 10 / 15 min | no | `enforceRateLimit` inside the login handler, after validation |
+| Login per IP | 30 / 15 min | no | interceptor, before validation |
+| Account lockout | 5 failures → exponential lock (1, 2, 4 … 15 min cap) | no | `AuthService` |
+| Signing per user | 20 / min | no | `enforceRateLimit` in `SigningController` |
+| Admin API per IP | 300 / min | `RATE_LIMIT_ADMIN_PER_MINUTE` | `adminApiLimiter`, mounted on the `/api/admin` prefix |
+| Device API per IP (`/aura`) | 600 / min | `RATE_LIMIT_DEVICE_PER_MINUTE` | `deviceApiLimiter`, mounted on the `/aura` prefix |
+
+Both prefix limiters are mounted in `configurePlatform` (`common/middleware/rate-limit.middleware.ts`) and
+`0` disables one entirely. Two consequences are intentional and tested
+(`src/tests/integration/rate-limit.test.ts`):
+
+- **Login traffic is inside the admin budget too.** `/api/admin/auth/login` is under the `/api/admin`
+  prefix, so a login attempt charges the prefix counter *and* the two login counters. Configure the admin
+  limit well above the login budgets (the default 300 vs. 30/10 leaves plenty of headroom); if it is not,
+  the prefix limiter — not the login limiter — is what a human hits, and the response headers will say so.
+- **`/aura` is limited per IP, generously.** Fleet devices frequently share a NAT or a test rig, so a
+  failed download or a `404` polling loop must not be able to lock a site out. The limit exists to bound
+  scanning, not to shape normal traffic.
+
+`loginIpLimiter` and `loginAccountLimiter` are fixed in code rather than configurable: loosening a
+credential-stuffing control should be a code review, not an env change. The signing and login counters are
+per user/IP; the two prefix limiters are per client IP and, like all of the above, per process — with PM2
+running 2 instances the effective ceiling is up to 2× (§3, residual risks).
+
+### 4.6 Device-facing `/aura/**` security model
+
+The device contract is **unauthenticated**, and that is a deliberate compatibility decision rather than an
+oversight. Devices in the field run firmware that polls a fixed URL over plain HTTP; they hold no
+credential and cannot be given one without an OTA that changes the contract — which is precisely the
+system the endpoint serves. The operator auth chain (session, CSRF, capability guard) therefore does not
+apply here, and no *device* authentication exists yet. Device identity, per-device credentials and signed
+manifests are a later pass; until then the endpoint is protected by controls that do not require the
+device to change:
+
+| Control | Behaviour |
 | --- | --- |
-| Login per IP+email | 10 / 15 min |
-| Login per IP | 30 / 15 min |
-| Account lockout | 5 failures → exponential lock (1, 2, 4 … 15 min cap) |
-| Signing per user | 20 / min |
-| Admin API per user | 300 / min |
+| Input validation | `device`, `hardware` and `file` must each be a single path component (`assertSafePathSegment`): no `.`/`..`, no leading dot, no separators, no NUL/control characters, ≤ 64 characters. Violations return `400` |
+| Containment, not string munging | The configured root is resolved once, the candidate path is resolved, and the result is `realpath`-ed and required to remain inside the real root. This is what stops `../`, encoded traversal, absolute paths and symlinked directories; rejected values are never "cleaned up" and retried |
+| Extension and layout allowlist | Only non-hidden `.bin` files inside `firmwares/<device>/<hardwareRevision>/` or the legacy flat `firmwares/<device>/` are reachable. The dashboard's `logs/` directory is skipped |
+| Log-write containment | The per-device download log path is derived from a validated segment under a contained directory, so it cannot be redirected to an arbitrary file |
+| Rate limiting | `deviceApiLimiter`, 600/min per IP by default (§4.5) |
+| Error hygiene | `404 { message }`/`400 { message }` with no absolute path, `errno`, stack, or directory listing; unexpected paths fail identically to missing firmware, so the endpoint cannot be used to enumerate the filesystem |
+| Monitoring | Rejections are logged with request id, client IP and the raw path; accepted downloads write an OTA log line and a `Download` record |
+
+`src/tests/integration/ota-security.test.ts` is the regression suite: raw-socket `../`/`%2e%2e` probes
+(WHATWG-URL clients normalise dot segments before sending, so an ordinary supertest case would not test
+them), absolute paths, NUL bytes, traversal via device, hardware and filename, symlink escapes, log-write
+escapes, and an assertion that no response ever contains the out-of-tree sentinel file's contents.
+
+### 4.7 Log stores and retention
+
+Three stores with three different audiences, kept separate on purpose — merging them would give a
+high-volume, unauthenticated data source the same standing as the security record.
+
+| Store | Contents | Storage | Retention |
+| --- | --- | --- | --- |
+| Application | process, HTTP and error diagnostics (winston + morgan) | `LOG_DIR`, default `../logs` | `LOG_MAX_FILES` (default 30, the one active pruning mechanism) |
+| Audit | every login, mutation and privileged read: actor, IP, user agent, target, result | `AuditLog` collection | `AUDIT_LOG_RETENTION_DAYS`, default 0 = keep |
+| Firmware download / OTA | one text line per served firmware plus a structured `Download` document | `firmwares/logs/<device>.log` and the `Download` collection | `OTA_LOG_RETENTION_DAYS` / `DOWNLOAD_RECORD_RETENTION_DAYS`, both default 0 = keep |
+
+`Download` documents store a **fixed allowlist of request headers** — `accept`, `accept-encoding`,
+`content-type`, `range`, `if-none-match`, `x-request-id`, each truncated to 200 characters — not the raw
+header set. `Authorization`, cookies and browser-fingerprinting headers are never persisted; the same
+allowlist applies to the text log line.
+
+No deletion job exists yet, and adding one is not a small change: delete-by-age needs an owner, a schedule
+and an operator-visible statement of what disappears. What this pass added is the vocabulary —
+`@utils/retention` exposes `retentionPolicy` / `retentionWindow` / `retentionCutoff` / `describeRetention`,
+and `0` consistently means *keep forever*, never *delete immediately*. Device-driven telemetry/diagnostics
+is a separate future store and is **not** part of this design.
 
 ---
 
@@ -181,8 +246,7 @@ production. `no-store` on API responses so operator data never lands in a shared
 erDiagram
   User ||--o{ Session : "has"
   User ||--o{ AuditLog : "acts in"
-  Firmware ||--o{ Download : "served as"
-  Firmware ||--o{ Signature : "signed by"
+  User ||--o{ Signature : "signs"
 ```
 
 `User` — `email` (unique, lowercased), `name`, `passwordHash`, `role` (`admin|operator|viewer`),
@@ -200,7 +264,15 @@ erDiagram
 `signatureB64`, `artifactSha256`, `size`, `signedByUserId`, `createdAt`. Unique on
 `firmwareId+keyFingerprint`.
 
-`Firmware` / `Download` — existing models, unchanged apart from indexes used by new queries.
+`Download` — `device`, `hardwareRevision`, `filename`, `version`, `clientIp`, `userAgent`,
+`headers` (allowlisted diagnostics only, §4.7), `size`, `durationMs`, `status` (`success|failed`),
+`errorMessage`, `createdAt`.
+
+There is deliberately **no `Firmware` collection**. Firmware is the filesystem tree: the only persisted
+state is what was *done* to it (signatures, downloads). The previous `Firmware` model and its
+registration script were removed in this pass — nothing read the collection, the inventory is derived
+from disk, and the future firmware-release model will be designed from scratch rather than grown out of
+an unused table.
 
 Firmware identity in the API is an opaque **`firmwareId` = base64url(relative path)**. This keeps
 absolute server paths out of the browser and out of logs, and survives the firmware tree moving.
@@ -293,7 +365,8 @@ shaped for it.
 
 | Phase | Contents | Status |
 | --- | --- | --- |
-| 1 | Design, hardened serving, auth/session/RBAC/CSRF/rate-limit/audit, signing core, read-only dashboard, tests | **this iteration** |
+| 1 | Design, hardened serving, auth/session/RBAC/CSRF/rate-limit/audit, signing core, read-only dashboard, tests | **done** |
+| 1b | Foundation pass: `/aura` path containment + traversal regression suite, applied rate limiting, secret-free tracked config, header minimisation, retention vocabulary, shared filesystem walker, strict TypeScript, CI, architecture docs | **done** |
 | 2 | Firmware **upload** (size caps, checksum, quarantine, update-channel metadata), device actions |
 | 3 | **Secure Boot v2 signature blocks** validated on real ESP32 hardware; device attestation reporting |
 | 4 | Key rotation & multi-key trust sets; HSM/KMS-backed signer; hardware-backed operator MFA/WASM |
@@ -309,3 +382,63 @@ Open questions for review:
    per-file signatures?
 4. **Update channels** — should firmware be tagged `stable`/`beta` per device, and does
    `findLatest` need to become channel-aware?
+
+---
+
+## 10. Testing, CI and deployment
+
+### Test layout
+
+| Runner | Where | Scope |
+| --- | --- | --- |
+| Jest (`apps/api`) | `src/tests/unit/**` | pure units: `safe-path`, `firmware-tree`, `version`, `request.util`, `retention`, rate limiting, RBAC/contracts, `signing.service`, session middleware, guards, filter and pipe |
+| Jest + supertest (`apps/api`) | `src/tests/integration/**` | the real Nest application against a real HTTP socket and a real `mongodb-memory-server`: `index` (health), `ota`, `ota-security`, `admin-api`, `bootstrap`, `rate-limit` |
+| Vitest + Testing Library (`apps/web`) | `src/**/*.test.tsx` | login/session UI, protected routing, firmware pages, the signing dialog, error states |
+
+**Every API suite must live under `unit/` or `integration/`.** CI runs those two scripts rather than
+`jest` itself so a failure says which kind of test broke; a suite placed at `src/tests/*.test.ts` would run
+for `npm test` locally and be silently skipped in CI. The two scripts together are the full suite —
+`jest --listTests` should show the same files as `test:unit` plus `test:integration`.
+
+Integration suites own their database: each starts an ephemeral `mongod` via `mongodb-memory-server`, so
+`npm test` works on a clean machine and CI needs no MongoDB service. Two conventions matter when adding
+one:
+
+- **Environment before import.** `@config` reads `process.env` when it is imported, and dotenv never
+  overrides a value that is already set. Suites therefore pin their variables and then `require` the
+  bootstrap lazily, restoring the previous values on teardown (Jest reuses worker processes).
+- **Raw sockets for traversal.** WHATWG-URL clients normalise `..`/`%2e%2e` before the request leaves the
+  process, so `ota-security.test.ts` uses an `http.request({ path })` helper for those cases. A supertest
+  case would pass while testing nothing.
+
+The security suites are the ones to keep green when touching path handling: `ota-security.test.ts`
+(containment, log-write escapes, header allowlist, side effects) and `rate-limit.test.ts` (prefix budget
+coupling). Note that raising `ADMIN_LIMIT` in that suite is not cosmetic — with a limit below the login
+budget the *prefix* limiter answers first and the login assertions stop proving anything.
+
+### CI
+
+`.github/workflows/ci.yml` — one `verify` job on Node 20 with `npm ci`: lint → typecheck → backend unit
+tests → backend integration tests → frontend tests → build, with `concurrency.cancel-in-progress` and a
+25-minute cap. `~/.cache/mongodb-binaries` is cached on the lockfile hash so the `mongod` download is paid
+once per dependency change rather than per run. The workflow runs on every pull request; the `push`
+trigger is scoped to `main`.
+
+Run the same six commands locally before opening a PR — `npm run lint`, `npm run typecheck`,
+`npm run test:unit --workspace @aura/api`, `npm run test:integration --workspace @aura/api`,
+`npm run test --workspace @aura/web`, `npm run build`. A green `npm test` does not imply a green lint or
+build.
+
+### Deployment
+
+- **PM2** (`apps/api/ecosystem.config.js`): `prod` runs `dist/main.js` in cluster mode with **2 instances**,
+  `dev` runs `nest start --watch` in fork mode. Rate limits and the sliding-window store are per process,
+  so the effective limits are up to 2× the configured values — see §3.
+- **nginx** (`nginx.conf`) terminates TLS and proxies to the API with `X-Forwarded-*` and
+  `proxy_buffering off` (firmware streams must not be buffered to disk twice). `TRUST_PROXY` must match the
+  hop count or every client IP — audit rows *and* rate-limit buckets — becomes the proxy's address.
+- **Docker** (`Dockerfile`, `docker-compose.yml`) builds the API workspace from the repository root; the
+  dashboard is built separately and served from `apps/web/dist` by `WebUiModule`.
+- **Secrets.** The three tracked `.env.<env>.local` files are templates with no secret values; real values
+  are supplied through the process environment, which dotenv does not override. `SIGNING_KEY_PATH` and the
+  firmware tree live outside version control.

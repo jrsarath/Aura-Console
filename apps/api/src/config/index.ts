@@ -2,18 +2,32 @@ import { config } from 'dotenv';
 config({ path: `.env.${process.env.NODE_ENV || 'development'}.local` });
 
 export const CREDENTIALS = process.env.CREDENTIALS === 'true';
-export const { NODE_ENV, PORT, DB_HOST, DB_PORT, DB_DATABASE, SECRET_KEY, LOG_FORMAT, LOG_DIR, ORIGIN } = process.env;
+export const { NODE_ENV, PORT, DB_HOST, DB_PORT, DB_DATABASE, ORIGIN } = process.env;
+
+// `SECRET_KEY` used to be read here. It was never consumed — sessions are opaque random tokens, not
+// signed JWTs — yet a production-looking value for it sat in a committed `.env.production.local`. Both
+// are gone; see "Configuration and secrets" in README.md for how configuration reaches the process.
 
 // Directory (relative to project root) where firmware files are stored. Can be overridden by FIRMWARE_DIR env var.
 export const FIRMWARE_DIR = process.env.FIRMWARE_DIR || 'firmwares';
+
+/**
+ * Winston log directory. Relative to the compiled `utils/` folder when relative, which is what the
+ * shipped `../logs` assumes, so application logs land in `apps/api/logs` beside the source.
+ */
+export const LOG_DIR = process.env.LOG_DIR || '../logs';
+
+/** morgan access-log format. */
+export const LOG_FORMAT = process.env.LOG_FORMAT || 'combined';
 
 // ---------------------------------------------------------------------------
 // Admin web UI settings
 // ---------------------------------------------------------------------------
 
-const num = (value: string | undefined, fallback: number): number => {
+/** Reads a positive number from the environment, falling back when it is missing or unusable. `min` is 0 for settings where 0 disables the feature. */
+const num = (value: string | undefined, fallback: number, min = 1): number => {
   const parsed = Number(value);
-  return value !== undefined && value !== '' && Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+  return value !== undefined && value !== '' && Number.isFinite(parsed) && parsed >= min ? parsed : fallback;
 };
 
 /** Built SPA assets, served at /admin. Relative to the project root, like FIRMWARE_DIR. */
@@ -43,6 +57,48 @@ export const SIGNING_KEY_PASSPHRASE = process.env.SIGNING_KEY_PASSPHRASE || unde
 export const SCRYPT_COST = num(process.env.SCRYPT_COST, 2 ** 17);
 export const SCRYPT_BLOCK_SIZE = num(process.env.SCRYPT_BLOCK_SIZE, 8);
 export const SCRYPT_PARALLELIZATION = num(process.env.SCRYPT_PARALLELIZATION, 1);
+
+// ---------------------------------------------------------------------------
+// Log rotation and retention
+// ---------------------------------------------------------------------------
+
+/** Rotated application log files kept per level; winston prunes the oldest beyond this. */
+export const LOG_MAX_FILES = num(process.env.LOG_MAX_FILES, 30);
+
+/**
+ * Retention windows in days for the three log stores. `0` — the default — means "keep forever".
+ *
+ * Nothing deletes data on a schedule today. The values are validated and reported at start-up by
+ * `@utils/retention`, so the intended policy is visible to operators and a future purge job has a single
+ * place to read from. Application logs are rotating files rather than database rows, so their bound is
+ * `LOG_MAX_FILES` instead.
+ *
+ * Do not pick a default here without a project reason: silently discarding a device's download history is
+ * not a decision that belongs in a hardcoded constant.
+ */
+export const OTA_LOG_RETENTION_DAYS = num(process.env.OTA_LOG_RETENTION_DAYS, 0, 0);
+export const DOWNLOAD_RECORD_RETENTION_DAYS = num(process.env.DOWNLOAD_RECORD_RETENTION_DAYS, 0, 0);
+export const AUDIT_LOG_RETENTION_DAYS = num(process.env.AUDIT_LOG_RETENTION_DAYS, 0, 0);
+
+// ---------------------------------------------------------------------------
+// Rate limiting
+// ---------------------------------------------------------------------------
+
+/**
+ * Admin dashboard requests allowed per minute, per client IP. Applied to all of `/api/admin`; the login
+ * and signing endpoints keep their own tighter limits on top of it.
+ */
+export const RATE_LIMIT_ADMIN_PER_MINUTE = num(process.env.RATE_LIMIT_ADMIN_PER_MINUTE, 300, 0);
+
+/**
+ * Device-facing `/aura` requests allowed per minute, per client IP.
+ *
+ * Far more generous than the admin limit on purpose. A fleet usually reaches the server through a single
+ * NAT address, and every ESP32 that polls for an update is a separate request, so a limit tuned for human
+ * traffic would break real deployments. This is a saturation guard against a runaway or hostile client,
+ * not a way to ration legitimate firmware downloads. Set to 0 to disable it.
+ */
+export const RATE_LIMIT_DEVICE_PER_MINUTE = num(process.env.RATE_LIMIT_DEVICE_PER_MINUTE, 600, 0);
 
 /** Comma-separated list of allowed origins for admin mutations. Empty means same-origin only. */
 export const ADMIN_ALLOWED_ORIGINS = (process.env.ADMIN_ALLOWED_ORIGINS || '')

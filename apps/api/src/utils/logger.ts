@@ -2,7 +2,7 @@ import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import winston from 'winston';
 import winstonDaily from 'winston-daily-rotate-file';
-import { LOG_DIR } from '@config';
+import { LOG_DIR, LOG_MAX_FILES } from '@config';
 
 // logs dir
 const logDir: string = join(__dirname, LOG_DIR);
@@ -32,7 +32,7 @@ const logger = winston.createLogger({
       datePattern: 'YYYY-MM-DD',
       dirname: logDir + '/debug', // log file /logs/debug/*.log in save
       filename: `%DATE%.log`,
-      maxFiles: 30, // 30 Days saved
+      maxFiles: LOG_MAX_FILES,
       json: false,
       zippedArchive: true,
     }),
@@ -42,7 +42,7 @@ const logger = winston.createLogger({
       datePattern: 'YYYY-MM-DD',
       dirname: logDir + '/error', // log file /logs/error/*.log in save
       filename: `%DATE%.log`,
-      maxFiles: 30, // 30 Days saved
+      maxFiles: LOG_MAX_FILES,
       handleExceptions: true,
       json: false,
       zippedArchive: true,

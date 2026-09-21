@@ -9,6 +9,7 @@ import NestWinstonLogger from '@common/logger/nest-winston.logger';
 import { DatabaseConnection } from '@database/database-connection.service';
 import validateEnv from '@utils/validateEnv';
 import { logger } from '@utils/logger';
+import { logRetentionPolicy } from '@utils/retention';
 import { configurePlatform, configureSecuritySettings } from '@bootstrap/configure-platform';
 import { NODE_ENV } from '@config';
 
@@ -95,6 +96,10 @@ export const startApplication = (app: INestApplication, port: string | number): 
   logger.info(`======= ENV: ${NODE_ENV || 'development'} =======`);
   logger.info(`🚀 App listening on the port ${port}`);
   logger.info(`=================================`);
+
+  // Reported with the start-up banner because retention determines how far back an incident can be
+  // investigated, and that is worth knowing before an incident rather than during one.
+  logRetentionPolicy();
 
   return bound;
 };

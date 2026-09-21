@@ -1,10 +1,21 @@
 import { Controller, Get, Param, Res } from '@nestjs/common';
 import { Response } from 'express';
 import OTAService from '@modules/ota/ota.service';
+import type { FirmwareEntry } from '@modules/ota/ota.service';
 import { logger } from '@utils/logger';
+import { assertSafePathSegment } from '@utils/safe-path';
+import { getClientIp, getUserAgent, pickDiagnosticHeaders } from '@utils/request.util';
 
 /**
  * Device-facing OTA endpoints.
+ *
+ * These routes are deliberately unauthenticated: an ESP32 in the field has no operator session,
+ * and requiring one would break every deployed device. The trade-off is documented in the README and
+ * `AGENTS.md`, and it is mitigated rather than ignored — every path component is validated as a single
+ * segment before it reaches the filesystem, containment is enforced again inside `OTAService`, requests
+ * are rate limited per client address, client-visible errors never mention a filesystem path, and the
+ * download record is written with a fixed set of diagnostic fields only. Device authentication is
+ * future work; it is not implemented here.
  *
  * The response contract is unchanged and is what devices depend on: the artifact is streamed with
  * `application/octet-stream`, an attachment filename, `no-cache`, and the `X-Device`,
@@ -20,19 +31,23 @@ import { logger } from '@utils/logger';
 export class OTAController {
   constructor(private readonly otaService: OTAService) {}
 
+  /**
+   * Route is `/aura/:device/versions`, so it can never carry a hardware revision: the extra path
+   * segment that the previous `@Param('hardware')` read was always `undefined`, which is why the
+   * response still reports `hardwareRevision: null`.
+   */
   @Get(':device/versions')
-  public async getVersions(@Param('device') device: string, @Param('hardware') hardware: string | undefined) {
-    const resolvedDevice = String(device || 'climate');
-    const hw = hardware as string | undefined;
+  public async getVersions(@Param('device') device: string) {
+    const resolvedDevice = assertSafePathSegment(String(device || 'climate'), 'Invalid device name');
 
-    const versions = await this.otaService.listVersions(resolvedDevice, hw || undefined);
+    const versions = await this.otaService.listVersions(resolvedDevice);
     const payload = versions.map(version => ({
       hardwareRevision: version.hardwareRevision,
       filename: version.filename,
       size: version.size,
     }));
 
-    return { device: resolvedDevice, hardwareRevision: hw || null, versions: payload };
+    return { device: resolvedDevice, hardwareRevision: null, versions: payload };
   }
 
   /**
@@ -51,18 +66,19 @@ export class OTAController {
     @Param('file') requestedFile: string | undefined,
     @Res() res: Response,
   ): Promise<void> {
-    const device = String(deviceParam || 'climate');
-    const hardwareRevision = hardwareParam as string | undefined;
+    const device = assertSafePathSegment(String(deviceParam || 'climate'), 'Invalid device name');
+    const hardwareRevision = hardwareParam ? assertSafePathSegment(hardwareParam, 'Invalid hardware revision') : null;
+    const file = requestedFile ? assertSafePathSegment(requestedFile, 'Invalid firmware filename') : null;
 
     // If hardwareRevision is missing treat it as request for latest across device (legacy behavior).
     const hw = hardwareRevision || null;
 
-    let entry: Awaited<ReturnType<OTAService['findLatest']>> = null;
+    let entry: FirmwareEntry | null = null;
 
-    if (requestedFile) {
+    if (file) {
       // Find file for device and hardware revision (if provided).
       const versions = await this.otaService.listVersions(device, hw || undefined);
-      entry = versions.find(version => version.filename === requestedFile && (hw ? version.hardwareRevision === hw : true)) ?? null;
+      entry = versions.find(version => version.filename === file && (hw ? version.hardwareRevision === hw : true)) ?? null;
 
       if (!entry) {
         res.status(404).json({ message: 'Requested firmware file not found' });
@@ -77,12 +93,19 @@ export class OTAController {
       }
     }
 
-    const clientIp = (res.req.ip as string) || (res.req.headers['x-forwarded-for'] as string) || res.req.socket?.remoteAddress || 'unknown';
-    const userAgent = res.req.headers['user-agent'] as string | undefined;
-
-    // Logging is best-effort and must never delay the response.
+    // Logging is best-effort and must never delay the response. Only the allowlisted diagnostic
+    // headers are recorded — the raw header set used to be stored, including cookies and
+    // authorization headers sent to this unauthenticated endpoint.
     this.otaService
-      .logDownload(device, entry.hardwareRevision || null, String(entry.filename), String(clientIp), userAgent, res.req.headers, entry.size)
+      .logDownload(
+        device,
+        entry.hardwareRevision || null,
+        String(entry.filename),
+        getClientIp(res.req),
+        getUserAgent(res.req),
+        pickDiagnosticHeaders(res.req.headers),
+        entry.size,
+      )
       .catch(error => logger.error(`logDownload error: ${error}`));
 
     res.setHeader('Content-Type', 'application/octet-stream');

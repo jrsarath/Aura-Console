@@ -19,9 +19,8 @@
     "resolveJsonModule": true,
     "importHelpers": false,
     "skipLibCheck": true,
-    "strict": false,
+    "strict": true,
     "strictPropertyInitialization": false,
-    "noImplicitAny": false,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": "src",
     "paths": {

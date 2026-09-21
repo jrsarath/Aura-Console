@@ -1,0 +1,72 @@
+name: CI
+
+# Runs on every push to the long-lived branch and on every pull request. No remote cache is
+# configured, so a cold clone compiles and tests everything — which is the point.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A superseded push on the same branch has nothing left to tell us, so cancel it instead of queueing.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 20 is the minimum declared by `engines` in the root package.json. The lockfile is the
+      # single source of dependency truth, so `npm ci` (never `npm install`) is used.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The integration suites start a real `mongod` through mongodb-memory-server, which downloads
+      # its own binary on first use — no external MongoDB service is required. Caching that directory
+      # keeps CI from re-downloading ~100 MB per run. The key includes the lockfile, so a dependency
+      # bump re-resolves the binary instead of reusing a stale one.
+      - name: Cache MongoDB binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            mongodb-binaries-${{ runner.os }}-
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Unit and integration suites are separate steps so a failure says which kind of test broke, and
+      # so the integration step's MongoDB dependency stays visible in the log rather than being
+      # silently skipped. Together they are the whole backend suite: a new suite belongs under
+      # src/tests/unit or src/tests/integration, otherwise it runs locally and not here.
+      - name: Backend unit tests
+        run: npm run test:unit --workspace @aura/api
+
+      - name: Backend integration tests
+        run: npm run test:integration --workspace @aura/api
+
+      - name: Frontend tests
+        run: npm run test --workspace @aura/web
+
+      # Last, because it is the longest step and a build failure is only worth reporting once the code
+      # is known to be clean.
+      - name: Build
+        run: npm run build

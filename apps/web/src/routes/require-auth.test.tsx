@@ -1,9 +1,14 @@
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useQuery } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { AppShell } from '@/components/app/app-shell';
 import { AppProviders } from '@/components/providers/app-providers';
 import { RequireAuth } from '@/routes/require-auth';
-import { ALL_CAPABILITIES, errorResponse, jsonResponse, makeUser, stubFetch } from '@/test/test-utils';
+import { api } from '@/lib/api';
+import { ALL_CAPABILITIES, emptyResponse, errorResponse, jsonResponse, makeUser, stubFetch } from '@/test/test-utils';
 
 /**
  * The route guard decides whether a screen is reachable. Its three states matter: a refresh must not
@@ -101,3 +106,100 @@ describe('RequireAuth', () => {
     expect(screen.queryByText('Devices screen')).not.toBeInTheDocument();
   });
 });
+
+/**
+ * A session can also end while the operator is working or deliberately. Both cases must take the
+ * protected screen away rather than leaving it on display.
+ */
+describe('session lifecycle', () => {
+  const sessionPayload = {
+    user: makeUser(),
+    capabilities: ALL_CAPABILITIES,
+    session: {
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      absoluteExpiresAt: new Date(Date.now() + 7_200_000).toISOString(),
+    },
+  };
+
+  const layout = (element: ReactNode) =>
+    createMemoryRouter(
+      [
+        { path: '/login', element: <div>Login screen</div> },
+        {
+          element: (
+            <RequireAuth>
+              <AppShell />
+            </RequireAuth>
+          ),
+          children: [{ path: '/firmwares', element }],
+        },
+      ],
+      { initialEntries: ['/firmwares'] },
+    );
+
+  it('returns the operator to the sign-in screen when any request reports the session is gone', async () => {
+    let sessionProbes = 0;
+
+    stubFetch([
+      {
+        path: '/api/admin/auth/session',
+        respond: () => {
+          sessionProbes += 1;
+          return sessionProbes === 1 ? jsonResponse(sessionPayload) : errorResponse(401, 'Authentication required');
+        },
+      },
+      { path: '/api/admin/firmwares', respond: () => errorResponse(401, 'Your session has expired. Please sign in again.') },
+    ]);
+
+    const router = layout(<FirmwareCount />);
+    render(
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>,
+    );
+
+    // The screen rendered while the session was still valid, so the redirect below is caused by the 401.
+    expect(await screen.findByText('Firmware rows: 0')).toBeInTheDocument();
+    expect(await screen.findByText('Login screen')).toBeInTheDocument();
+    expect(screen.queryByText('Firmware rows: 0')).not.toBeInTheDocument();
+  });
+
+  it('revokes the protected screen when the operator signs out from the shell', async () => {
+    const user = userEvent.setup();
+    let signedOut = false;
+
+    stubFetch([
+      { path: '/api/admin/auth/session', respond: () => (signedOut ? errorResponse(401, 'Authentication required') : jsonResponse(sessionPayload)) },
+      {
+        method: 'POST',
+        path: '/api/admin/auth/logout',
+        respond: () => {
+          signedOut = true;
+          return emptyResponse(204);
+        },
+      },
+    ]);
+
+    const router = layout(<div>Firmware screen</div>);
+    render(
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>,
+    );
+
+    expect(await screen.findByText('Firmware screen')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Admin/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /sign out/i }));
+
+    expect(await screen.findByText('Login screen')).toBeInTheDocument();
+    expect(screen.queryByText('Firmware screen')).not.toBeInTheDocument();
+  });
+});
+
+/** Stands in for any screen that loads data behind the guard. */
+function FirmwareCount() {
+  const { data } = useQuery({ queryKey: ['firmwares'], queryFn: ({ signal }) => api.firmwares.list({}, signal) });
+
+  return <div>Firmware rows: {data?.items.length ?? 0}</div>;
+}

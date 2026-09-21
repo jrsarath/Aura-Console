@@ -37,26 +37,76 @@ export interface ResolveOptions {
 }
 
 /**
- * Resolves a client-supplied `relativePath` to a real absolute path inside `baseDir`.
- * Throws `HttpException` (400/404) rather than returning a sentinel so callers cannot forget to check.
+ * Longest accepted single path component. Device names, hardware revisions and firmware filenames are
+ * all short; the cap keeps absurd values out of log lines, response headers and `readdir` calls.
  */
-export const resolveRelativeWithinBase = (baseDir: string, relativePath: unknown, options: ResolveOptions = {}): string => {
-  const { requireFile = true } = options;
+export const MAX_PATH_SEGMENT_LENGTH = 64;
 
+/**
+ * Splits a client-supplied relative path into segments, rejecting anything that could denote a
+ * different location than the one intended: absolute paths, `..`, NUL (which truncates paths inside
+ * syscalls), backslashes (separators on Windows, never legitimate here) and empty/`.`-only values.
+ */
+const splitRelativeSegments = (relativePath: unknown, message: string): string[] => {
   if (typeof relativePath !== 'string' || relativePath.trim().length === 0) {
-    throw new HttpException(400, 'Invalid firmware path');
+    throw new HttpException(400, message);
   }
 
   if (relativePath.includes('\0') || relativePath.includes('\\') || isAbsolute(relativePath)) {
-    throw new HttpException(400, 'Invalid firmware path');
+    throw new HttpException(400, message);
   }
 
   const segments = normalize(relativePath)
     .split(sep)
     .filter(segment => segment.length > 0 && segment !== '.');
   if (segments.length === 0 || segments.some(segment => segment === '..')) {
-    throw new HttpException(400, 'Invalid firmware path');
+    throw new HttpException(400, message);
   }
+
+  return segments;
+};
+
+/**
+ * Validates a value that arrived as a single URL parameter — a device name, a hardware revision or a
+ * firmware filename — before it is used as exactly *one* path component or log field.
+ *
+ * Containment (see `resolveRelativeWithinBase`) already stops traversal, but a single component is a
+ * stronger contract than "stays inside the root": it turns `/aura/..%2F..%2Fetc/versions` into a 400
+ * instead of a lookup of a directory literally named `../../etc`, keeps separators, control characters
+ * and hidden files out of response headers and log lines, and removes any ambiguity about what a
+ * segment means. The message is the caller's and never echoes the rejected value back to the client.
+ */
+export const assertSafePathSegment = (value: unknown, message: string): string => {
+  if (typeof value !== 'string') throw new HttpException(400, message);
+
+  const segment = value;
+  if (segment.length === 0 || segment.length > MAX_PATH_SEGMENT_LENGTH) throw new HttpException(400, message);
+  // Surrounding whitespace is how ` name ` sneaks past naive comparisons elsewhere; inside a name it is
+  // meaningless too, so anything that is not already trimmed is rejected.
+  if (segment !== segment.trim()) throw new HttpException(400, message);
+  if (segment === '.' || segment === '..' || segment.startsWith('.')) throw new HttpException(400, message);
+  // Windows silently strips trailing dots, which would make two different requests name the same file.
+  if (segment.endsWith('.')) throw new HttpException(400, message);
+
+  for (const character of segment) {
+    const code = character.codePointAt(0) as number;
+    if (character === '/' || character === '\\' || code < 0x20 || code === 0x7f) {
+      throw new HttpException(400, message);
+    }
+  }
+
+  return segment;
+};
+
+/**
+ * Resolves a client-supplied `relativePath` to a real absolute path inside `baseDir`.
+ * Throws `HttpException` (400/404) rather than returning a sentinel so callers cannot forget to check.
+ */
+export const resolveRelativeWithinBase = (baseDir: string, relativePath: unknown, options: ResolveOptions = {}): string => {
+  const { requireFile = true } = options;
+  const message = 'Invalid firmware path';
+
+  const segments = splitRelativeSegments(relativePath, message);
 
   const absolute = resolve(baseDir, ...segments);
   if (!isWithin(baseDir, absolute)) {
@@ -80,6 +130,32 @@ export const resolveRelativeWithinBase = (baseDir: string, relativePath: unknown
   }
 
   return real;
+};
+
+/**
+ * Resolves a client-supplied path to a real directory inside `baseDir`.
+ *
+ * Unlike `resolveRelativeWithinBase` a missing target is not an error: the caller decides what an
+ * absent device or hardware-revision directory means for its own response, and returning `null` keeps
+ * that decision out of this helper. Containment violations still throw, because those are always a
+ * rejected request rather than an empty result.
+ */
+export const resolveDirectoryWithinBase = (baseDir: string, relativePath: unknown, message = 'Invalid firmware path'): string | null => {
+  const segments = splitRelativeSegments(relativePath, message);
+
+  const absolute = resolve(baseDir, ...segments);
+  if (!isWithin(baseDir, absolute)) {
+    throw new HttpException(400, message);
+  }
+
+  if (!existsSync(absolute)) return null;
+
+  const real = realpathSync(absolute);
+  if (!isWithin(realBaseDir(baseDir), real)) {
+    throw new HttpException(400, message);
+  }
+
+  return statSync(real).isDirectory() ? real : null;
 };
 
 /** Streams a file through SHA-256 without holding it all in memory. */

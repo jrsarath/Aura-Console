@@ -1,14 +1,27 @@
-import { model, Schema, Document, Types } from 'mongoose';
+import { model, Schema, Document } from 'mongoose';
+import { DiagnosticHeaders } from '@utils/request.util';
 
+/**
+ * One firmware download served by the device-facing `/aura` endpoints.
+ *
+ * `headers` deliberately holds only the allowlisted diagnostic headers selected by
+ * `pickDiagnosticHeaders` — never the raw header set. It stays declared as `Mixed` in the schema
+ * because it is an opaque, rarely queried blob whose shape comes from that allowlist; documents
+ * written before this change may still contain full header sets, so nothing may assume the field's
+ * contents or that only the allowlisted names appear.
+ *
+ * Retention: this collection grows with device traffic. The intended window is configured by
+ * `DOWNLOAD_RECORD_RETENTION_DAYS`; see `@utils/retention`. Nothing deletes these records automatically
+ * yet.
+ */
 export interface IDownload extends Document {
   device: string;
   hardwareRevision?: string | null; // hardware revision of the device requesting
-  firmware?: Types.ObjectId | null; // reference to a Firmware document when available
   filename: string; // requested filename (as served)
   version?: string | null; // optional firmware version metadata
   clientIp?: string | null; // remote IP of the downloader
   userAgent?: string | null; // user agent string
-  headers?: any; // optional request headers (kept as mixed)
+  headers?: DiagnosticHeaders; // allowlisted diagnostic request headers only
   size?: number; // size of the served file in bytes
   durationMs?: number; // how long the download took (approx)
   status: 'success' | 'failed';
@@ -20,7 +33,6 @@ const downloadSchema: Schema = new Schema(
   {
     device: { type: String, required: true, index: true },
     hardwareRevision: { type: String, default: null },
-    firmware: { type: Schema.Types.ObjectId, ref: 'Firmware', default: null },
     filename: { type: String, required: true },
     version: { type: String, default: null },
     clientIp: { type: String, default: null },
