@@ -5,9 +5,19 @@ import type {
   DownloadRecord,
   DownloadStats,
   FirmwareRecord,
+  HardwareRevisionCreateRequest,
+  HardwareRevisionRecord,
+  HardwareRevisionUpdateRequest,
   ListQuery,
   LoginResponse,
+  ManufacturingProfileCreateRequest,
+  ManufacturingProfileRecord,
+  ManufacturingProfileUpdateRequest,
   Paged,
+  ProductCreateRequest,
+  ProductRecord,
+  ProductStatus,
+  ProductUpdateRequest,
   SafeUser,
   SessionResponse,
   SignFirmwareResponse,
@@ -165,6 +175,31 @@ export interface AuditListQuery extends ListQuery {
   to?: string;
 }
 
+/**
+ * Tri-state lifecycle filter. The API accepts the literal strings `true` / `false` and rejects anything
+ * else, so the client keeps the same spelling rather than sending a boolean that JSON would render as
+ * `true` — the type also stops `false` from being dropped as a falsy value on the way out.
+ */
+export type ActiveFilter = 'true' | 'false' | '';
+
+export interface ProductListQuery extends ListQuery {
+  search?: string;
+  status?: ProductStatus | '';
+}
+
+export interface HardwareRevisionListQuery extends ListQuery {
+  search?: string;
+  productId?: string;
+  active?: ActiveFilter;
+}
+
+export interface ManufacturingProfileListQuery extends ListQuery {
+  search?: string;
+  productId?: string;
+  hardwareRevisionId?: string;
+  active?: ActiveFilter;
+}
+
 export const api = {
   auth: {
     session: (signal?: AbortSignal) => request<SessionResponse>('/api/admin/auth/session', { signal }),
@@ -216,6 +251,41 @@ export const api = {
         URL.revokeObjectURL(objectUrl);
       }
     },
+  },
+
+  /**
+   * Product catalogue. Three resources that describe *designs*, not devices: a product (family), a
+   * hardware revision (design revision) and a manufacturing profile (how that pair is provisioned).
+   * There is no delete call for any of them — retiring a record is a lifecycle flag, so the reference
+   * data stays resolvable for the firmware, audit and (later) device records that point at it.
+   */
+  products: {
+    list: (query: ProductListQuery = {}, signal?: AbortSignal) => request<Paged<ProductRecord>>('/api/admin/products', { query, signal }),
+    get: (productId: string, signal?: AbortSignal) => request<ProductRecord>(`/api/admin/products/${encodeURIComponent(productId)}`, { signal }),
+    create: (input: ProductCreateRequest) => request<ProductRecord>('/api/admin/products', { method: 'POST', body: input }),
+    update: (productId: string, input: ProductUpdateRequest) =>
+      request<ProductRecord>(`/api/admin/products/${encodeURIComponent(productId)}`, { method: 'PATCH', body: input }),
+  },
+
+  hardwareRevisions: {
+    list: (query: HardwareRevisionListQuery = {}, signal?: AbortSignal) =>
+      request<Paged<HardwareRevisionRecord>>('/api/admin/hardware-revisions', { query, signal }),
+    get: (revisionId: string, signal?: AbortSignal) =>
+      request<HardwareRevisionRecord>(`/api/admin/hardware-revisions/${encodeURIComponent(revisionId)}`, { signal }),
+    create: (input: HardwareRevisionCreateRequest) => request<HardwareRevisionRecord>('/api/admin/hardware-revisions', { method: 'POST', body: input }),
+    update: (revisionId: string, input: HardwareRevisionUpdateRequest) =>
+      request<HardwareRevisionRecord>(`/api/admin/hardware-revisions/${encodeURIComponent(revisionId)}`, { method: 'PATCH', body: input }),
+  },
+
+  manufacturingProfiles: {
+    list: (query: ManufacturingProfileListQuery = {}, signal?: AbortSignal) =>
+      request<Paged<ManufacturingProfileRecord>>('/api/admin/manufacturing-profiles', { query, signal }),
+    get: (profileId: string, signal?: AbortSignal) =>
+      request<ManufacturingProfileRecord>(`/api/admin/manufacturing-profiles/${encodeURIComponent(profileId)}`, { signal }),
+    create: (input: ManufacturingProfileCreateRequest) =>
+      request<ManufacturingProfileRecord>('/api/admin/manufacturing-profiles', { method: 'POST', body: input }),
+    update: (profileId: string, input: ManufacturingProfileUpdateRequest) =>
+      request<ManufacturingProfileRecord>(`/api/admin/manufacturing-profiles/${encodeURIComponent(profileId)}`, { method: 'PATCH', body: input }),
   },
 
   signing: {

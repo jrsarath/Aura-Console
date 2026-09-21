@@ -38,7 +38,13 @@ export type Capability =
   | 'signing:sign'
   | 'signing:manage'
   | 'users:read'
-  | 'users:manage';
+  | 'users:manage'
+  | 'products:read'
+  | 'products:write'
+  | 'hardware-revisions:read'
+  | 'hardware-revisions:write'
+  | 'manufacturing-profiles:read'
+  | 'manufacturing-profiles:write';
 
 export interface Paged<T> {
   items: T[];
@@ -196,4 +202,181 @@ export interface ListQuery {
   page?: number;
   pageSize?: number;
   [key: string]: string | number | undefined;
+}
+
+/* -------------------------------------------------------------------------- *
+ * Product · hardware revision · manufacturing profile
+ *
+ * The first three entities of the Aura domain model. None of them represents an individual physical
+ * device: a product is a device *family* definition, a hardware revision is a *design* revision, and a
+ * manufacturing profile is the configuration a future provisioning run will be driven from. Device
+ * identity (and everything downstream of it) is a later pass.
+ *
+ * The shapes here are flat and explicit on purpose. Nested configuration is present as nullable members
+ * rather than optional ones, so the dashboard can render "not configured" without four levels of
+ * optional chaining, and a PATCH that clears a section is visible in the payload.
+ * -------------------------------------------------------------------------- */
+
+/**
+ * Lifecycle flag, not a deletion. `inactive` means "no longer manufactured or shipped"; the code stays
+ * reserved and unique, so a retired product code can never be recycled into a different family.
+ */
+export type ProductStatus = 'active' | 'inactive';
+
+/**
+ * How a Matter commissioning code is produced — a *mode*, never a code. The discriminator and passcode
+ * values belong to a future credential provider and deliberately have no field here.
+ */
+export type CommissioningMode = 'random' | 'fixed' | 'derived';
+
+export interface ProductRecord {
+  id: string;
+  /** Short uppercase product code; the prefix of a future public device id (`<CODE>-<000001>`). */
+  code: string;
+  name: string;
+  /** Derived from the name at creation and stable afterwards; it is an address, not a label. */
+  slug: string;
+  description: string | null;
+  status: ProductStatus;
+  /** Matter 16-bit vendor id. `null` until the vendor id is assigned. */
+  matterVendorId: number | null;
+  /** Count of hardware revisions, resolved server-side so the list view needs one request. */
+  hardwareRevisionCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductCreateRequest {
+  code: string;
+  name: string;
+  description?: string;
+  matterVendorId?: number;
+}
+
+/** PATCH semantics throughout: an omitted field is left unchanged, an explicit `null` clears it. */
+export interface ProductUpdateRequest {
+  name?: string;
+  description?: string | null;
+  matterVendorId?: number | null;
+  status?: ProductStatus;
+}
+
+export interface HardwareRevisionRecord {
+  id: string;
+  productId: string;
+  /** Denormalised for display; `productId` is what the filters use. */
+  productCode: string;
+  productName: string;
+  code: string;
+  name: string | null;
+  chip: string;
+  /** Flash size in **bytes** (4 MiB is `4194304`). */
+  flashSize: number | null;
+  partitionScheme: string | null;
+  espIdfVersion: string | null;
+  espMatterVersion: string | null;
+  /** Soft lifecycle flag; there is no delete endpoint. */
+  active: boolean;
+  /** Count of manufacturing profiles on this revision. */
+  manufacturingProfileCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HardwareRevisionCreateRequest {
+  productId: string;
+  code: string;
+  name?: string;
+  chip: string;
+  flashSize?: number;
+  partitionScheme?: string;
+  espIdfVersion?: string;
+  espMatterVersion?: string;
+}
+
+/**
+ * `productId` and `code` are absent on purpose: a revision belongs to exactly one product and is
+ * identified by its code within it. Re-parenting one would orphan the manufacturing profiles and
+ * firmware references that point at it, so it is not offered.
+ */
+export interface HardwareRevisionUpdateRequest {
+  name?: string | null;
+  chip?: string;
+  flashSize?: number | null;
+  partitionScheme?: string | null;
+  espIdfVersion?: string | null;
+  espMatterVersion?: string | null;
+  active?: boolean;
+}
+
+/** Points at an artifact in the OTA firmware tree: `firmwares/<device>/<hardwareRevision>/<filename>`. */
+export interface FirmwareReference {
+  device: string;
+  hardwareRevision: string;
+  filename: string;
+}
+
+export interface MatterConfiguration {
+  vendorId: number | null;
+  productId: number | null;
+  /** Matter device type id; `0` means unspecified. */
+  deviceType: number | null;
+}
+
+export interface ProfileTooling {
+  espIdfVersion: string | null;
+  espMatterVersion: string | null;
+}
+
+export interface ProfileCommissioning {
+  discriminatorMode: CommissioningMode | null;
+  passcodeMode: CommissioningMode | null;
+}
+
+export interface ManufacturingProfileRecord {
+  id: string;
+  productId: string;
+  productCode: string;
+  productName: string;
+  hardwareRevisionId: string;
+  hardwareRevisionCode: string;
+  name: string;
+  description: string | null;
+  /** Identifier of the provisioning provider; not a command and not a script path. */
+  provisioningProvider: string;
+  firmwareReference: FirmwareReference | null;
+  matter: MatterConfiguration;
+  tooling: ProfileTooling;
+  commissioning: ProfileCommissioning;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ManufacturingProfileCreateRequest {
+  productId: string;
+  hardwareRevisionId: string;
+  name: string;
+  description?: string;
+  provisioningProvider: string;
+  firmwareReference?: FirmwareReference;
+  matter?: Partial<MatterConfiguration>;
+  tooling?: Partial<ProfileTooling>;
+  commissioning?: Partial<ProfileCommissioning>;
+}
+
+/**
+ * Sections are replaced wholesale — send the whole `matter` object, or `null` to clear the section.
+ * Partial-merge semantics for nested objects would make "clear one field" indistinguishable from
+ * "leave it alone" over JSON.
+ */
+export interface ManufacturingProfileUpdateRequest {
+  name?: string;
+  description?: string | null;
+  provisioningProvider?: string;
+  firmwareReference?: FirmwareReference | null;
+  matter?: Partial<MatterConfiguration> | null;
+  tooling?: Partial<ProfileTooling> | null;
+  commissioning?: Partial<ProfileCommissioning> | null;
+  active?: boolean;
 }

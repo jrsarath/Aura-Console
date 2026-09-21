@@ -3,7 +3,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AppProviders } from '@/components/providers/app-providers';
-import type { Capability, FirmwareRecord, SafeUser } from '@/types/api';
+import type { Capability, FirmwareRecord, HardwareRevisionRecord, ManufacturingProfileRecord, ProductRecord, SafeUser } from '@/types/api';
 
 /**
  * Test harness.
@@ -76,6 +76,59 @@ export const makeFirmware = (overrides: Partial<FirmwareRecord> = {}): FirmwareR
   ...overrides,
 });
 
+export const makeProduct = (overrides: Partial<ProductRecord> = {}): ProductRecord => ({
+  id: 'product-1',
+  code: 'AURS',
+  name: 'Aura Sensor',
+  slug: 'aura-sensor',
+  description: null,
+  status: 'active',
+  matterVendorId: 0x1234,
+  hardwareRevisionCount: 1,
+  createdAt: new Date('2025-12-01T10:00:00.000Z').toISOString(),
+  updatedAt: new Date('2026-01-01T10:00:00.000Z').toISOString(),
+  ...overrides,
+});
+
+export const makeHardwareRevision = (overrides: Partial<HardwareRevisionRecord> = {}): HardwareRevisionRecord => ({
+  id: 'revision-1',
+  productId: 'product-1',
+  productCode: 'AURS',
+  productName: 'Aura Sensor',
+  code: 'REV-A',
+  name: null,
+  chip: 'ESP32-C6',
+  flashSize: 4 * 1024 * 1024,
+  partitionScheme: 'single-factory',
+  espIdfVersion: 'v5.4',
+  espMatterVersion: '1.4',
+  active: true,
+  manufacturingProfileCount: 1,
+  createdAt: new Date('2025-12-02T10:00:00.000Z').toISOString(),
+  updatedAt: new Date('2026-01-01T10:00:00.000Z').toISOString(),
+  ...overrides,
+});
+
+export const makeManufacturingProfile = (overrides: Partial<ManufacturingProfileRecord> = {}): ManufacturingProfileRecord => ({
+  id: 'profile-1',
+  productId: 'product-1',
+  productCode: 'AURS',
+  productName: 'Aura Sensor',
+  hardwareRevisionId: 'revision-1',
+  hardwareRevisionCode: 'REV-A',
+  name: 'Standard build',
+  description: null,
+  provisioningProvider: 'esptool',
+  firmwareReference: null,
+  matter: { vendorId: 0x1234, productId: 1, deviceType: 0x0106 },
+  tooling: { espIdfVersion: 'v5.4', espMatterVersion: '1.4' },
+  commissioning: { discriminatorMode: 'random', passcodeMode: 'random' },
+  active: true,
+  createdAt: new Date('2025-12-03T10:00:00.000Z').toISOString(),
+  updatedAt: new Date('2026-01-01T10:00:00.000Z').toISOString(),
+  ...overrides,
+});
+
 export const ALL_CAPABILITIES: Capability[] = [
   'devices:read',
   'firmwares:read',
@@ -88,9 +141,24 @@ export const ALL_CAPABILITIES: Capability[] = [
   'signing:manage',
   'users:read',
   'users:manage',
+  'products:read',
+  'products:write',
+  'hardware-revisions:read',
+  'hardware-revisions:write',
+  'manufacturing-profiles:read',
+  'manufacturing-profiles:write',
 ];
 
-export const VIEWER_CAPABILITIES: Capability[] = ['devices:read', 'firmwares:read', 'downloads:read', 'signing:read'];
+/** Read-only operator: the catalogue screens must render without offering any mutation. */
+export const VIEWER_CAPABILITIES: Capability[] = [
+  'devices:read',
+  'firmwares:read',
+  'downloads:read',
+  'signing:read',
+  'products:read',
+  'hardware-revisions:read',
+  'manufacturing-profiles:read',
+];
 
 export interface RenderOptions {
   route?: string;

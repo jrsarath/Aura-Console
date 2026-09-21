@@ -18,6 +18,13 @@ import { LoginPage } from '@/features/auth/login-page';
 const OverviewPage = lazy(() => import('@/features/overview/overview-page').then(module => ({ default: module.OverviewPage })));
 const DevicesPage = lazy(() => import('@/features/devices/devices-page').then(module => ({ default: module.DevicesPage })));
 const FirmwaresPage = lazy(() => import('@/features/firmwares/firmwares-page').then(module => ({ default: module.FirmwaresPage })));
+const ProductsPage = lazy(() => import('@/features/products/products-page').then(module => ({ default: module.ProductsPage })));
+const HardwareRevisionsPage = lazy(() =>
+  import('@/features/hardware-revisions/hardware-revisions-page').then(module => ({ default: module.HardwareRevisionsPage })),
+);
+const ManufacturingProfilesPage = lazy(() =>
+  import('@/features/manufacturing-profiles/manufacturing-profiles-page').then(module => ({ default: module.ManufacturingProfilesPage })),
+);
 const SigningPage = lazy(() => import('@/features/signing/signing-page').then(module => ({ default: module.SigningPage })));
 const DownloadsPage = lazy(() => import('@/features/downloads/downloads-page').then(module => ({ default: module.DownloadsPage })));
 const AuditLogsPage = lazy(() => import('@/features/audit/audit-logs-page').then(module => ({ default: module.AuditLogsPage })));
@@ -53,6 +60,9 @@ export const routeTable = [
       { index: true, path: '/', element: withSuspense(<OverviewPage />) },
       { path: '/devices', element: withSuspense(<DevicesPage />) },
       { path: '/firmwares', element: withSuspense(<FirmwaresPage />) },
+      { path: '/products', element: withSuspense(<ProductsPage />) },
+      { path: '/hardware-revisions', element: withSuspense(<HardwareRevisionsPage />) },
+      { path: '/manufacturing-profiles', element: withSuspense(<ManufacturingProfilesPage />) },
       { path: '/signing', element: withSuspense(<SigningPage />) },
       { path: '/downloads', element: withSuspense(<DownloadsPage />) },
       { path: '/audit-logs', element: withSuspense(<AuditLogsPage />) },

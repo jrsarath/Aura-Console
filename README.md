@@ -1,12 +1,12 @@
 # aura-ota
 
-Firmware OTA (over-the-air) distribution server for connected devices, with an internal operations
-dashboard for managing the fleet.
+Firmware OTA (over-the-air) distribution server and product/manufacturing control plane for connected
+ESP32 devices, with an internal operations dashboard.
 
 - **`/aura/**`** — device-facing API. Lists and streams firmware binaries; unauthenticated by design, and
   the contract has not changed.
-- **`/admin`** — the operations dashboard (React SPA): firmware inventory, download activity, operators,
-  audit trail and firmware signing.
+- **`/admin`** — the operations dashboard (React SPA): the product catalogue, firmware inventory,
+  download activity, operators, audit trail and firmware signing.
 - **`/api/admin/**`** — the dashboard's API: session-authenticated, CSRF-protected, capability-checked,
   and fully audited.
 - **`/`** — health check.
@@ -33,6 +33,7 @@ Tasks are orchestrated by Turborepo, so `--filter` and caching apply to everythi
 | Shared types | `packages/contracts` | Types only, no build step. The dashboard imports it, so dropping an API field is a compile error rather than an empty cell |
 | Authentication | `apps/api/src/modules/auth` | Opaque session tokens — only the SHA-256 digest is stored — in `HttpOnly`, `SameSite=Strict` cookies, plus a session-bound CSRF token on mutating requests and scrypt password hashing. No JWT, no external IdP |
 | RBAC | `apps/api/src/utils/rbac.ts` | Roles `viewer` / `operator` / `admin` map to capabilities, enforced per route by `CapabilityGuard` (fails closed). The dashboard only hides what you cannot do |
+| Product catalogue | `apps/api/src/modules/{products,hardware-revisions,manufacturing-profiles}` | `Product` → `HardwareRevision` → `ManufacturingProfile`: what the fleet is made of and how it is manufactured. Configuration records only — no physical device is modelled yet (see below) |
 | Firmware storage | `apps/api/firmwares/` | Derived from the filesystem on every read — no registration step. Paths are resolved through `apps/api/src/utils/safe-path.ts` and walked by `firmware-tree.ts` |
 | Signing | `apps/api/src/modules/signing` | Detached ECDSA P-256 `.sig` beside the artifact; PKCS#8 key read from `SIGNING_KEY_PATH` and never returned, logged or audited |
 | OTA transport | `GET /aura/**` | Plain HTTP download, unauthenticated by design for ESP32 compatibility — see the security model below |
@@ -40,6 +41,50 @@ Tasks are orchestrated by Turborepo, so `--filter` and caching apply to everythi
 | Testing | Jest + supertest + `mongodb-memory-server` (API), Vitest + Testing Library (dashboard) | `npm test` runs both. Integration suites start their own ephemeral `mongod`, so no local MongoDB is needed for tests |
 | Deployment | PM2 (`apps/api/ecosystem.config.js`) behind nginx | [`docs/webui-design.md`](docs/webui-design.md) §10 and `AGENTS.md` §11 |
 | CI | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Node 20: lint → typecheck → API unit → API integration → dashboard tests → build |
+
+## Product catalogue
+
+The dashboard manages a three-level catalogue under `/admin/{products,hardware-revisions,manufacturing-profiles}`,
+backed by `/api/admin/{products,hardware-revisions,manufacturing-profiles}`. All three are
+**configuration**, not physical objects:
+
+| Entity | What it defines | Key fields |
+| --- | --- | --- |
+| `Product` | A device **family** — `Aura Sensor`, `Aura Plug` | `code` (uppercase, unique, immutable — e.g. `AURS`), `name`, derived `slug`, `description`, `status`, optional `matterVendorId` |
+| `HardwareRevision` | One **physical design** of a product | `productId` + `code` (unique per product), `chip`, `flashSize`, `partitionScheme`, `espIdfVersion`, `espMatterVersion`, `active` |
+| `ManufacturingProfile` | **How** a product/revision pair is manufactured | `productId` + `hardwareRevisionId`, `provisioningProvider`, `firmwareReference` (device/revision/filename), `matter` (VID, PID, device type), `tooling` (IDF/esp-matter versions), `commissioning` modes, `active` |
+
+```text
+Product
+   ├── HardwareRevision ── ManufacturingProfile
+   └── HardwareRevision ── ManufacturingProfile
+```
+
+A manufacturing profile's hardware revision must belong to the same product as the profile — the API
+rejects mismatches with `400` rather than storing an inconsistent row.
+
+**Lifecycle.** Nothing is deleted. A product is deactivated through `status`, a revision or profile
+through `active`; a status change is audited (`product.activate` / `product.deactivate`, …). Codes stay
+reserved while inactive, because firmware directories, profiles and labels refer to them.
+
+**Not a device.** None of these rows is an individual physical device. There is no `Device`,
+`ManufacturingBatch`, `MatterIdentity`, `ProvisioningJob`, label/QR generation or firmware-release table
+yet — firmware is still the filesystem tree described below, and the next pass adds device identity on top
+of this catalogue. Similarly, a manufacturing profile is **not** a secret store: it holds no
+discriminator, passcode, verifier or key material, and commissioning tokens are not persisted there.
+
+**Identity separation.** These are deliberately distinct and must stay distinct:
+
+```text
+publicDeviceId  !=  internal database ID  !=  serial number  !=  MAC/eFuse identity  !=  Matter identity
+```
+
+`Product.code` is the stable prefix for the future human-readable public device ID
+(`<PRODUCT_CODE>-<SEQUENCE>`, e.g. `AURS-000001`). It is a label, never a cryptographic identity.
+
+**Commissioning stays outside Aura.** Aura records what was manufactured; the Matter fabric — pairing,
+credentials, fabrics — belongs to the controller the operator uses. Home Assistant is the current
+commissioning tool, but nothing in this repository depends on it.
 
 ## Getting started
 

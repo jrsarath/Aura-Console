@@ -39,9 +39,32 @@ const isDto = (metatype: unknown): boolean => {
   return !primitives.includes(metatype);
 };
 
-/** `constraints` is optional on a `ValidationError`, so both shapes are handled. */
-const formatErrors = (errors: ValidationError[]): string =>
+/**
+ * Flattens the validation tree into one message.
+ *
+ * Nested DTOs (`@ValidateNested`) report their failures as children of the property, and class-validator
+ * leaves the parent without constraints when that happens. Reporting only the top level would therefore
+ * produce an empty 400 message, so children are collected and prefixed with their path
+ * (`matter.vendorId: Matter vendor id must be ...`). Flat errors keep the original wording.
+ */
+const formatErrors = (errors: ValidationError[], propertyPath = ''): string =>
   errors
-    .map(error => Object.values(error.constraints ?? {}).join(', '))
+    .flatMap(error => {
+      const path = propertyPath.length > 0 ? `${propertyPath}.${error.property}` : error.property;
+      const own = Object.values(error.constraints ?? {});
+
+      return [...own, ...collectChildMessages(error.children, path)];
+    })
     .filter(Boolean)
     .join(', ');
+
+const collectChildMessages = (children: ValidationError[] | undefined, path: string): string[] => {
+  if (!children || children.length === 0) return [];
+
+  return children.flatMap(child => {
+    const childPath = `${path}.${child.property}`;
+    const own = Object.values(child.constraints ?? {}).map(message => `${childPath}: ${message}`);
+
+    return [...own, ...collectChildMessages(child.children, childPath)];
+  });
+};

@@ -14,8 +14,41 @@ production build against an in-memory MongoDB.
 - Records every download to a text log **and** a MongoDB `Download` collection.
 - Provides a session-authenticated dashboard (`/admin`) over an admin API (`/api/admin`) for firmware
   inventory, download logs, operators, an audit trail, and firmware signing.
+- Maintains the **product catalogue** — `Product` → `HardwareRevision` → `ManufacturingProfile` — which
+  describes what the fleet is made of and how it is manufactured.
 
 The dashboard's design, threat model and roadmap live in [`docs/webui-design.md`](docs/webui-design.md).
+
+### 1.1 Domain model
+
+| Entity | What it is | What it is **not** |
+| --- | --- | --- |
+| `Product` | A device **family** definition: `code` (uppercase, unique, immutable — `AURS`), `name`, derived `slug`, `description`, `status`, optional `matterVendorId` | Not an individual device, not a stock item, not a sale |
+| `HardwareRevision` | One **physical design** of a product: `chip`, `flashSize`, `partitionScheme`, `espIdfVersion`, `espMatterVersion`, `active`. Belongs to exactly one product, `(productId, code)` unique | Not a device, not a batch, not an inventory row |
+| `ManufacturingProfile` | **How** one product + hardware revision pair is manufactured: `provisioningProvider`, `firmwareReference`, `matter` (VID/PID/device type), `tooling`, `commissioning` (mode only), `active` | Not a device, not a provisioning job, and **not a secret store** — no discriminator, passcode, verifier, key or DAC material |
+
+The three are **configuration records**. Nothing in this repository tracks an individual physical device
+yet: there is no `Device`, no `ManufacturingBatch`, no `MatterIdentity`, no `ProvisioningJob`, no label or
+QR generation, and no firmware-release table (firmware remains the filesystem tree, §7). Matter
+**commissioning stays outside Aura's control plane** — an external controller (Home Assistant today)
+commissions a device that Aura manufactured; Aura records the manufacturing configuration, never fabric
+credentials.
+
+The next pass adds device identity to the chain below `ManufacturingProfile`. Keep these identities
+separate when it does:
+
+```text
+publicDeviceId != internal database ID != serial number != MAC/eFuse identity != Matter identity
+```
+
+`Product.code` is the stable prefix for the human-readable public device ID (`AURS-000001`); it is a
+label, never a cryptographic identity.
+
+Two invariants are enforced in the services, not merely in DTOs: a `HardwareRevision` referenced by a
+`ManufacturingProfile` must belong to that profile's `Product` (otherwise `400`), and catalogue entries
+are never deleted — lifecycle is `Product.status` plus `HardwareRevision.active` / `ManufacturingProfile.active`.
+Uniqueness includes inactive records on purpose: a retired code stays reserved because firmware folders,
+profiles and labels still point at it.
 
 ## 2. Repository layout (Turborepo workspaces)
 
@@ -126,6 +159,7 @@ flowchart LR
   G --> DB
   G --> FS
   G --> SG[[SigningService<br/>ECDSA P-256, key in memory]]
+  G --> CAT[[Catalogue<br/>Product / HardwareRevision<br/>/ ManufacturingProfile]]
 ```
 
 `apps/api/src/main.ts` → `createApplication()` → `startApplication()`.
@@ -163,8 +197,11 @@ operations until the connection resolves. Anything needing a usable connection (
 3. `OtaModule` — `/aura/**`, unchanged and unauthenticated.
 4. `HealthModule` — `/`, health check.
 
-The remaining modules (`FirmwareModule`, `SigningModule`, `LogsModule`, `UsersModule`, `AuditModule`)
-only expose protected admin routes, so their relative order does not matter.
+The remaining modules (`FirmwareModule`, `SigningModule`, `LogsModule`, `UsersModule`, `AuditModule`,
+`ProductsModule`, `HardwareRevisionsModule`, `ManufacturingProfilesModule`) only expose protected admin
+routes, so their relative order does not matter. The three catalogue modules export their Mongoose model
+so a sibling can validate a reference (`HardwareRevisionsModule` owns the product-existence check,
+`ManufacturingProfilesModule` owns the product↔revision ownership check).
 
 **Why Nest 10 / Express 4:** the device route `/aura/:device/:hardware/:file?` uses an optional path
 segment. Express 5 (Nest 11+) replaced that syntax with `{/:file}` and changed other routing semantics.
@@ -186,6 +223,12 @@ separately-testable change, not a side effect of the framework migration.
 | GET | `/api/admin/auth/session` | `AuthController.session` | current identity + capabilities |
 | POST | `/api/admin/auth/password` | `AuthController.changePassword` | revokes the operator's other sessions |
 | GET | `/api/admin/devices` | `FirmwareController.listDevices` | `devices:read` |
+| GET/POST | `/api/admin/products` | `ProductsController` | `products:read` / `products:write` |
+| GET/PATCH | `/api/admin/products/:id` | `ProductsController` | `products:read` / `products:write` |
+| GET/POST | `/api/admin/hardware-revisions` | `HardwareRevisionsController` | `hardware-revisions:read` / `:write` |
+| GET/PATCH | `/api/admin/hardware-revisions/:id` | `HardwareRevisionsController` | `hardware-revisions:read` / `:write` |
+| GET/POST | `/api/admin/manufacturing-profiles` | `ManufacturingProfilesController` | `manufacturing-profiles:read` / `:write` |
+| GET/PATCH | `/api/admin/manufacturing-profiles/:id` | `ManufacturingProfilesController` | `manufacturing-profiles:read` / `:write` |
 | GET | `/api/admin/firmwares` | `FirmwareController.list` | `firmwares:read`, filtered + paginated in memory |
 | GET | `/api/admin/firmwares/:id/download` | `FirmwareController.download` | `firmwares:read`, audited |
 | GET | `/api/admin/signing/key` | `SigningController.getKey` | `signing:read`, public key only |
@@ -203,6 +246,14 @@ Firmware responses set `Content-Type: application/octet-stream`, `Content-Dispos
 `Cache-Control: no-cache`, plus `X-Device`, `X-Device-HW-Revision`, `X-Firmware-Name`. Missing firmware
 returns `404 {"message": "..."}` from the controller; thrown errors go to `AllExceptionsFilter`, which
 responds `{ message, requestId? }` with the status from `HttpException` (default 500).
+
+The catalogue groups have **no DELETE**. Lifecycle is a flag: `PATCH` a product's `status`
+(`active`/`inactive`) or a revision/profile's `active`. The three list endpoints share the query shape
+`page`, `pageSize`, `search`, plus `status` (products) / `productId` + `active` (revisions) /
+`productId` + `hardwareRevisionId` + `active` (profiles). `Product.code`+`slug`, `HardwareRevision.productId`
++`code` and `ManufacturingProfile.productId`+`hardwareRevisionId` are immutable — a change is rejected as
+an unknown property by `forbidNonWhitelisted`. Requesting a `null` section clears it (rather than
+replacing it with an empty object), and `active` may only be set through `PATCH`, never on `POST`.
 
 Manual request examples live in `apps/api/http/ota.http`.
 
@@ -235,7 +286,23 @@ account limiter is charged inside the handler *after* validation, which is what 
 from consuming an account's budget.
 
 Per-route authorization: `@UseGuards(CapabilityGuard)` on the controller plus `@RequireCapability(...)`
-on each handler. The guard fails closed when a route declares no capability.
+on each handler. The guard fails closed when a route declares no capability. The single source of truth
+for the capability vocabulary is `apps/api/src/utils/rbac.ts`:
+
+| Capability group | viewer | operator | admin |
+| --- | --- | --- | --- |
+| `devices:read`, `firmwares:read`, `downloads:read`, `signing:read` | ✓ | ✓ | ✓ |
+| `products:read`, `hardware-revisions:read`, `manufacturing-profiles:read` | ✓ | ✓ | ✓ |
+| `firmwares:upload`, `signing:sign` | — | ✓ | ✓ |
+| `products:write`, `hardware-revisions:write`, `manufacturing-profiles:write` | — | ✓ | ✓ |
+| `audit:read`, `users:read`, `users:manage`, `signing:manage` | — | — | ✓ |
+
+Catalogue **reads** are viewer-level (looking at the product catalogue is not privileged) while
+catalogue **writes** are operator-level, matching `firmwares:upload`. There is deliberately no
+separate manufacturing-admin role yet; if manufacturing needs its own approval tier, extend the roles
+in `rbac.ts` rather than branching inside a service. The dashboard mirrors this table through
+`VIEWER_CAPABILITIES` / `ALL_CAPABILITIES` in `apps/web/src/test/test-utils.tsx`, and
+`docs/webui-design.md` §6 carries the human-readable matrix — update all three together.
 
 ## 7. Firmware storage layout and resolution rules
 
@@ -379,7 +446,12 @@ Jest sets `NODE_ENV=test` when it is unset, so the API suites load `.env.test.lo
   places — `tsconfig.json` and (for Jest) nothing, because `jest.config.js` derives its mapper from
   `tsconfig.json` via `pathsToModuleNameMapper`.
 - Feature modules own their controller, service, model, DTO and middleware. A module exposes what other
-  modules may inject; nothing reaches across a feature into its internals.
+  modules may inject; nothing reaches across a feature into its internals. The catalogue follows the
+  same shape three times over — `@modules/products`, `@modules/hardware-revisions`,
+  `@modules/manufacturing-profiles`, each `<name>.model.ts` + `<name>.dto.ts` + `<name>.service.ts` +
+  `<name>.controller.ts` + `<name>.module.ts`, registered in `app.module.ts`. Cross-entity rules
+  (existence checks, product↔revision ownership) live in the **consuming** service, which injects the
+  other model through its module's exports — not in a shared "catalogue service".
 - Controllers are thin: validate the DTO, delegate to a service, shape the response. They never touch
   Mongoose directly (`UsersController` and the rest call services).
 - Services throw `HttpException(status, message)`; the filter maps it to the response. Non-deliberate
@@ -412,6 +484,15 @@ Jest sets `NODE_ENV=test` when it is unset, so the API suites load `.env.test.lo
 - Capability checks in the UI (`CapabilityGate`, `useAuth().can`) are presentation only. The server
   authorises every request independently; never treat a hidden button as a control.
 - API types come from `@aura/contracts` via `src/types/api.ts`.
+- Catalogue pages (`src/features/{products,hardware-revisions,manufacturing-profiles}/`) share one recipe:
+  `PageHeader` → `FilterBar` (`SearchField` + `SelectField`) → `DataTable` with `Column<T>[]` →
+  `Pagination`, plus `ErrorPanel` for failures, `CapabilityGate` for write actions, and dialogs kept in a
+  sibling `*-dialogs.tsx`. Debounce text filters with `useDebouncedValue(search, 300)` so the query key
+  changes at most once per typing pause.
+- **Never call `form.watch()`.** It breaks the React Compiler lint rules; read values with
+  `useWatch({ control, name })` and hoist the call above any early return. A module in `components/`,
+  `routes/` or `features/` must not export non-component values alongside components (that is why
+  `productOptionLabel` lives in `src/lib/format.ts`).
 - Client-side passwords are submitted over the same-origin API and never persisted; no tokens or
   credentials belong in `localStorage`.
 
@@ -488,6 +569,31 @@ that owns the behaviour, not here.
   mismatch is invisible under `skipLibCheck`, so the augmentation is restated locally with the right
   arity. jest-dom 7 has the same one-parameter declaration, so upgrading does not remove the need.
 - The repo has a single branch, `main`.
+- **Catalogue codes are unique across inactive records too.** `Product.code`, `Product.slug` and
+  `(productId, code)` on hardware revisions are plain unique indexes — no partial filter — so a
+  deactivated product still holds its code, and re-creating a retired code returns `409`. That is
+  intentional (existing firmware folders, profiles and labels reference those codes), so a "reuse this
+  code" feature must be an explicit reactivation, not a new row. The same reasoning applies to
+  `(productId, hardwareRevisionId, name)` on manufacturing profiles.
+- **A `ManufacturingProfile` must not become a secret store.** The model has no discriminator, passcode,
+  verifier, key, certificate or DAC field, and `commissioning` carries only *modes* (policy strings).
+  The DTOs are `forbidNonWhitelisted`, so an attempt to smuggle credentials in is rejected as an unknown
+  property rather than quietly persisted. If a later pass needs to reference credential material, store a
+  **reference** to a secret owned elsewhere — never the material itself.
+- The `ManufacturingProfile` `firmwareReference` is all-or-nothing: `{ device, hardwareRevision, filename }`
+  must be supplied together or omitted entirely (`class-validator` conditional validation in the DTO), and
+  it points at the filesystem layout of §7 — it is not a database foreign key to a firmware table.
+- `PATCH` semantics for the catalogue are "absent key leaves the value alone, explicit `null` clears it"
+  for optional scalars and the profile's `matter`/`tooling`/`commissioning`/`firmwareReference` sections;
+  `code`, `slug`, `productId` and `hardwareRevisionId` are immutable and rejected as unknown properties if
+  sent. Do not "helpfully" accept them.
+- `BodyValidationPipe` flattens `ValidationError`s including nested `children`; the recursion was added in
+  Pass 1 and an un-nested error would surface as a bare `{}` 400 with no field path.
+- The audit vocabulary is `<entity>.<base verb>` (`product.create`, `hardwareRevision.activate`, …) —
+  the entity name is camelCase for the new catalogue actions, matching the existing `firmware.upload`
+  style. `/api/admin/audit-logs` filters by `actor`, `action`, `result`, `from` and `to` only — **there is
+  no `targetId` filter**, so a test asserting on one record's audit trail must fetch by action and match
+  the target id client-side.
 
 ## 11. Deployment
 
@@ -508,6 +614,10 @@ that owns the behaviour, not here.
   will be attributed to the proxy.
 - Before serving the dashboard in production: `npm run build`, then set `COOKIE_SECURE=true`, a real
   `TRUST_PROXY` value, and a mode-0600 `SIGNING_KEY_PATH` outside version control.
+- The catalogue suites are `src/tests/integration/product-catalogue-api.test.ts` (products, hardware
+  revisions, manufacturing profiles, RBAC, filters, audit) and `src/tests/unit/identifiers.util.test.ts`
+  (`parseObjectId` / code+slug normalisation). The dashboard mirrors them with
+  `src/features/*/*-page.test.tsx`.
 - **CI:** `.github/workflows/ci.yml` runs on every push and pull request — Node 20, `npm ci`, then lint →
   typecheck → API unit tests → API integration tests → dashboard tests → `npm run build`. Integration
   suites use `mongodb-memory-server`, so the workflow needs no MongoDB service; `~/.cache/mongodb-binaries`

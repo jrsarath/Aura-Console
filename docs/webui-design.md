@@ -247,6 +247,9 @@ erDiagram
   User ||--o{ Session : "has"
   User ||--o{ AuditLog : "acts in"
   User ||--o{ Signature : "signs"
+  Product ||--o{ HardwareRevision : "has"
+  Product ||--o{ ManufacturingProfile : "has"
+  HardwareRevision ||--o{ ManufacturingProfile : "has"
 ```
 
 `User` — `email` (unique, lowercased), `name`, `passwordHash`, `role` (`admin|operator|viewer`),
@@ -267,6 +270,66 @@ erDiagram
 `Download` — `device`, `hardwareRevision`, `filename`, `version`, `clientIp`, `userAgent`,
 `headers` (allowlisted diagnostics only, §4.7), `size`, `durationMs`, `status` (`success|failed`),
 `errorMessage`, `createdAt`.
+
+### Product catalogue (added in the catalogue pass)
+
+```mermaid
+flowchart TB
+  P[Product<br/>AURS — Aura Sensor] --> R1[HardwareRevision<br/>REV-A · ESP32-C6]
+  P --> R2[HardwareRevision<br/>REV-B · ESP32-S3]
+  R1 --> M1[ManufacturingProfile<br/>Pilot build]
+  R1 --> M2[ManufacturingProfile<br/>Production]
+  R2 --> M3[ManufacturingProfile<br/>EU build]
+```
+
+`Product` — `code` (unique, uppercase, 2–12 chars), `name`, `slug` (unique, derived from the name),
+`description`, `status` (`active|inactive`), `matterVendorId`. A product is a **device family
+definition** — the thing a customer buys — not an individual device. Its `code` is the stable short
+identifier that a future device ID generator will mint public IDs from (`AURS-000001`), which is why it
+is immutable once created and why it is not a secret or a cryptographic identity.
+
+`HardwareRevision` — `productId`, `code`, `name`, `chip`, `flashSize`, `partitionScheme`,
+`espIdfVersion`, `espMatterVersion`, `active`. One **physical design** of a product: a board, a chip, a
+partition layout, a toolchain. A revision belongs to exactly one product for good (re-parenting would
+silently re-point firmware and profiles), so `productId` and `code` are immutable and `(productId, code)`
+is unique. It is never deleted — the OTA tree is addressed as `firmwares/<device>/<revision>/` and
+profiles reference it — so retiring a design flips `active`.
+
+`ManufacturingProfile` — `productId`, `hardwareRevisionId`, `name`, `description`,
+`provisioningProvider`, `firmwareReference` (`device`/`hardwareRevision`/`filename`), `matter`
+(`vendorId`/`productId`/`deviceType`), `tooling` (`espIdfVersion`/`espMatterVersion`), `commissioning`
+(`discriminatorMode`/`passcodeMode`), `active`. This is **how one product + revision pair is
+manufactured**: the configuration boundary a future provisioning run resolves against. It stores
+configuration, never credential material — no discriminator, no setup passcode, no SPAKE2+ verifier, no
+DAC key — only the *mode* from which a future run should produce one. Sections are replaced wholesale on
+update (a saved section overwrites the stored one, an all-blank section clears it), and
+`(productId, hardwareRevisionId, name)` is unique.
+
+Deletion is not offered anywhere in the catalogue: a product carries `status` (`active`/`inactive`) and a
+revision or profile carries `active`, so retiring an entry is a reversible flag rather than a destructive
+write. Two invariants are enforced server-side rather than trusted to the UI — a profile cannot reference
+a revision belonging to a different product (`400`), and a duplicate `code`/`name` inside its scope is a
+conflict (`409`).
+
+None of the three represents an individual physical device, and none of them stores firmware bytes or
+keys. Device identity — the internal ID, the serial, the eFuse/MAC identity and the Matter identity —
+arrives in a later pass and will be a separate record referencing a hardware revision. The rule to keep
+in mind when that land is built:
+
+```text
+publicDeviceId != internal database ID != serial number != MAC/eFuse identity != Matter identity
+```
+
+Uniqueness deliberately includes inactive records: a retired product code or revision code stays
+reserved, because old firmware folders, labels and profile records still refer to it.
+
+Matter **commissioning is not part of Aura's control plane.** Commissioning is performed by an external
+controller — Home Assistant today, and any other Matter controller in principle — against a device that
+Aura manufactured. Aura's role is to record the manufacturing configuration (vendor id, product id,
+device type, commissioning-code policy) and, in a later pass, the per-device identity material a
+provisioning run produced. Aura does not join fabrics, does not hold fabric credentials, does not push
+commands to a controller, and does not model one ecosystem as another: ESP RainMaker is a separate
+ecosystem, not a Matter subtype.
 
 There is deliberately **no `Firmware` collection**. Firmware is the filesystem tree: the only persisted
 state is what was *done* to it (signatures, downloads). The previous `Firmware` model and its
@@ -296,6 +359,18 @@ absolute server paths out of the browser and out of logs, and survives the firmw
 | `GET` | `/signing/key` | `signing:read` | public key + fingerprint, never private |
 | `POST` | `/signing/sign` | `signing:sign` | writes `.sig`, records audit |
 | `POST` | `/signing/verify` | `signing:read` | verifies file against stored/offered signature |
+| `GET` | `/products` | `products:read` | filter by `search`/`status`, paginated; includes `hardwareRevisionCount` |
+| `GET` | `/products/:id` | `products:read` | 404 when unknown |
+| `POST` | `/products` | `products:write` | `code` uppercase + unique, `slug` derived; audited |
+| `PATCH` | `/products/:id` | `products:write` | name/description/vendor id/`status`; `code` and `slug` immutable |
+| `GET` | `/hardware-revisions` | `hardware-revisions:read` | filter by `search`/`productId`/`active`, paginated |
+| `GET` | `/hardware-revisions/:id` | `hardware-revisions:read` | 404 when unknown |
+| `POST` | `/hardware-revisions` | `hardware-revisions:write` | `productId` must exist; `(productId, code)` unique; audited |
+| `PATCH` | `/hardware-revisions/:id` | `hardware-revisions:write` | technical fields + `active`; `productId`/`code` immutable |
+| `GET` | `/manufacturing-profiles` | `manufacturing-profiles:read` | filter by `search`/`productId`/`hardwareRevisionId`/`active`, paginated |
+| `GET` | `/manufacturing-profiles/:id` | `manufacturing-profiles:read` | 404 when unknown |
+| `POST` | `/manufacturing-profiles` | `manufacturing-profiles:write` | rejects a revision that belongs to another product (`400`), duplicate name (`409`); audited |
+| `PATCH` | `/manufacturing-profiles/:id` | `manufacturing-profiles:write` | sections replaced wholesale, `null` clears; `active`; audited |
 | `GET` | `/users` | `users:read` | admin only |
 | `POST` | `/users` | `users:manage` | admin only |
 | `PATCH` | `/users/:id` | `users:manage` | role/status/name; revokes sessions on role or status change |
@@ -311,7 +386,9 @@ a field the API stops sending becomes a compile error rather than an empty cell 
 | Capability | viewer | operator | admin |
 | --- | :-: | :-: | :-: |
 | `devices:read`, `firmwares:read`, `downloads:read`, `signing:read` | ● | ● | ● |
+| `products:read`, `hardware-revisions:read`, `manufacturing-profiles:read` | ● | ● | ● |
 | `firmwares:upload`, `firmwares:delete` *(phase 3)* | | ● | ● |
+| `products:write`, `hardware-revisions:write`, `manufacturing-profiles:write` | | ● | ● |
 | `signing:sign` | | ● | ● |
 | `audit:read`, `users:read`, `users:manage`, `signing:manage` | | | ● |
 
@@ -367,10 +444,12 @@ shaped for it.
 | --- | --- | --- |
 | 1 | Design, hardened serving, auth/session/RBAC/CSRF/rate-limit/audit, signing core, read-only dashboard, tests | **done** |
 | 1b | Foundation pass: `/aura` path containment + traversal regression suite, applied rate limiting, secret-free tracked config, header minimisation, retention vocabulary, shared filesystem walker, strict TypeScript, CI, architecture docs | **done** |
+| 1c | Catalogue pass: **Product → HardwareRevision → ManufacturingProfile** domain model, capability-guarded admin API, audit events, dashboard screens, contracts and tests | **done** |
 | 2 | Firmware **upload** (size caps, checksum, quarantine, update-channel metadata), device actions |
-| 3 | **Secure Boot v2 signature blocks** validated on real ESP32 hardware; device attestation reporting |
-| 4 | Key rotation & multi-key trust sets; HSM/KMS-backed signer; hardware-backed operator MFA/WASM |
-| 5 | Alerting on download anomalies, deployment rings / staged rollout controls |
+| 3 | **Device identity** — physical device records, manufacturing batches, provisioning jobs, Matter identities and labels. Aura then owns the chain from hardware revision to a commissioned device |
+| 4 | **Secure Boot v2 signature blocks** validated on real ESP32 hardware; device attestation reporting |
+| 5 | Key rotation & multi-key trust sets; HSM/KMS-backed signer; hardware-backed operator MFA/WASM |
+| 6 | Alerting on download anomalies, deployment rings / staged rollout controls |
 
 Open questions for review:
 

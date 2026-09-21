@@ -25,7 +25,19 @@ export type AuditAction =
   | 'user.password.reset'
   | 'firmware.download'
   | 'firmware.sign'
-  | 'firmware.verify';
+  | 'firmware.verify'
+  | 'product.create'
+  | 'product.update'
+  | 'product.activate'
+  | 'product.deactivate'
+  | 'hardwareRevision.create'
+  | 'hardwareRevision.update'
+  | 'hardwareRevision.activate'
+  | 'hardwareRevision.deactivate'
+  | 'manufacturingProfile.create'
+  | 'manufacturingProfile.update'
+  | 'manufacturingProfile.activate'
+  | 'manufacturingProfile.deactivate';
 
 export type AuditResult = 'success' | 'failure';
 

@@ -1,5 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { Cpu, Download, HardDrive, KeyRound, LayoutDashboard, LogOut, ScrollText, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ChevronDown, CircuitBoard, Cpu, Download, HardDrive, KeyRound, LayoutDashboard, LogOut, Package, ScrollText, ShieldCheck, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
@@ -23,14 +23,31 @@ interface NavItem {
   end?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const PRIMARY_NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, capability: 'devices:read', end: true },
   { to: '/devices', label: 'Devices', icon: Cpu, capability: 'devices:read' },
   { to: '/firmwares', label: 'Firmware', icon: HardDrive, capability: 'firmwares:read' },
+];
+
+const SECONDARY_NAV_ITEMS: NavItem[] = [
   { to: '/signing', label: 'Signing', icon: KeyRound, capability: 'signing:read' },
   { to: '/downloads', label: 'Download logs', icon: Download, capability: 'downloads:read' },
   { to: '/audit-logs', label: 'Audit log', icon: ScrollText, capability: 'audit:read' },
   { to: '/users', label: 'Operators', icon: Users, capability: 'users:read' },
+];
+
+/**
+ * Product catalogue, grouped behind one entry.
+ *
+ * These three screens describe designs rather than fleet operations, and the flat row is already full —
+ * ungrouped they would push the header past the width it has on a laptop. The group keeps the topology
+ * visible in one place, and each entry still declares its own capability, so a viewer without the
+ * write-side capability never sees a route they would only get a 403 from.
+ */
+const CATALOGUE_ITEMS: NavItem[] = [
+  { to: '/products', label: 'Products', icon: Package, capability: 'products:read' },
+  { to: '/hardware-revisions', label: 'Hardware revisions', icon: CircuitBoard, capability: 'hardware-revisions:read' },
+  { to: '/manufacturing-profiles', label: 'Manufacturing profiles', icon: Wrench, capability: 'manufacturing-profiles:read' },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -41,7 +58,29 @@ const ROLE_LABEL: Record<string, string> = {
 
 export function AppShell() {
   const { user, can, logout } = useAuth();
-  const visibleItems = NAV_ITEMS.filter(item => can(item.capability));
+  const location = useLocation();
+
+  const visiblePrimary = PRIMARY_NAV_ITEMS.filter(item => can(item.capability));
+  const visibleCatalogue = CATALOGUE_ITEMS.filter(item => can(item.capability));
+  const visibleSecondary = SECONDARY_NAV_ITEMS.filter(item => can(item.capability));
+  const onCatalogueRoute = visibleCatalogue.some(item => location.pathname.startsWith(item.to));
+
+  const renderNavLink = (item: NavItem) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.end}
+      className={({ isActive }) =>
+        cn(
+          'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+          isActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+        )
+      }
+    >
+      <item.icon className="h-4 w-4" aria-hidden="true" />
+      {item.label}
+    </NavLink>
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,22 +94,37 @@ export function AppShell() {
           <Separator orientation="vertical" className="hidden h-6 md:block" />
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            {visibleItems.map(item => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                    isActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                  )
-                }
-              >
-                <item.icon className="h-4 w-4" aria-hidden="true" />
-                {item.label}
-              </NavLink>
-            ))}
+            {visiblePrimary.map(renderNavLink)}
+
+            {visibleCatalogue.length > 0 ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={cn('gap-2 px-3 font-medium', onCatalogueRoute ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground')}
+                  >
+                    <Package className="h-4 w-4" aria-hidden="true" />
+                    Catalogue
+                    <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-64">
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Design records, not devices</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {visibleCatalogue.map(item => (
+                    <DropdownMenuItem key={item.to} asChild>
+                      <NavLink to={item.to} className="flex items-center gap-2">
+                        <item.icon className="h-4 w-4" aria-hidden="true" />
+                        {item.label}
+                      </NavLink>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+
+            {visibleSecondary.map(renderNavLink)}
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
@@ -101,9 +155,9 @@ export function AppShell() {
           </div>
         </div>
 
-        {/* Small screens: a wrapping row of the same links, avoiding a drawer for a seven-item nav. */}
+        {/* Small screens: a wrapping row of the same links, avoiding a drawer for a ten-item nav. */}
         <nav className="flex flex-wrap gap-1 border-t px-4 py-2 md:hidden" aria-label="Main">
-          {visibleItems.map(item => (
+          {[...visiblePrimary, ...visibleCatalogue, ...visibleSecondary].map(item => (
             <NavLink
               key={item.to}
               to={item.to}

@@ -101,3 +101,9 @@ export const shortenMiddle = (value: string | null | undefined, head = 16, tail 
 
 /** `2.0.0` / `rev1` / null are all valid revision labels; null means the legacy layout. */
 export const formatHardwareRevision = (revision: string | null | undefined): string => (revision && revision.length > 0 ? revision : 'unversioned');
+
+/**
+ * Products are always labelled code-first (`AURS — Aura Sensor`) so an operator scanning a dropdown sees
+ * the identifier that matters, not a marketing name that may repeat across revisions.
+ */
+export const productOptionLabel = (product: { code: string; name: string }): string => `${product.code} — ${product.name}`;

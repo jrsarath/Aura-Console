@@ -14,15 +14,32 @@ describe('rbac', () => {
     'signing:manage',
     'users:read',
     'users:manage',
+    'products:read',
+    'products:write',
+    'hardware-revisions:read',
+    'hardware-revisions:write',
+    'manufacturing-profiles:read',
+    'manufacturing-profiles:write',
   ];
 
   it('grants viewers read-only operational access and nothing more', () => {
-    expect(capabilitiesFor('viewer').slice().sort()).toEqual(['devices:read', 'downloads:read', 'firmwares:read', 'signing:read']);
+    expect(capabilitiesFor('viewer').slice().sort()).toEqual([
+      'devices:read',
+      'downloads:read',
+      'firmwares:read',
+      'hardware-revisions:read',
+      'manufacturing-profiles:read',
+      'products:read',
+      'signing:read',
+    ]);
   });
 
   it('adds signing and firmware mutation for operators, but never administration', () => {
     expect(hasCapability('operator', 'signing:sign')).toBe(true);
     expect(hasCapability('operator', 'firmwares:upload')).toBe(true);
+    expect(hasCapability('operator', 'products:write')).toBe(true);
+    expect(hasCapability('operator', 'hardware-revisions:write')).toBe(true);
+    expect(hasCapability('operator', 'manufacturing-profiles:write')).toBe(true);
 
     expect(hasCapability('operator', 'users:manage')).toBe(false);
     expect(hasCapability('operator', 'audit:read')).toBe(false);

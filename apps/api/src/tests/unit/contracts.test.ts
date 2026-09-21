@@ -44,6 +44,12 @@ describe('shared contracts', () => {
       'signing:manage',
       'users:read',
       'users:manage',
+      'products:read',
+      'products:write',
+      'hardware-revisions:read',
+      'hardware-revisions:write',
+      'manufacturing-profiles:read',
+      'manufacturing-profiles:write',
     ];
 
     // Every capability the shared contract names must be granted to at least one role, otherwise the
