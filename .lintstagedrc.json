@@ -1,5 +1,4 @@
 {
-  "*.ts": [
-    "npm run lint"
-  ]
+  "apps/api/**/*.ts": ["npm --prefix apps/api run lint"],
+  "apps/web/**/*.{ts,tsx}": ["npm --prefix apps/web run lint"]
 }

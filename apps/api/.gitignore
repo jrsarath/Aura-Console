@@ -1,0 +1,15 @@
+# compiled output
+dist
+node_modules
+
+# dataset
+firmwares
+keys
+logs
+
+# environment
+.env*.local
+
+# tooling
+jest.config.js
+coverage

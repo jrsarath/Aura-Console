@@ -1,0 +1,11 @@
+{
+  "name": "@aura/contracts",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Types shared by the OTA API and the dashboard. Types only — no runtime code, no build step.",
+  "license": "ISC",
+  "types": "./index.d.ts",
+  "files": [
+    "index.d.ts"
+  ]
+}

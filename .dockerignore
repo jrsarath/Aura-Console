@@ -1,18 +1,51 @@
-# compiled output
-.vscode
-/node_modules
+# Build context for the API image is the repository root, so this file keeps the context small.
+# Note: anything the image needs (package.json, package-lock.json, turbo.json, apps/**, 
+# packages/contracts) must NOT be listed here.
 
-# code formatter
+# Dependencies and build output (reinstalled and rebuilt inside the image)
+node_modules
+**/node_modules
+dist
+**/dist
+.turbo
+coverage
+**/coverage
+
+# Version control and CI
+.git
+.github
+.husky
+.huskyrc
+
+# Tooling configuration — not needed to build
+.vscode
+.idea
+.editorconfig
 .eslintrc
 .eslintignore
-.editorconfig
-.huskyrc
-.lintstagedrc.json
 .prettierrc
+.lintstagedrc.json
 
-# test
-jest.config.js
+# Tests and fixtures
+**/*.test.ts
+**/*.test.tsx
+**/tests
 
-# docker
+# Firmware artifacts, download logs and signing keys — never baked into an image
+firmwares
+**/firmwares
+logs
+**/logs
+keys
+**/keys
+
+# Environment files are provided by the deployment, not by the image
+.env*
+**/.env*
+
+# Docker and documentation
 Dockerfile
 docker-compose.yml
+Makefile
+docs
+*.md

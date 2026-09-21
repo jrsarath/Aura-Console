@@ -8,10 +8,16 @@ services:
     ports:
       - '9000:3000'
     volumes:
+      # Whole workspace, so changes to either app or to the shared contracts are visible without a
+      # rebuild.
       - ./:/app
       - /app/node_modules
+      - /app/apps/api/node_modules
+      - /app/apps/web/node_modules
     environment:
       - DB_HOST=mongo
+      # The API runs with NODE_ENV=development here, so it reads apps/api/.env.development.local.
+      - WEBUI_DIST_DIR=../web/dist
     restart: 'unless-stopped'
     networks:
       - backend
