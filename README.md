@@ -25,21 +25,32 @@
 
 ## Table of Contents
 
+- [Table of Contents](#table-of-contents)
 - [Aura IoT Ecosystem](#aura-iot-ecosystem)
-- [Overview & Architecture](#overview--architecture)
+- [Overview \& Architecture](#overview--architecture)
 - [Key Capabilities](#key-capabilities)
 - [Five Isolated HTTP Surfaces](#five-isolated-http-surfaces)
 - [Non-Negotiable Engineering Invariants](#non-negotiable-engineering-invariants)
 - [Monorepo Workspaces](#monorepo-workspaces)
 - [Getting Started](#getting-started)
-- [Factory Provisioning & Manufacturing Agent](#factory-provisioning--manufacturing-agent)
-- [Matter Identities, Onboarding Codes & Label Studio](#matter-identities-onboarding-codes--label-studio)
-- [Cryptographic Firmware Signing & OTA Updates](#cryptographic-firmware-signing--ota-updates)
+  - [Prerequisites](#prerequisites)
+  - [1. Clone \& Install Dependencies](#1-clone--install-dependencies)
+  - [2. Start PostgreSQL 16](#2-start-postgresql-16)
+  - [3. Configure Environment Files](#3-configure-environment-files)
+  - [4. Build, Migrate \& Bootstrap Admin](#4-build-migrate--bootstrap-admin)
+  - [5. Verify Readiness \& Start Development Servers](#5-verify-readiness--start-development-servers)
+  - [Full-Stack Docker Deployment](#full-stack-docker-deployment)
+- [Factory Provisioning \& Manufacturing Agent](#factory-provisioning--manufacturing-agent)
+- [Matter Identities, Onboarding Codes \& Label Studio](#matter-identities-onboarding-codes--label-studio)
+- [Cryptographic Firmware Signing \& OTA Updates](#cryptographic-firmware-signing--ota-updates)
 - [CLI Reference](#cli-reference)
-- [Testing & Quality Gates](#testing--quality-gates)
+  - [Control Plane (`@aura/api`)](#control-plane-auraapi)
+  - [Manufacturing Agent (`@aura/manufacturing-agent`)](#manufacturing-agent-auramanufacturing-agent)
+- [Testing \& Quality Gates](#testing--quality-gates)
 - [Project Structure](#project-structure)
 - [Documentation Index](#documentation-index)
 - [Related Projects](#related-projects)
+- [License](#license)
 
 ---
 
@@ -337,6 +348,10 @@ Aura-Console/
 
 ---
 
-<p align="center">
-  Built with care by <strong>48 Studios</strong> · Aura Console v3.0
-</p>
+## License
+
+This project is licensed under the [MIT License](LICENSE) © 2026 [Sarath "Delta" Singh](https://github.com/jrsarath).
+
+---
+
+Made in Kolkata with ❤️
