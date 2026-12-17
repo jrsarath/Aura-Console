@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
 import { useSession } from '@/modules/auth/api/authQueries';
@@ -136,7 +137,14 @@ export function AccountPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(sessionsQuery.data?.items ?? []).map((item) => (
+              {(sessionsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={4}
+                  title="No active sessions"
+                  description="Your signed-in browser sessions will be listed here."
+                />
+              ) : (
+                (sessionsQuery.data?.items ?? []).map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-mono text-xs">
                     {item.ip ?? 'unknown'}{' '}
@@ -162,7 +170,8 @@ export function AccountPage() {
                     )}
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

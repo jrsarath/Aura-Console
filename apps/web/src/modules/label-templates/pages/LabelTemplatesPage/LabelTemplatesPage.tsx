@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/aler
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
 
@@ -95,11 +96,11 @@ export function LabelTemplatesPage() {
             </TableHeader>
             <TableBody>
               {templates.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    No label templates found.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={6}
+                  title="No label templates found"
+                  description="Versioned SVG label templates will appear here."
+                />
               ) : (
                 templates.map((tpl) => (
                   <TableRow key={tpl.id}>
@@ -167,11 +168,11 @@ export function LabelTemplatesPage() {
             </TableHeader>
             <TableBody>
               {printJobs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    No label print jobs recorded yet.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={6}
+                  title="No label print jobs yet"
+                  description="Rendered label SVG artifacts will be recorded here once printed."
+                />
               ) : (
                 printJobs.map((job) => (
                   <TableRow key={job.id}>

@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/compo
 import { Input } from '@/shared/components/ui/input';
 import { adminFetch } from '@/infrastructure/api/adminApi';
 
+import { cn } from '@/shared/utils/cn';
+
 interface GlobalSearchResult {
   query: string;
   devices: Array<{
@@ -23,7 +25,7 @@ interface GlobalSearchResult {
   firmwareReleases: Array<{ id: string; version: string; name: string; status: string }>;
 }
 
-export function CommandPalette() {
+export function CommandPalette({ className }: { className?: string } = {}) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const navigate = useNavigate();
@@ -59,7 +61,7 @@ export function CommandPalette() {
         type="button"
         variant="outline"
         size="sm"
-        className="w-full justify-between text-muted-foreground"
+        className={cn('w-full justify-between text-muted-foreground', className)}
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-2">

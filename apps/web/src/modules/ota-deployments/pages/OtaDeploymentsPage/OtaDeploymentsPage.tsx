@@ -16,6 +16,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -108,7 +109,14 @@ export function OtaDeploymentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(deploymentsQuery.data?.items ?? []).map((dep) => (
+              {(deploymentsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  title="No OTA deployments yet"
+                  description="Create a deployment to roll out a released firmware to a device."
+                />
+              ) : (
+                (deploymentsQuery.data?.items ?? []).map((dep) => (
                 <TableRow key={dep.id}>
                   <TableCell className="font-mono text-xs">{dep.id.slice(0, 12)}…</TableCell>
                   <TableCell>
@@ -147,7 +155,8 @@ export function OtaDeploymentsPage() {
                     </Can>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

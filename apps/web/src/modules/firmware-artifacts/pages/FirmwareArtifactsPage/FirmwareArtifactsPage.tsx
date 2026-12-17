@@ -16,6 +16,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -86,7 +87,14 @@ export function FirmwareArtifactsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(artifactsQuery.data?.items ?? []).map((art) => (
+              {(artifactsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={4}
+                  title="No firmware artifacts imported"
+                  description="Import a signed binary from FIRMWARE_DIR to create an immutable artifact."
+                />
+              ) : (
+                (artifactsQuery.data?.items ?? []).map((art) => (
                 <TableRow key={art.id}>
                   <TableCell className="font-mono text-xs">{art.storageKey}</TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">
@@ -99,7 +107,8 @@ export function FirmwareArtifactsPage() {
                     </Badge>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -23,6 +23,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -142,11 +143,11 @@ export function ProvisioningJobsPage() {
             </TableHeader>
             <TableBody>
               {jobs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground">
-                    No provisioning jobs created yet.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={7}
+                  title="No provisioning jobs yet"
+                  description="Queue a job for a provisioning-ready device so a bench agent can claim it."
+                />
               ) : (
                 jobs.map((job) => (
                   <TableRow key={job.id}>

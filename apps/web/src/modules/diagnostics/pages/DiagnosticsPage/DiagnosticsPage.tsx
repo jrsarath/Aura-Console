@@ -11,6 +11,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { adminFetch } from '@/infrastructure/api/adminApi';
 
@@ -128,11 +129,11 @@ export function DiagnosticsPage() {
             </TableHeader>
             <TableBody>
               {items.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground">
-                    No active devices match the current filter.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={7}
+                  title="No matching devices"
+                  description="No active devices match the current health filter or search query."
+                />
               ) : (
                 items.map((item) => (
                   <TableRow key={item.deviceId}>

@@ -27,6 +27,9 @@ const rawEnvSchema = z
     DB_DATABASE: z.string().trim().min(1).optional(),
     DB_USER: z.string().trim().min(1).default('aura'),
     DB_PASSWORD: z.string().default('aura'),
+    DB_SSL: z.preprocess((v) => parseBooleanFlag(v, false), z.boolean()),
+    DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+    DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
 
     // Web & Security
     ORIGIN: z.string().trim().default('http://localhost:5173'),
@@ -108,6 +111,9 @@ export interface AppConfig {
   nodeEnv: 'development' | 'test' | 'production';
   port: number;
   databaseUrl: string;
+  dbSsl: boolean;
+  dbPoolMax: number;
+  dbStatementTimeoutMs: number;
   origin: string;
   credentials: boolean;
   adminAllowedOrigins: string[];
@@ -173,6 +179,9 @@ export function loadAppConfig(source: Record<string, string | undefined> = proce
     nodeEnv: parsed.NODE_ENV,
     port: parsed.PORT ?? defaultPort,
     databaseUrl,
+    dbSsl: parsed.DB_SSL,
+    dbPoolMax: parsed.DB_POOL_MAX,
+    dbStatementTimeoutMs: parsed.DB_STATEMENT_TIMEOUT_MS,
     origin: parsed.ORIGIN,
     credentials: parsed.CREDENTIALS,
     adminAllowedOrigins,

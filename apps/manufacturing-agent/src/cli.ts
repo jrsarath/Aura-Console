@@ -1,8 +1,11 @@
 #!/usr/bin/env node
+import os from 'node:os';
+import path from 'node:path';
 import { AGENT_PROVIDERS } from '@aura/contracts';
 import { loadAgentConfig } from './config.js';
 import { JobRunner } from './jobRunner.js';
 import { runPreflight } from './preflight.js';
+import { cleanupOldJobDirectoriesDetailed } from './storage/jobDir.js';
 import { probeToolchain } from './toolchain/probe.js';
 
 export interface CliResult {
@@ -22,6 +25,7 @@ Modes:
   --dry-run           Validate job specification without claiming or touching hardware (requires --job=<id>)
   --toolchain         Probe local hardware tools without touching a board (exit 0 iff supported)
   --preflight         Run non-destructive bench readiness check
+  --cleanup           Dry-run cleanup of expired bench artifacts (pass --apply and optional --days=N)
   --list-providers    List supported execution plane providers
   --help              Show this help text
 `;
@@ -59,6 +63,30 @@ export async function runCli(
     return {
       exitCode: result.ok ? 0 : 1,
       output: JSON.stringify(result, null, 2),
+    };
+  }
+
+  if (argv.includes('--cleanup')) {
+    const apply = argv.includes('--apply');
+    const daysRaw = parseFlagValue(argv, '--days=');
+    const retentionDays = daysRaw
+      ? Number.parseInt(daysRaw, 10)
+      : Number.parseInt(env.MANUFACTURING_ARTIFACT_RETENTION_DAYS ?? '90', 10);
+    const activeSet = new Set(
+      (env.AURA_AGENT_ACTIVE_JOB_IDS ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
+    const artifactRoot = path.join(os.homedir(), '.aura-manufacturing-agent', 'artifacts');
+    const summary = await cleanupOldJobDirectoriesDetailed(artifactRoot, {
+      retentionDays: Number.isFinite(retentionDays) ? retentionDays : 90,
+      apply,
+      activeJobIds: activeSet,
+    });
+    return {
+      exitCode: 0,
+      output: JSON.stringify(summary, null, 2),
     };
   }
 

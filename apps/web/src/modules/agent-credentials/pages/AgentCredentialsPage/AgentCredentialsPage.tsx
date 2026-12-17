@@ -22,6 +22,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -163,11 +164,11 @@ export function AgentCredentialsPage() {
             </TableHeader>
             <TableBody>
               {items.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    No agent credentials registered yet.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={6}
+                  title="No agent credentials yet"
+                  description="Issue a bearer token to connect a local manufacturing bench."
+                />
               ) : (
                 items.map((cred) => {
                   const bench = getBenchStatus(cred.lastSeenAt);

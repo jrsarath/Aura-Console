@@ -15,6 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { DeviceCrossDomainCards } from '@/modules/devices/pages/DeviceDetailPage/views/DeviceCrossDomainCards';
@@ -222,7 +223,14 @@ export function DeviceDetailPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(timelineQuery.data?.items ?? []).map((entry) => (
+              {(timelineQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  title="No timeline events yet"
+                  description="Lifecycle, provisioning, OTA, commissioning, and diagnostic events will appear here."
+                />
+              ) : (
+                (timelineQuery.data?.items ?? []).map((entry) => (
                 <TableRow key={entry.id}>
                   <TableCell className="text-xs text-muted-foreground">
                     {new Date(entry.timestamp).toLocaleString()}
@@ -240,7 +248,8 @@ export function DeviceDetailPage() {
                     </Badge>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

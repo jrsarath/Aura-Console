@@ -78,11 +78,17 @@ export function configurePlatform(
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=()');
+    res.setHeader('Vary', 'Origin');
     if (config.nodeEnv === 'production') {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
     next();
   });
+
+  // Scoped 24 MB JSON limit strictly for quarantined firmware uploads; 1 MB everywhere else
+  expressApp.use('/api/admin/firmwares/upload', express.json({ limit: '24mb' }));
+  expressApp.use(express.json({ limit: '1mb' }));
 
   app.useGlobalPipes(
     new ValidationPipe({

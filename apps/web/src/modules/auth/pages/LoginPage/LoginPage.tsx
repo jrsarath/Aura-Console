@@ -1,8 +1,9 @@
 import type { AuthSessionResponse } from '@aura/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { ShieldCheckIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import logoWideUrl from '@/assets/logoWide.png';
+import { AuraLogo } from '@/shared/components/AuraLogo';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
@@ -37,12 +38,19 @@ export function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <Card className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <ShieldCheckIcon className="size-5 text-primary" />
-            <CardTitle>Aura Console</CardTitle>
+        <CardHeader className="gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <AuraLogo className="h-8 w-auto text-foreground" />
+            <img
+              src={logoWideUrl}
+              alt="48 Studios"
+              className="h-6 w-auto rounded-sm object-contain"
+            />
           </div>
-          <CardDescription>Sign in with your operator account. Sessions use HttpOnly cookies only.</CardDescription>
+          <div className="flex flex-col gap-1">
+            <CardTitle>Aura Console</CardTitle>
+            <CardDescription>Sign in with your operator account. Sessions use HttpOnly cookies only.</CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">

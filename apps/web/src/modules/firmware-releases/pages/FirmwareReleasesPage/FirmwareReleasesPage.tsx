@@ -29,6 +29,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -163,7 +164,14 @@ export function FirmwareReleasesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(releasesQuery.data?.items ?? []).map((rel) => {
+              {(releasesQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  title="No firmware releases yet"
+                  description="Create a release from an imported artifact to begin testing and promotion."
+                />
+              ) : (
+                (releasesQuery.data?.items ?? []).map((rel) => {
                 const nextStates = allowedTransitions(FIRMWARE_RELEASE_TRANSITIONS, rel.status);
                 return (
                   <TableRow key={rel.id}>
@@ -203,7 +211,8 @@ export function FirmwareReleasesPage() {
                     </TableCell>
                   </TableRow>
                 );
-              })}
+              })
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -6,6 +6,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { adminFetch, downloadAdminBlob } from '@/infrastructure/api/adminApi';
 
@@ -83,7 +84,14 @@ export function AuditLogsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(auditQuery.data?.items ?? []).map((entry) => (
+              {(auditQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  title="No audit log entries"
+                  description="Administrative and agent mutations will appear here automatically."
+                />
+              ) : (
+                (auditQuery.data?.items ?? []).map((entry) => (
                 <TableRow key={entry.id}>
                   <TableCell className="text-xs text-muted-foreground">
                     {new Date(entry.createdAt).toLocaleString()}
@@ -100,7 +108,8 @@ export function AuditLogsPage() {
                     {entry.requestId ?? '—'}
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

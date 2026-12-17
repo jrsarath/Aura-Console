@@ -26,6 +26,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -142,7 +143,14 @@ export function DevicesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(devicesQuery.data?.items ?? []).map((device) => (
+              {(devicesQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  title="No devices found"
+                  description="Register a unit or adjust your active filters to see devices."
+                />
+              ) : (
+                (devicesQuery.data?.items ?? []).map((device) => (
                 <TableRow key={device.id}>
                   <TableCell>
                     <Link
@@ -173,7 +181,8 @@ export function DevicesPage() {
                   <TableCell className="text-xs text-muted-foreground">{device.provisioningStatus}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{device.commissioningStatus}</TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

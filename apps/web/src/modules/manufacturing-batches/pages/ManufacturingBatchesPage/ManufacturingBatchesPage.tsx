@@ -26,6 +26,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -152,7 +153,14 @@ export function ManufacturingBatchesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(batchesQuery.data?.items ?? []).map((batch) => {
+              {(batchesQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  title="No manufacturing batches yet"
+                  description="Create a batch to group and bulk-import production units."
+                />
+              ) : (
+                (batchesQuery.data?.items ?? []).map((batch) => {
                 const nextStates = allowedTransitions(BATCH_TRANSITIONS, batch.status);
                 return (
                   <TableRow key={batch.id}>
@@ -198,7 +206,8 @@ export function ManufacturingBatchesPage() {
                     </TableCell>
                   </TableRow>
                 );
-              })}
+              })
+              )}
             </TableBody>
           </Table>
         </CardContent>

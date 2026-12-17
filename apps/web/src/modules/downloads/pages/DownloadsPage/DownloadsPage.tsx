@@ -4,6 +4,7 @@ import { ShieldAlertIcon } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { adminFetch } from '@/infrastructure/api/adminApi';
 
@@ -54,7 +55,14 @@ export function DownloadsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(downloadsQuery.data?.items ?? []).map((dl) => (
+              {(downloadsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  title="No firmware downloads yet"
+                  description="Device OTA pulls and operator downloads will be logged here."
+                />
+              ) : (
+                (downloadsQuery.data?.items ?? []).map((dl) => (
                 <TableRow key={dl.id}>
                   <TableCell className="text-xs text-muted-foreground">
                     {new Date(dl.createdAt).toLocaleString()}
@@ -67,7 +75,8 @@ export function DownloadsPage() {
                     <Badge variant={dl.status === 'success' ? 'secondary' : 'destructive'}>{dl.status}</Badge>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

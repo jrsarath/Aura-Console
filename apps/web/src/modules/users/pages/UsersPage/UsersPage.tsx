@@ -26,6 +26,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can, useSession } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -148,7 +149,14 @@ export function UsersPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(usersQuery.data?.items ?? []).map((user) => {
+              {(usersQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={5}
+                  title="No operator accounts found"
+                  description="Create an operator or viewer account to grant console access."
+                />
+              ) : (
+                (usersQuery.data?.items ?? []).map((user) => {
                 const isSelf = user.id === session?.user.id;
                 return (
                   <TableRow key={user.id}>
@@ -194,7 +202,8 @@ export function UsersPage() {
                     </TableCell>
                   </TableRow>
                 );
-              })}
+              })
+              )}
             </TableBody>
           </Table>
         </CardContent>

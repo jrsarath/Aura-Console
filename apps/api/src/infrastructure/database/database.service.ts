@@ -17,8 +17,10 @@ export class DatabaseService implements OnModuleDestroy {
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     this.pool = new Pool({
       connectionString: config.databaseUrl,
-      max: 10,
+      max: config.dbPoolMax,
       idleTimeoutMillis: 30_000,
+      statement_timeout: config.dbStatementTimeoutMs,
+      ...(config.dbSsl ? { ssl: { rejectUnauthorized: true } } : {}),
     });
     this.db = drizzle(this.pool, { schema });
   }

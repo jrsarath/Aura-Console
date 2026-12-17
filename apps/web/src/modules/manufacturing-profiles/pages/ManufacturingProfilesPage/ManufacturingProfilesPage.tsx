@@ -24,6 +24,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -110,7 +111,14 @@ export function ManufacturingProfilesPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(profilesQuery.data?.items ?? []).map((profile) => (
+              {(profilesQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={4}
+                  title="No manufacturing profiles yet"
+                  description="Define a profile linking product, hardware revision, and provisioning settings."
+                />
+              ) : (
+                (profilesQuery.data?.items ?? []).map((profile) => (
                 <TableRow key={profile.id}>
                   <TableCell className="font-medium">{profile.name}</TableCell>
                   <TableCell className="font-mono text-xs">{profile.provisioningProvider ?? '—'}</TableCell>
@@ -123,7 +131,8 @@ export function ManufacturingProfilesPage() {
                     </Badge>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

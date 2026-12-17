@@ -16,6 +16,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -105,7 +106,14 @@ export function ProductsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(productsQuery.data?.items ?? []).map((product) => (
+              {(productsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  title="No products yet"
+                  description="Create a product line to define hardware revisions and devices."
+                />
+              ) : (
+                (productsQuery.data?.items ?? []).map((product) => (
                 <TableRow key={product.id}>
                   <TableCell className="font-mono text-xs font-medium">{product.code}</TableCell>
                   <TableCell>{product.name}</TableCell>
@@ -137,7 +145,8 @@ export function ProductsPage() {
                     </Can>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -25,6 +25,7 @@ import {
 } from '@/shared/components/ui/dialog';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -167,11 +168,11 @@ export function MatterIdentitiesPage() {
             </TableHeader>
             <TableBody>
               {identities.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    No Matter identities registered yet.
-                  </TableCell>
-                </TableRow>
+                <TableEmptyState
+                  colSpan={6}
+                  title="No Matter identities yet"
+                  description="Register a Matter identity for a device with a recorded MAC or eFuse ID."
+                />
               ) : (
                 identities.map((ident) => (
                   <TableRow key={ident.id}>

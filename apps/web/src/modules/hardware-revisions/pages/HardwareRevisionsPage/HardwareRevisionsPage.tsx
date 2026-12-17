@@ -17,6 +17,7 @@ import {
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { TableEmptyState } from '@/shared/components/TableEmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table';
 import { Can } from '@/modules/auth';
 import { adminFetch, ApiError } from '@/infrastructure/api/adminApi';
@@ -104,7 +105,14 @@ export function HardwareRevisionsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(revisionsQuery.data?.items ?? []).map((rev) => (
+              {(revisionsQuery.data?.items ?? []).length === 0 ? (
+                <TableEmptyState
+                  colSpan={6}
+                  title="No hardware revisions yet"
+                  description="Create a hardware revision under a product to track board variants."
+                />
+              ) : (
+                (revisionsQuery.data?.items ?? []).map((rev) => (
                 <TableRow key={rev.id}>
                   <TableCell className="font-mono text-xs">{productById.get(rev.productId)?.code ?? rev.productId}</TableCell>
                   <TableCell className="font-mono text-xs font-medium">{rev.code}</TableCell>
@@ -127,7 +135,8 @@ export function HardwareRevisionsPage() {
                     </Can>
                   </TableCell>
                 </TableRow>
-              ))}
+              ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

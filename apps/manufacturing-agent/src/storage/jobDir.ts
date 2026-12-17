@@ -33,25 +33,75 @@ export async function computeFileSha256(filePath: string): Promise<{ sha256: str
   return { sha256: hash.digest('hex'), sizeBytes };
 }
 
+export interface CleanupSummary {
+  dryRun: boolean;
+  retentionDays: number;
+  candidates: string[];
+  removed: number;
+  skippedActive: string[];
+  skippedSymlinks: string[];
+}
+
+export async function cleanupOldJobDirectoriesDetailed(
+  baseDir: string,
+  options: {
+    retentionDays: number;
+    apply?: boolean;
+    activeJobIds?: ReadonlySet<string>;
+    now?: Date;
+  },
+): Promise<CleanupSummary> {
+  const dryRun = !options.apply;
+  const summary: CleanupSummary = {
+    dryRun,
+    retentionDays: options.retentionDays,
+    candidates: [],
+    removed: 0,
+    skippedActive: [],
+    skippedSymlinks: [],
+  };
+
+  if (options.retentionDays <= 0 || !fs.existsSync(baseDir)) {
+    return summary;
+  }
+
+  const now = options.now ?? new Date();
+  const cutoffMs = now.getTime() - options.retentionDays * 86_400_000;
+  const entries = await fsp.readdir(baseDir);
+
+  for (const name of entries) {
+    const fullPath = path.join(baseDir, name);
+    const lstat = await fsp.lstat(fullPath);
+    if (lstat.isSymbolicLink()) {
+      summary.skippedSymlinks.push(name);
+      continue;
+    }
+    if (!lstat.isDirectory()) continue;
+    if (options.activeJobIds?.has(name)) {
+      summary.skippedActive.push(name);
+      continue;
+    }
+    if (lstat.mtimeMs < cutoffMs) {
+      summary.candidates.push(name);
+      if (options.apply) {
+        await fsp.rm(fullPath, { recursive: true, force: true });
+        summary.removed += 1;
+      }
+    }
+  }
+
+  return summary;
+}
+
 export async function cleanupOldJobDirectories(
   baseDir: string,
   retentionDays: number,
   now = new Date(),
 ): Promise<number> {
-  if (retentionDays <= 0 || !fs.existsSync(baseDir)) {
-    return 0;
-  }
-  const cutoffMs = now.getTime() - retentionDays * 86_400_000;
-  const entries = await fsp.readdir(baseDir, { withFileTypes: true });
-  let removed = 0;
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    const fullPath = path.join(baseDir, entry.name);
-    const stat = await fsp.stat(fullPath);
-    if (stat.mtimeMs < cutoffMs) {
-      await fsp.rm(fullPath, { recursive: true, force: true });
-      removed += 1;
-    }
-  }
-  return removed;
+  const res = await cleanupOldJobDirectoriesDetailed(baseDir, {
+    retentionDays,
+    apply: true,
+    now,
+  });
+  return res.removed;
 }
