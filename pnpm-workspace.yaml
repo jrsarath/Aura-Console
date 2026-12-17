@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
+  # Telemetry postinstall pulled in by swagger-ui-dist; intentionally never run.
+  "@scarf/scarf": false
+  # Optional native/postinstall steps from testcontainers' docker client; pure-JS fallbacks are used.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

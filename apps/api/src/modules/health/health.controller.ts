@@ -1,18 +1,14 @@
-import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, HttpCode, Res } from '@nestjs/common';
+import type { Response } from 'express';
 
 /**
- * Liveness probe. Returns 200 with an empty body, exactly as before.
- *
- * `@HttpCode` matters: Nest would otherwise answer a GET with 200 by default, which happens to match,
- * but stating it keeps the contract explicit if the method is ever changed.
+ * Surface 1 — Health (Spec §1.3).
  */
 @Controller()
 export class HealthController {
   @Get()
-  @HttpCode(HttpStatus.OK)
-  public index(): void {
-    // Intentionally empty: the status code is the entire response.
+  @HttpCode(200)
+  health(@Res() res: Response): void {
+    res.status(200).end();
   }
 }
-
-export default HealthController;

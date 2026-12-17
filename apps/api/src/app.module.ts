@@ -1,52 +1,49 @@
-import { Module } from '@nestjs/common';
-import { AuditModule } from '@modules/audit/audit.module';
-import { AuthModule } from '@modules/auth/auth.module';
-import { FirmwareModule } from '@modules/firmware/firmware.module';
-import { HardwareRevisionsModule } from '@modules/hardware-revisions/hardware-revisions.module';
-import { HealthModule } from '@modules/health/health.module';
-import { LogsModule } from '@modules/logs/logs.module';
-import { ManufacturingProfilesModule } from '@modules/manufacturing-profiles/manufacturing-profiles.module';
-import { OtaModule } from '@modules/ota/ota.module';
-import { ProductsModule } from '@modules/products/products.module';
-import { SigningModule } from '@modules/signing/signing.module';
-import { UsersModule } from '@modules/users/users.module';
-import { WebUiModule } from '@modules/webui/webui.module';
-import { DatabaseModule } from '@database/database.module';
+import { Global, Module } from '@nestjs/common';
+import { APP_CONFIG, loadAppConfig, type AppConfig } from '@/config/env.schema';
+import { DatabaseModule } from '@/infrastructure/database/database.module';
+import { APP_LOGGER, createAppLogger } from '@/infrastructure/logger/logger';
+import { InMemorySlidingWindowRateLimiter, RATE_LIMITER } from '@/infrastructure/rate-limit/rate-limiter';
+import { AuditModule } from '@/modules/audit/audit.module';
+import { AuthModule } from '@/modules/auth/auth.module';
+import { DeviceSurfaceModule } from '@/modules/device-surface/device-surface.module';
+import { DevicesModule } from '@/modules/devices/devices.module';
+import { HardwareRevisionsModule } from '@/modules/hardware-revisions/hardware-revisions.module';
+import { HealthController } from '@/modules/health/health.controller';
+import { ManufacturingBatchesModule } from '@/modules/manufacturing-batches/manufacturing-batches.module';
+import { ManufacturingProfilesModule } from '@/modules/manufacturing-profiles/manufacturing-profiles.module';
+import { ProductsModule } from '@/modules/products/products.module';
+import { UsersModule } from '@/modules/users/users.module';
 
-/**
- * The application graph.
- *
- * Import order is load-bearing. Nest registers middleware and routes in the order modules appear here,
- * so the sequence below reproduces the previous `src/server.ts` array exactly:
- *
- * 1. `WebUiModule` — the `/admin/**` shell and its SPA fallback yield to everything else.
- * 2. `AuthModule` — owns the `/api/admin` auth chain, which runs before any admin route.
- * 3. `OtaModule` — device-facing `/aura/**`, deliberately unauthenticated.
- * 4. `HealthModule` — `/`, the liveness probe, last.
- *
- * The remaining feature modules expose only protected admin routes, so their position relative to the
- * four above does not affect behaviour; they are grouped after them for readability. The product
- * catalogue (`ProductsModule`, `HardwareRevisionsModule`, `ManufacturingProfilesModule`) is the
- * product definition layer — it describes device families and how they are built, never individual
- * devices.
- */
+@Global()
 @Module({
   imports: [
     DatabaseModule,
-    WebUiModule,
-    AuthModule,
-    OtaModule,
-    FirmwareModule,
-    SigningModule,
-    LogsModule,
-    UsersModule,
     AuditModule,
+    AuthModule,
+    UsersModule,
     ProductsModule,
     HardwareRevisionsModule,
     ManufacturingProfilesModule,
-    HealthModule,
+    ManufacturingBatchesModule,
+    DevicesModule,
+    DeviceSurfaceModule,
   ],
+  controllers: [HealthController],
+  providers: [
+    {
+      provide: APP_CONFIG,
+      useFactory: () => loadAppConfig(process.env),
+    },
+    {
+      provide: APP_LOGGER,
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => createAppLogger(config),
+    },
+    {
+      provide: RATE_LIMITER,
+      useFactory: () => new InMemorySlidingWindowRateLimiter(),
+    },
+  ],
+  exports: [APP_CONFIG, APP_LOGGER, RATE_LIMITER],
 })
 export class AppModule {}
-
-export default AppModule;

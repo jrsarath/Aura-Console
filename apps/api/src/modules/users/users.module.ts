@@ -1,12 +1,13 @@
-import { Module } from '@nestjs/common';
-import AuditModule from '@modules/audit/audit.module';
-import AuthModule from '@modules/auth/auth.module';
-import UsersController from '@modules/users/users.controller';
+import { Global, Module } from '@nestjs/common';
+import { UsersController } from './users.controller';
+import { UsersPolicy } from './users.policy';
+import { UsersRepository } from './users.repository';
+import { UsersService } from './users.service';
 
+@Global()
 @Module({
-  imports: [AuditModule, AuthModule],
   controllers: [UsersController],
+  providers: [UsersRepository, UsersPolicy, UsersService],
+  exports: [UsersRepository, UsersPolicy, UsersService],
 })
 export class UsersModule {}
-
-export default UsersModule;

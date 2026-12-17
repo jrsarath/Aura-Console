@@ -1,74 +1,54 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
-import { Request } from 'express';
-import { Auth } from '@common/decorators/auth.decorator';
-import { RequireCapability } from '@common/decorators/require-capability.decorator';
-import { CapabilityGuard } from '@common/guards/capability.guard';
-import { AuthenticatedUser } from '@common/interfaces/auth.interface';
-import AuditService from '@modules/audit/audit.service';
-import { CreateHardwareRevisionDto, UpdateHardwareRevisionDto } from '@modules/hardware-revisions/hardware-revision.dto';
-import HardwareRevisionsService from '@modules/hardware-revisions/hardware-revisions.service';
+import { isUuid } from '@aura/contracts';
+import { Body, Controller, Get, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
+import { RequireCapability } from '@/common/auth/rbac';
+import { ApiException } from '@/common/errors/api-exception';
+import {
+  CreateHardwareRevisionDto,
+  ListHardwareRevisionsQueryDto,
+  UpdateHardwareRevisionDto,
+} from './hardware-revisions.dto';
+import { HardwareRevisionsService } from './hardware-revisions.service';
 
-export const HARDWARE_REVISION_TARGET_TYPE = 'hardware-revision';
-
-/**
- * Hardware revision catalogue. Revisions are listed and filtered globally (`?productId=`) rather than
- * nested under a product route, because the same table is used from the product detail view and from
- * the revision overview.
- */
 @Controller('api/admin/hardware-revisions')
-@UseGuards(CapabilityGuard)
 export class HardwareRevisionsController {
-  constructor(private readonly hardwareRevisionsService: HardwareRevisionsService, private readonly auditService: AuditService) {}
+  constructor(private readonly hardwareRevisionsService: HardwareRevisionsService) {}
 
   @Get()
   @RequireCapability('hardware-revisions:read')
-  public async list(@Req() req: Request) {
-    return this.hardwareRevisionsService.listHardwareRevisions(req.query as Record<string, unknown>);
+  async list(@Query() query: ListHardwareRevisionsQueryDto) {
+    return this.hardwareRevisionsService.list({
+      productId: query.productId,
+      active: query.active,
+      limit: query.limit,
+      cursor: query.cursor,
+    });
   }
 
   @Get(':id')
   @RequireCapability('hardware-revisions:read')
-  public async get(@Param('id') id: string) {
-    return this.hardwareRevisionsService.getHardwareRevision(id);
+  async getOne(@Param('id') id: string) {
+    if (!isUuid(id)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Hardware revision not found');
+    }
+    const rev = await this.hardwareRevisionsService.findById(id);
+    if (!rev) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Hardware revision not found');
+    }
+    return rev;
   }
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   @RequireCapability('hardware-revisions:write')
-  public async create(@Body() body: CreateHardwareRevisionDto, @Req() req: Request) {
-    const revision = await this.hardwareRevisionsService.createHardwareRevision(body);
-
-    await this.auditService.record({
-      action: 'hardwareRevision.create',
-      ...this.auditService.context(req),
-      targetType: HARDWARE_REVISION_TARGET_TYPE,
-      targetId: revision.id,
-      metadata: { productId: revision.productId, productCode: revision.productCode, code: revision.code, chip: revision.chip },
-    });
-
-    return revision;
+  async create(@Body() body: CreateHardwareRevisionDto) {
+    return this.hardwareRevisionsService.create(body);
   }
 
   @Patch(':id')
   @RequireCapability('hardware-revisions:write')
-  public async update(
-    @Param('id') id: string,
-    @Body() body: UpdateHardwareRevisionDto,
-    @Req() req: Request,
-    @Auth('user') actor: AuthenticatedUser | undefined,
-  ) {
-    const { record, change } = await this.hardwareRevisionsService.updateHardwareRevision(id, body);
-
-    await this.auditService.record({
-      action: `hardwareRevision.${change}`,
-      ...this.auditService.context(req),
-      targetType: HARDWARE_REVISION_TARGET_TYPE,
-      targetId: record.id,
-      metadata: { changes: body as Record<string, unknown>, active: record.active, actorId: actor?.id ?? null },
-    });
-
-    return record;
+  async update(@Param('id') id: string, @Body() body: UpdateHardwareRevisionDto) {
+    if (!isUuid(id)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Hardware revision not found');
+    }
+    return this.hardwareRevisionsService.update(id, body);
   }
 }
-
-export default HardwareRevisionsController;

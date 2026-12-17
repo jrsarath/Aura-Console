@@ -1,61 +1,34 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build & cache outputs
 dist/
-apps/api/dist/
-apps/web/dist/
+dist-scripts/
+build/
+coverage/
+.turbo/
 *.tsbuildinfo
 
-# Turborepo
-.turbo/
-
-# Logs — anchored to the repository root on purpose: an unanchored `logs`
-# also matched source directories such as apps/api/src/logs.
-/logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Coverage
-coverage
-*.lcov
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Tooling caches
-.npm
-.eslintcache
-.stylelintcache
-
-# Dotenv files — never commit secrets, in any environment.
-# These rules were previously commented out, which is how a production-style
-# SECRET_KEY ended up tracked. Configuration defaults only: the three files
-# below are the reviewed, secret-free environment defaults that ship with the
-# repository. Any other *.local file (machine- or deployment-specific, and the
-# place secrets usually end up) is ignored.
+# Environment & secrets
 .env
 .env.local
 .env.*.local
-!apps/api/.env.development.local
-!apps/api/.env.test.local
-!apps/api/.env.production.local
+!.env.example
+keys/
+*.pem
+*.key
+*.der
 
-# Firmware artifacts and download logs — large binaries, never versioned.
-# Anchored: an unanchored `firmwares/` also matched source directories such as
-# apps/web/src/features/firmwares.
-/firmwares/
+# Runtime data & logs
+firmwares/
+logs/
+*.log
+manufacturing-data/
 
-# Firmware signing keys — must never be versioned.
-# Anchored for the same reason as `firmwares/` above.
-/keys/
-
-# Editor and OS
-.idea/
-.vscode/
+# OS & editor files
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

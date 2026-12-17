@@ -1,66 +1,29 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "ui": "stream",
-  "globalEnv": ["NODE_ENV", "PORT"],
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": [],
-      "envMode": "loose"
+      "inputs": ["$TURBO_DEFAULT$", ".env.test*"]
     },
-    "test:unit": {
-      "outputs": [],
-      "envMode": "loose"
-    },
-    "test:integration": {
-      "outputs": [],
-      "envMode": "loose"
-    },
-    "test:coverage": {
-      "outputs": ["coverage/**"],
-      "envMode": "loose"
-    },
-    "typecheck": {
+    "dev": {
       "dependsOn": ["^build"],
-      "outputs": []
-    },
-    "lint": {
-      "outputs": []
-    },
-    "lint:fix": {
-      "cache": false
+      "cache": false,
+      "persistent": true
     },
     "clean": {
       "cache": false
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true,
-      "envMode": "loose"
-    },
-    "start": {
-      "dependsOn": ["build"],
-      "cache": false,
-      "persistent": true,
-      "envMode": "loose"
-    },
-    "create-admin": {
-      "cache": false,
-      "envMode": "loose"
-    },
-    "signing:generate-key": {
-      "cache": false,
-      "envMode": "loose"
-    },
-    "deploy:prod": {
-      "dependsOn": ["build"],
-      "cache": false,
-      "envMode": "loose"
     }
   }
 }

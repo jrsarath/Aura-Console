@@ -1,107 +1,261 @@
-import { useQuery } from '@tanstack/react-query';
-import { PageHeader } from '@/components/app/page-header';
-import { DataTable, type Column } from '@/components/app/data-table';
-import { api } from '@/lib/api';
-import { formatBytes, formatHardwareRevision, formatNumber, formatRelativeTime } from '@/lib/format';
+import {
+  DEVICE_STATUSES,
+  type DeviceDto,
+  type DeviceStatus,
+  type HardwareRevisionDto,
+  type PaginatedResponse,
+  type ProductDto,
+} from '@aura/contracts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { PlusIcon } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { IdentifierChip } from '@/components/identifier-chip';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import type { DeviceSummary } from '@/types/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Can } from '@/features/auth/auth-context';
+import { adminFetch, ApiError } from '@/lib/api';
 
-/**
- * Device families discovered from the firmware tree.
- *
- * A "device" here is a directory under the firmware root, not a device record: the OTA server has no
- * registry of individual units (devices poll and are only known by the pairs they request). The page
- * says so explicitly rather than implying a fleet inventory it cannot produce.
- */
 export function DevicesPage() {
-  const devicesQuery = useQuery({ queryKey: ['devices'], queryFn: ({ signal }) => api.devices.list(signal) });
-  const devices = devicesQuery.data?.items ?? [];
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  const columns: Array<Column<DeviceSummary>> = [
-    {
-      id: 'device',
-      header: 'Device',
-      cell: device => <span className="font-medium">{device.device}</span>,
-    },
-    {
-      id: 'revisions',
-      header: 'Hardware revisions',
-      cell: device =>
-        device.revisions.length === 0 ? (
-          <span className="text-sm text-muted-foreground">unversioned</span>
-        ) : (
-          <div className="flex flex-wrap gap-1">
-            {device.revisions.map(revision => (
-              <Badge key={revision} variant="outline">
-                {formatHardwareRevision(revision)}
-              </Badge>
-            ))}
-          </div>
-        ),
-    },
-    {
-      id: 'latest',
-      header: 'Latest firmware',
-      cell: device =>
-        device.latest ? (
-          <div className="space-y-0.5">
-            <div className="font-mono text-xs break-anywhere">{device.latest.filename}</div>
-            <div className="text-xs text-muted-foreground">
-              rev {formatHardwareRevision(device.latest.hardwareRevision)} · {formatBytes(device.latest.size)} ·{' '}
-              {formatRelativeTime(device.latest.modifiedAt)}
-            </div>
-          </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">—</span>
-        ),
-    },
-    {
-      id: 'artifacts',
-      header: 'Artifacts',
-      className: 'text-right',
-      cell: device => <span className="tabular-nums">{formatNumber(device.firmwareCount)}</span>,
-    },
-    {
-      id: 'size',
-      header: 'Total size',
-      className: 'text-right',
-      cell: device => <span className="tabular-nums">{formatBytes(device.totalBytes)}</span>,
-    },
-    {
-      id: 'downloads',
-      header: 'Downloads',
-      className: 'text-right',
-      cell: device => (
-        <div className="space-y-0.5 text-right">
-          <div className="tabular-nums">{formatNumber(device.downloads.downloadCount)}</div>
-          {device.downloads.failedCount > 0 ? <div className="text-xs text-destructive">{formatNumber(device.downloads.failedCount)} failed</div> : null}
-        </div>
+  const [open, setOpen] = useState(false);
+  const [productId, setProductId] = useState('');
+  const [hardwareRevisionId, setHardwareRevisionId] = useState('');
+  const [serialNumber, setSerialNumber] = useState('');
+
+  const params = new URLSearchParams();
+  if (search.trim()) params.set('q', search.trim());
+  if (statusFilter !== 'all') params.set('status', statusFilter);
+  const qs = params.toString();
+
+  const devicesQuery = useQuery({
+    queryKey: ['devices', search, statusFilter],
+    queryFn: () => adminFetch<PaginatedResponse<DeviceDto>>(`/devices${qs ? `?${qs}` : ''}`),
+  });
+  const productsQuery = useQuery({
+    queryKey: ['products'],
+    queryFn: () => adminFetch<PaginatedResponse<ProductDto>>('/products'),
+  });
+  const revisionsQuery = useQuery({
+    queryKey: ['hardware-revisions', productId],
+    queryFn: () =>
+      adminFetch<PaginatedResponse<HardwareRevisionDto>>(
+        `/hardware-revisions${productId ? `?productId=${productId}` : ''}`,
       ),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      adminFetch<DeviceDto>('/devices', {
+        method: 'POST',
+        body: JSON.stringify({
+          productId,
+          hardwareRevisionId,
+          serialNumber: serialNumber.trim() || undefined,
+        }),
+      }),
+    onSuccess: () => {
+      setOpen(false);
+      setSerialNumber('');
+      void queryClient.invalidateQueries({ queryKey: ['devices'] });
     },
-    {
-      id: 'lastDownload',
-      header: 'Last download',
-      cell: device => <span className="text-sm text-muted-foreground">{formatRelativeTime(device.downloads.lastDownloadAt)}</span>,
-    },
-  ];
+  });
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    createMutation.mutate();
+  };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Devices"
-        description="Device families present in the firmware tree. Individual units are not tracked — the OTA endpoint only sees the device and revision it is asked for."
-      />
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Devices</h1>
+          <p className="text-sm text-muted-foreground">
+            Physical units with server-minted public IDs and write-once hardware identities.
+          </p>
+        </div>
+        <Can capability="devices:write">
+          <Button type="button" onClick={() => setOpen(true)}>
+            <PlusIcon data-icon="inline-start" />
+            Register device
+          </Button>
+        </Can>
+      </header>
 
-      <DataTable
-        columns={columns}
-        rows={devices}
-        rowKey={device => device.device}
-        isLoading={devicesQuery.isPending}
-        error={devicesQuery.error}
-        onRetry={() => void devicesQuery.refetch()}
-        emptyMessage="No firmware directories found. Add artifacts under firmwares/<device>/ to see them here."
-        skeletonRows={3}
-      />
+      <div className="flex flex-wrap gap-3">
+        <Input
+          className="max-w-xs"
+          placeholder="Search public ID, serial, MAC, eFuse…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="all">All statuses</SelectItem>
+              {DEVICE_STATUSES.map((st: DeviceStatus) => (
+                <SelectItem key={st} value={st}>
+                  {st}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Units</CardTitle>
+          <CardDescription>{devicesQuery.data?.items.length ?? 0} devices matched.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Public ID</TableHead>
+                <TableHead>Serial</TableHead>
+                <TableHead>Hardware Identity</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Provisioning</TableHead>
+                <TableHead>Commissioning</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(devicesQuery.data?.items ?? []).map((device) => (
+                <TableRow key={device.id}>
+                  <TableCell>
+                    <Link
+                      to="/devices/$deviceRef"
+                      params={{ deviceRef: device.publicDeviceId }}
+                      className="font-mono text-xs font-medium underline-offset-4 hover:underline"
+                    >
+                      {device.publicDeviceId}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{device.serialNumber ?? '—'}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {device.hardwareIdentity.macAddress && (
+                        <IdentifierChip kind="mac" value={device.hardwareIdentity.macAddress} />
+                      )}
+                      {device.hardwareIdentity.efuseId && (
+                        <IdentifierChip kind="efuse" value={device.hardwareIdentity.efuseId} />
+                      )}
+                      {!device.hardwareIdentity.macAddress && !device.hardwareIdentity.efuseId && (
+                        <span className="text-xs text-muted-foreground">Unbound</span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={device.status === 'retired' ? 'destructive' : 'secondary'}>{device.status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{device.provisioningStatus}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{device.commissioningStatus}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Register physical device</DialogTitle>
+            <DialogDescription>Mints a monotonic 6-digit publicDeviceId for the selected product.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {createMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to register device</AlertTitle>
+                <AlertDescription>
+                  {createMutation.error instanceof ApiError ? createMutation.error.message : 'Registration failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label>Product</Label>
+              <Select
+                value={productId}
+                onValueChange={(val) => {
+                  setProductId(val);
+                  setHardwareRevisionId('');
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select active product" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(productsQuery.data?.items ?? [])
+                      .filter((p) => p.status === 'active')
+                      .map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.code} — {p.name}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Hardware revision</Label>
+              <Select value={hardwareRevisionId} onValueChange={setHardwareRevisionId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select revision" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(revisionsQuery.data?.items ?? []).map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.code} — {r.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="dev-serial">Serial number (optional)</Label>
+              <Input
+                id="dev-serial"
+                placeholder="SN-000001"
+                value={serialNumber}
+                onChange={(e) => setSerialNumber(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!productId || !hardwareRevisionId || createMutation.isPending}>
+                {createMutation.isPending ? 'Registering…' : 'Register'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

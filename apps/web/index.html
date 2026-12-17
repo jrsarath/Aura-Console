@@ -3,17 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Disallow indexing: this is an internal tool, and the shell is served unauthenticated. -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="referrer" content="no-referrer" />
-    <title>Aura OTA — Operations</title>
+    <title>Aura Console</title>
   </head>
   <body>
     <div id="root"></div>
-    <!--
-      No inline scripts or styles anywhere in this document: the server sends a Content-Security-Policy
-      of `script-src 'self'`, so anything inline would simply be blocked.
-    -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

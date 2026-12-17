@@ -1,0 +1,7 @@
+dist/
+coverage/
+node_modules/
+.turbo/
+pnpm-lock.yaml
+docs/aura-console-specsheet.md
+.agents/

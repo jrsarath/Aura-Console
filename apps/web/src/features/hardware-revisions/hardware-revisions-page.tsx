@@ -1,281 +1,193 @@
-import { useState } from 'react';
+import type { HardwareRevisionDto, PaginatedResponse, ProductDto } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Lock, Plus } from 'lucide-react';
-import { CapabilityGate } from '@/components/app/capability-gate';
-import { DataTable, type Column } from '@/components/app/data-table';
-import { FilterBar, SearchField, SelectField } from '@/components/app/filters';
-import { ActiveBadge, LifecycleButton } from '@/components/app/lifecycle';
-import { PageHeader } from '@/components/app/page-header';
-import { Pagination } from '@/components/app/pagination';
-import { ErrorPanel } from '@/components/app/states';
+import { PlusIcon } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CreateHardwareRevisionDialog, EditHardwareRevisionDialog } from '@/features/hardware-revisions/hardware-revision-dialogs';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { ApiError, api, type ActiveFilter } from '@/lib/api';
-import { formatBytes, formatDateTime, productOptionLabel } from '@/lib/format';
-import type { HardwareRevisionRecord } from '@/types/api';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Can } from '@/features/auth/auth-context';
+import { adminFetch, ApiError } from '@/lib/api';
 
-const PAGE_SIZE = 25;
-/** The API caps a page at 100; catalogue selectors read the first page and note the truncation. */
-const OPTION_PAGE_SIZE = 100;
-
-/**
- * Hardware revisions — one physical design of a product.
- *
- * The product filter is part of the URL rather than component state, because other screens link here
- * pre-filtered (a product row links to its revisions). Keeping it in the query string means those links
- * work, the view is shareable, and the back button behaves.
- *
- * A revision is never deleted: the firmware tree is addressed as `firmwares/<device>/<revision>/` and
- * manufacturing profiles point at it, so retiring a design flips `active` instead.
- */
 export function HardwareRevisionsPage() {
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  // URL is the single source of truth for the product filter; `page` and the other filters stay local.
-  const productId = searchParams.get('productId') ?? '';
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [active, setActive] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<HardwareRevisionRecord | null>(null);
-
-  const debouncedSearch = useDebouncedValue(search, 300);
-
-  const setProductId = (next: string) => {
-    const params = new URLSearchParams(searchParams);
-    if (next === '') params.delete('productId');
-    else params.set('productId', next);
-    setSearchParams(params, { replace: true });
-    setPage(1);
-  };
+  const [open, setOpen] = useState(false);
+  const [productId, setProductId] = useState('');
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [chip, setChip] = useState('ESP32-C6');
 
   const productsQuery = useQuery({
-    queryKey: ['products', 'options'],
-    queryFn: ({ signal }) => api.products.list({ pageSize: OPTION_PAGE_SIZE }, signal),
-    retry: false,
-    staleTime: 60_000,
+    queryKey: ['products'],
+    queryFn: () => adminFetch<PaginatedResponse<ProductDto>>('/products'),
   });
 
   const revisionsQuery = useQuery({
-    queryKey: ['hardware-revisions', { page, search: debouncedSearch, productId, active }],
-    queryFn: ({ signal }) =>
-      api.hardwareRevisions.list(
-        { page, pageSize: PAGE_SIZE, search: debouncedSearch || undefined, productId: productId || undefined, active: active as ActiveFilter },
-        signal,
-      ),
-    retry: false,
+    queryKey: ['hardware-revisions'],
+    queryFn: () => adminFetch<PaginatedResponse<HardwareRevisionDto>>('/hardware-revisions'),
   });
 
-  const invalidateRevisions = () => {
-    void queryClient.invalidateQueries({ queryKey: ['hardware-revisions'] });
-    // The products list carries a revision count, so it is stale after any create.
-    void queryClient.invalidateQueries({ queryKey: ['products'] });
+  const productById = new Map((productsQuery.data?.items ?? []).map((p) => [p.id, p]));
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      adminFetch<HardwareRevisionDto>('/hardware-revisions', {
+        method: 'POST',
+        body: JSON.stringify({ productId, code, name, chip: chip.trim() || undefined }),
+      }),
+    onSuccess: () => {
+      setOpen(false);
+      setCode('');
+      setName('');
+      void queryClient.invalidateQueries({ queryKey: ['hardware-revisions'] });
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: (vars: { id: string; active: boolean }) =>
+      adminFetch<HardwareRevisionDto>(`/hardware-revisions/${vars.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: vars.active }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['hardware-revisions'] });
+    },
+  });
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    createMutation.mutate();
   };
 
-  const lifecycleMutation = useMutation({
-    mutationFn: ({ id, next }: { id: string; next: boolean }) => api.hardwareRevisions.update(id, { active: next }),
-    onSuccess: invalidateRevisions,
-  });
-
-  const products = productsQuery.data?.items ?? [];
-  const productsTruncated = (productsQuery.data?.total ?? 0) > products.length;
-  const productOptions = [{ value: '', label: 'Any product' }, ...products.map(product => ({ value: product.id, label: productOptionLabel(product) }))];
-
-  const forbidden = revisionsQuery.error instanceof ApiError && revisionsQuery.error.isForbidden;
-
-  const columns: Array<Column<HardwareRevisionRecord>> = [
-    {
-      id: 'product',
-      header: 'Product',
-      cell: revision => (
-        <div className="space-y-0.5">
-          <div className="font-mono text-sm">{revision.productCode}</div>
-          <div className="text-xs text-muted-foreground">{revision.productName}</div>
-        </div>
-      ),
-    },
-    {
-      id: 'revision',
-      header: 'Revision',
-      cell: revision => (
-        <div className="space-y-0.5">
-          <div className="font-mono text-sm font-medium">{revision.code}</div>
-          {revision.name ? <div className="text-xs text-muted-foreground">{revision.name}</div> : null}
-        </div>
-      ),
-    },
-    { id: 'chip', header: 'Chip', cell: revision => <span className="font-mono text-sm">{revision.chip}</span> },
-    {
-      id: 'espIdfVersion',
-      header: 'ESP-IDF',
-      cell: revision => <span className="font-mono text-sm">{revision.espIdfVersion ?? '—'}</span>,
-    },
-    {
-      id: 'espMatterVersion',
-      header: 'ESP-Matter',
-      cell: revision => <span className="font-mono text-sm">{revision.espMatterVersion ?? '—'}</span>,
-    },
-    {
-      id: 'flashSize',
-      header: 'Flash',
-      cell: revision => (
-        <div className="space-y-0.5">
-          <div className="text-sm">{formatBytes(revision.flashSize)}</div>
-          {revision.flashSize !== null ? <div className="font-mono text-xs text-muted-foreground">{revision.flashSize} B</div> : null}
-        </div>
-      ),
-    },
-    {
-      id: 'partitionScheme',
-      header: 'Partition scheme',
-      cell: revision => <span className="font-mono text-xs">{revision.partitionScheme ?? '—'}</span>,
-    },
-    {
-      id: 'profiles',
-      header: 'Profiles',
-      cell: revision => (
-        <Button asChild variant="ghost" size="sm" className="h-auto px-0 py-0 font-normal underline-offset-4 hover:bg-transparent hover:underline">
-          <Link to={`/manufacturing-profiles?productId=${encodeURIComponent(revision.productId)}&hardwareRevisionId=${encodeURIComponent(revision.id)}`}>
-            {revision.manufacturingProfileCount === 1 ? '1 profile' : `${revision.manufacturingProfileCount} profiles`}
-          </Link>
-        </Button>
-      ),
-    },
-    { id: 'status', header: 'Status', cell: revision => <ActiveBadge active={revision.active} /> },
-    {
-      id: 'updatedAt',
-      header: 'Updated',
-      cell: revision => <span className="text-sm text-muted-foreground">{formatDateTime(revision.updatedAt)}</span>,
-    },
-    {
-      id: 'actions',
-      header: '',
-      className: 'text-right',
-      cell: revision => (
-        <div className="flex justify-end gap-1">
-          <CapabilityGate capability="hardware-revisions:write">
-            <LifecycleButton
-              active={revision.active}
-              isPending={lifecycleMutation.isPending && lifecycleMutation.variables?.id === revision.id}
-              onToggle={() => lifecycleMutation.mutate({ id: revision.id, next: !revision.active })}
-            />
-            <Button variant="ghost" size="sm" onClick={() => setEditing(revision)}>
-              Edit
-            </Button>
-          </CapabilityGate>
-        </div>
-      ),
-    },
-  ];
-
-  if (forbidden) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="Hardware revisions" />
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              Catalogue access required
-            </CardTitle>
-            <CardDescription>Reading hardware revisions requires the hardware-revisions:read capability. Ask an administrator to grant it to your role.</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Hardware revisions"
-        description="Physical design revisions of a product. Manufacturing profiles reference a product and revision pair."
-        actions={
-          <CapabilityGate capability="hardware-revisions:write">
-            <Button onClick={() => setCreating(true)} className="gap-2">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              New revision
-            </Button>
-          </CapabilityGate>
-        }
-      />
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Hardware revisions</h1>
+          <p className="text-sm text-muted-foreground">Board revisions bound to a parent product.</p>
+        </div>
+        <Can capability="hardware-revisions:write">
+          <Button type="button" onClick={() => setOpen(true)}>
+            <PlusIcon data-icon="inline-start" />
+            New revision
+          </Button>
+        </Can>
+      </header>
 
-      <FilterBar>
-        <SelectField id="revisions-product" label="Product" value={productId} onChange={setProductId} options={productOptions} />
-        <SelectField
-          id="revisions-active"
-          label="Status"
-          value={active}
-          onChange={value => {
-            setActive(value);
-            setPage(1);
-          }}
-          options={[
-            { value: '', label: 'Any status' },
-            { value: 'true', label: 'Active' },
-            { value: 'false', label: 'Inactive' },
-          ]}
-        />
-        <SearchField
-          id="revisions-search"
-          label="Search"
-          value={search}
-          onChange={value => {
-            setSearch(value);
-            setPage(1);
-          }}
-          placeholder="code, name or chip"
-        />
-      </FilterBar>
+      <Card>
+        <CardHeader>
+          <CardTitle>Revisions</CardTitle>
+          <CardDescription>{revisionsQuery.data?.items.length ?? 0} revisions registered.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Product</TableHead>
+                <TableHead>Code</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Chip</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(revisionsQuery.data?.items ?? []).map((rev) => (
+                <TableRow key={rev.id}>
+                  <TableCell className="font-mono text-xs">{productById.get(rev.productId)?.code ?? rev.productId}</TableCell>
+                  <TableCell className="font-mono text-xs font-medium">{rev.code}</TableCell>
+                  <TableCell>{rev.name}</TableCell>
+                  <TableCell className="font-mono text-xs">{rev.chip ?? '—'}</TableCell>
+                  <TableCell>
+                    <Badge variant={rev.active ? 'default' : 'secondary'}>{rev.active ? 'active' : 'inactive'}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Can capability="hardware-revisions:write">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={toggleMutation.isPending}
+                        onClick={() => toggleMutation.mutate({ id: rev.id, active: !rev.active })}
+                      >
+                        {rev.active ? 'Deactivate' : 'Activate'}
+                      </Button>
+                    </Can>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
-      {productsTruncated ? (
-        <p className="text-xs text-muted-foreground">Showing the first {OPTION_PAGE_SIZE} products in the filter. Search the product list if the one you need is missing.</p>
-      ) : null}
-
-      {lifecycleMutation.isError ? <ErrorPanel error={lifecycleMutation.error} title="Could not change the revision status" /> : null}
-
-      {revisionsQuery.isError ? (
-        <ErrorPanel error={revisionsQuery.error} title="Could not load hardware revisions" onRetry={() => void revisionsQuery.refetch()} />
-      ) : (
-        <DataTable
-          columns={columns}
-          rows={revisionsQuery.data?.items}
-          rowKey={revision => revision.id}
-          isLoading={revisionsQuery.isPending}
-          emptyMessage="No hardware revisions match these filters."
-          footer={<Pagination page={revisionsQuery.data} onChange={setPage} noun="revisions" />}
-        />
-      )}
-
-      <CapabilityGate capability="hardware-revisions:write">
-        <CreateHardwareRevisionDialog
-          open={creating}
-          onOpenChange={setCreating}
-          onCreated={() => {
-            invalidateRevisions();
-            setCreating(false);
-          }}
-          products={products}
-          defaultProductId={productId}
-        />
-
-        <EditHardwareRevisionDialog
-          // Remounting per revision keeps the form in step with the selected record.
-          key={editing?.id ?? 'none'}
-          revision={editing}
-          onOpenChange={open => {
-            if (!open) setEditing(null);
-          }}
-          onUpdated={() => {
-            invalidateRevisions();
-            setEditing(null);
-          }}
-        />
-      </CapabilityGate>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>New hardware revision</DialogTitle>
+            <DialogDescription>Product and revision code are immutable after creation.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {createMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to create revision</AlertTitle>
+                <AlertDescription>
+                  {createMutation.error instanceof ApiError ? createMutation.error.message : 'Creation failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rev-product">Product</Label>
+              <Select value={productId} onValueChange={setProductId}>
+                <SelectTrigger id="rev-product">
+                  <SelectValue placeholder="Select product" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(productsQuery.data?.items ?? []).map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rev-code">Code</Label>
+              <Input id="rev-code" required placeholder="REV-A" value={code} onChange={(e) => setCode(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rev-name">Name</Label>
+              <Input id="rev-name" required placeholder="Revision A" value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rev-chip">Chip</Label>
+              <Input id="rev-chip" value={chip} onChange={(e) => setChip(e.target.value)} />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!productId || createMutation.isPending}>
+                {createMutation.isPending ? 'Creating…' : 'Create revision'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

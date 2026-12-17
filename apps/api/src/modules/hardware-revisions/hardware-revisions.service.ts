@@ -1,206 +1,126 @@
-import { Injectable } from '@nestjs/common';
-import type { HardwareRevisionRecord } from '@aura/contracts';
-import { HttpException } from '@common/exceptions/http.exception';
-import type { LifecycleUpdate } from '@common/interfaces/lifecycle.interface';
-import ManufacturingProfileModel from '@modules/manufacturing-profiles/manufacturing-profile.model';
-import ProductModel, { ProductSource } from '@modules/products/product.model';
-import { escapeRegex, Paged, RawPaginationQuery, parsePagination, toPage } from '@utils/pagination';
-import { duplicateKeyFields, isDuplicateKeyError, isValidObjectId } from '@utils/mongo.util';
-import { CHIP_PATTERN, HARDWARE_REVISION_CODE_PATTERN, normalizeRevisionCode } from '@utils/identifiers.util';
-import { normalizedText } from '@utils/util';
-import HardwareRevisionModel, { HardwareRevisionParents, HardwareRevisionSource, toHardwareRevisionRecord } from './hardware-revision.model';
-import type { CreateHardwareRevisionDto, UpdateHardwareRevisionDto } from './hardware-revision.dto';
+import {
+  PAGINATION_DEFAULT_LIMIT,
+  PAGINATION_MAX_LIMIT,
+  type HardwareRevisionDto,
+  type PaginatedResponse,
+} from '@aura/contracts';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { ApiException } from '@/common/errors/api-exception';
+import { generateUuidV7 } from '@/common/utils/id';
+import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';
+import { AuditService } from '@/modules/audit/audit.service';
+import { ProductsRepository } from '@/modules/products/products.repository';
+import type { CreateHardwareRevisionDto, UpdateHardwareRevisionDto } from './hardware-revisions.dto';
+import { mapHardwareRevisionRowToDto } from './hardware-revisions.mapper';
+import { HardwareRevisionsRepository } from './hardware-revisions.repository';
 
-export interface HardwareRevisionListQuery extends RawPaginationQuery {
-  search?: unknown;
-  productId?: unknown;
-  active?: unknown;
-}
-
-/**
- * Hardware revision service.
- *
- * The revision is where a design meets the build: chip, flash, partition table and toolchain versions.
- * `productId` and `code` are create-only, so the only moving parts on update are the technical details
- * and the `active` flag. Removing a revision is never offered — retiring one keeps the firmware tree and
- * manufacturing profiles that reference it pointing somewhere real.
- */
 @Injectable()
-export default class HardwareRevisionsService {
-  public async listHardwareRevisions(query: HardwareRevisionListQuery = {}): Promise<Paged<HardwareRevisionRecord>> {
-    const pagination = parsePagination(query);
-    const filter: Record<string, unknown> = {};
+export class HardwareRevisionsService {
+  constructor(
+    private readonly hardwareRevisionsRepository: HardwareRevisionsRepository,
+    private readonly productsRepository: ProductsRepository,
+    private readonly auditService: AuditService,
+  ) {}
 
-    const search = normalizedText(query.search);
-    if (search) {
-      const pattern = new RegExp(escapeRegex(search), 'i');
-      filter.$or = [{ code: pattern }, { name: pattern }, { chip: pattern }, { partitionScheme: pattern }];
+  async findById(id: string): Promise<HardwareRevisionDto | null> {
+    const row = await this.hardwareRevisionsRepository.findById(id);
+    return row ? mapHardwareRevisionRowToDto(row) : null;
+  }
+
+  async list(params: {
+    productId?: string;
+    active?: boolean;
+    limit?: number;
+    cursor?: string;
+  }): Promise<PaginatedResponse<HardwareRevisionDto>> {
+    const limit = Math.min(Math.max(params.limit ?? PAGINATION_DEFAULT_LIMIT, 1), PAGINATION_MAX_LIMIT);
+    const cursor = params.cursor ? decodeCursor(params.cursor) : undefined;
+    if (params.cursor && !cursor) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'Invalid pagination cursor');
     }
 
-    if (query.productId !== undefined && query.productId !== '') {
-      if (!isValidObjectId(query.productId)) throw new HttpException(400, 'Product filter must be a valid product id');
-      filter.productId = query.productId;
-    }
-
-    if (query.active !== undefined && query.active !== '') {
-      const active = query.active === 'true' ? true : query.active === 'false' ? false : null;
-      if (active === null) throw new HttpException(400, 'Active filter must be true or false');
-      filter.active = active;
-    }
-
-    const [revisions, total] = await Promise.all([
-      HardwareRevisionModel.find(filter)
-        .sort({ productId: 1, code: 1 })
-        .skip(pagination.skip)
-        .limit(pagination.pageSize)
-        .lean<HardwareRevisionSource[]>(),
-      HardwareRevisionModel.countDocuments(filter),
-    ]);
-
-    const [parents, profileCounts] = await Promise.all([
-      this.loadParents(revisions.map(revision => revision.productId)),
-      this.countManufacturingProfiles(revisions.map(revision => revision._id)),
-    ]);
-
-    return toPage(
-      revisions.map(revision =>
-        toHardwareRevisionRecord(revision, parentsOf(parents.get(String(revision.productId))), profileCounts.get(String(revision._id)) ?? 0),
-      ),
-      total,
-      pagination,
+    const rows = await this.hardwareRevisionsRepository.list(
+      { productId: params.productId, active: params.active, cursor: cursor ?? undefined },
+      limit + 1,
     );
-  }
-
-  public async getHardwareRevision(revisionId: string): Promise<HardwareRevisionRecord> {
-    const revision = await this.requireHardwareRevision(revisionId);
-
-    const [parent, manufacturingProfileCount] = await Promise.all([
-      ProductModel.findById(revision.productId),
-      ManufacturingProfileModel.countDocuments({ hardwareRevisionId: revision._id }),
-    ]);
-
-    return toHardwareRevisionRecord(revision, parentsOf(parent), manufacturingProfileCount);
-  }
-
-  public async createHardwareRevision(input: CreateHardwareRevisionDto): Promise<HardwareRevisionRecord> {
-    const product = await this.requireProduct(input.productId);
-
-    const code = normalizeRevisionCode(input.code);
-    if (!HARDWARE_REVISION_CODE_PATTERN.test(code)) {
-      throw new HttpException(400, 'Revision code contains unsupported characters');
-    }
-
-    const chip = input.chip.trim();
-    if (!CHIP_PATTERN.test(chip)) throw new HttpException(400, 'Chip contains unsupported characters');
-
-    if (await HardwareRevisionModel.exists({ productId: product._id, code })) {
-      throw new HttpException(409, `Revision ${code} already exists for ${product.code}`);
-    }
-
-    try {
-      const created = await HardwareRevisionModel.create({
-        productId: product._id,
-        code,
-        name: normalizedText(input.name),
-        chip,
-        flashSize: input.flashSize ?? null,
-        partitionScheme: normalizedText(input.partitionScheme),
-        espIdfVersion: normalizedText(input.espIdfVersion),
-        espMatterVersion: normalizedText(input.espMatterVersion),
-        active: true,
-      });
-
-      return toHardwareRevisionRecord(created, parentsOf(product), 0);
-    } catch (error) {
-      // Two concurrent creates of the same code: the compound unique index is the tiebreaker.
-      if (isDuplicateKeyError(error)) {
-        const fields = duplicateKeyFields(error);
-        throw new HttpException(409, `A revision with the same ${fields ?? 'code'} already exists for this product`);
-      }
-      throw error;
-    }
-  }
-
-  public async updateHardwareRevision(revisionId: string, input: UpdateHardwareRevisionDto): Promise<LifecycleUpdate<HardwareRevisionRecord>> {
-    const revision = await this.requireHardwareRevision(revisionId);
-
-    const wasActive = revision.active;
-
-    if (input.name !== undefined) revision.name = normalizedText(input.name);
-
-    if (input.chip !== undefined) {
-      const chip = input.chip.trim();
-      if (!CHIP_PATTERN.test(chip)) throw new HttpException(400, 'Chip contains unsupported characters');
-      revision.chip = chip;
-    }
-
-    if (input.flashSize !== undefined) revision.flashSize = input.flashSize ?? null;
-    if (input.partitionScheme !== undefined) revision.partitionScheme = normalizedText(input.partitionScheme);
-    if (input.espIdfVersion !== undefined) revision.espIdfVersion = normalizedText(input.espIdfVersion);
-    if (input.espMatterVersion !== undefined) revision.espMatterVersion = normalizedText(input.espMatterVersion);
-    if (input.active !== undefined) revision.active = input.active;
-
-    await revision.save();
-
-    const isActive = revision.active;
-    const parent = await ProductModel.findById(revision.productId);
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    const last = pageRows[pageRows.length - 1];
 
     return {
-      record: toHardwareRevisionRecord(
-        revision,
-        parentsOf(parent),
-        await ManufacturingProfileModel.countDocuments({ hardwareRevisionId: revision._id }),
-      ),
-      change: isActive === wasActive ? 'update' : isActive ? 'activate' : 'deactivate',
+      items: pageRows.map(mapHardwareRevisionRowToDto),
+      nextCursor: hasMore && last ? encodeCursor({ createdAt: last.createdAt, id: last.id }) : null,
     };
   }
 
-  private async requireHardwareRevision(revisionId: string) {
-    if (!isValidObjectId(revisionId)) throw new HttpException(404, 'Hardware revision not found');
+  async create(input: CreateHardwareRevisionDto): Promise<HardwareRevisionDto> {
+    const product = await this.productsRepository.findById(input.productId);
+    if (!product) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'PARENT_MISMATCH', 'Parent product does not exist');
+    }
 
-    const revision = await HardwareRevisionModel.findById(revisionId);
-    if (!revision) throw new HttpException(404, 'Hardware revision not found');
+    const now = new Date();
+    const created = await this.hardwareRevisionsRepository.create({
+      id: generateUuidV7(),
+      productId: input.productId,
+      code: input.code.trim().toUpperCase(),
+      name: input.name.trim(),
+      chip: input.chip !== undefined ? (input.chip?.trim() ?? null) : null,
+      flashSize: input.flashSize ?? null,
+      partitionScheme: input.partitionScheme !== undefined ? (input.partitionScheme?.trim() ?? null) : null,
+      espIdfVersion: input.espIdfVersion !== undefined ? (input.espIdfVersion?.trim() ?? null) : null,
+      espMatterVersion: input.espMatterVersion !== undefined ? (input.espMatterVersion?.trim() ?? null) : null,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    });
 
-    return revision;
+    const dto = mapHardwareRevisionRowToDto(created);
+    await this.auditService.record({
+      action: 'hardwareRevision.create',
+      result: 'success',
+      targetType: 'hardware_revision',
+      targetId: dto.id,
+      metadata: { productId: dto.productId, code: dto.code },
+    });
+    return dto;
   }
 
-  private async requireProduct(productId: string) {
-    if (!isValidObjectId(productId)) throw new HttpException(404, 'Product not found');
+  async update(id: string, input: UpdateHardwareRevisionDto): Promise<HardwareRevisionDto> {
+    if (input.productId !== undefined || input.code !== undefined) {
+      throw new ApiException(
+        HttpStatus.BAD_REQUEST,
+        'IMMUTABLE_FIELD',
+        'Hardware revision productId and code are immutable after creation',
+      );
+    }
 
-    const product = await ProductModel.findById(productId);
-    if (!product) throw new HttpException(404, 'Product not found');
+    const existing = await this.hardwareRevisionsRepository.findById(id);
+    if (!existing) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Hardware revision not found');
+    }
 
-    return product;
-  }
+    const activeChanging = input.active !== undefined && input.active !== existing.active;
 
-  /** One query per page to denormalise parent codes and names for display. */
-  private async loadParents(productIds: unknown[]): Promise<Map<string, ProductSource>> {
-    if (productIds.length === 0) return new Map<string, ProductSource>();
+    const updated = await this.hardwareRevisionsRepository.updateById(id, {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.chip !== undefined ? { chip: input.chip?.trim() ?? null } : {}),
+      ...(input.flashSize !== undefined ? { flashSize: input.flashSize } : {}),
+      ...(input.partitionScheme !== undefined ? { partitionScheme: input.partitionScheme?.trim() ?? null } : {}),
+      ...(input.espIdfVersion !== undefined ? { espIdfVersion: input.espIdfVersion?.trim() ?? null } : {}),
+      ...(input.espMatterVersion !== undefined ? { espMatterVersion: input.espMatterVersion?.trim() ?? null } : {}),
+      ...(input.active !== undefined ? { active: input.active } : {}),
+      updatedAt: new Date(),
+    });
 
-    const products = await ProductModel.find({ _id: { $in: productIds } }).lean<ProductSource[]>();
-
-    return new Map(products.map(product => [String(product._id), product]));
-  }
-
-  /** One aggregation per page instead of a count query per row. */
-  private async countManufacturingProfiles(revisionIds: unknown[]): Promise<Map<string, number>> {
-    if (revisionIds.length === 0) return new Map<string, number>();
-
-    const rows = await ManufacturingProfileModel.aggregate<{ _id: unknown; count: number }>([
-      { $match: { hardwareRevisionId: { $in: revisionIds } } },
-      { $group: { _id: '$hardwareRevisionId', count: { $sum: 1 } } },
-    ]);
-
-    return new Map(rows.map(row => [String(row._id), row.count]));
+    const dto = mapHardwareRevisionRowToDto(updated);
+    await this.auditService.record({
+      action: activeChanging ? 'hardwareRevision.statusChange' : 'hardwareRevision.update',
+      result: 'success',
+      targetType: 'hardware_revision',
+      targetId: dto.id,
+      metadata: activeChanging ? { from: existing.active, to: dto.active } : { name: dto.name },
+    });
+    return dto;
   }
 }
-
-/**
- * A revision's product always exists — nothing in the API deletes one and the two ids are immutable.
- * The fallback covers rows written outside the API (a deleted product, a restored dump) so a damaged
- * reference degrades to visible placeholder text instead of failing the whole page.
- */
-const parentsOf = (product?: { code: string; name: string } | null): HardwareRevisionParents => ({
-  productCode: product?.code ?? 'UNKNOWN',
-  productName: product?.name ?? 'Unknown product',
-});

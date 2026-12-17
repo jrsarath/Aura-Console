@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797534711203,
+      "tag": "0000_phase1_auth_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797536525921,
+      "tag": "0001_phase2_catalogue_devices",
+      "breakpoints": true
+    }
+  ]
+}

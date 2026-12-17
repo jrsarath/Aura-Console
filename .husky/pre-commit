@@ -1,6 +1,0 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
-# Runs ESLint (via lint-staged) over staged files in whichever workspace they belong to — see
-# .lintstagedrc.json. `turbo run lint` is the whole-repo equivalent used by CI.
-npx lint-staged

@@ -1,23 +1,24 @@
-import { NODE_ENV, PORT } from '@config';
-import { createApplication, startApplication } from '@bootstrap/create-application';
+import 'dotenv/config';
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import type { Logger } from 'pino';
+import { AppModule } from '@/app.module';
+import { configurePlatform } from '@/bootstrap/configure-platform';
+import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
+import { APP_LOGGER } from '@/infrastructure/logger/logger';
+import { RATE_LIMITER, type RateLimiterStore } from '@/infrastructure/rate-limit/rate-limiter';
 
-/**
- * Entry point.
- *
- * The order is deliberate: the application graph is built first (which validates the environment and
- * starts the database connection), and only then is the port bound. A misconfigured environment or an
- * unreachable database therefore fails before the process claims a port, which keeps the failure
- * legible instead of producing a listening server that answers 500s.
- */
-const bootstrap = async (): Promise<void> => {
-  const app = await createApplication();
-  await startApplication(app, PORT || 3000);
-};
+async function bootstrap(): Promise<void> {
+  const app = await NestFactory.create(AppModule);
+  const config = app.get<AppConfig>(APP_CONFIG);
+  const logger = app.get<Logger>(APP_LOGGER);
+  const rateLimiter = app.get<RateLimiterStore>(RATE_LIMITER);
 
-bootstrap().catch(error => {
-  // Reaching here means start-up failed in a way that was not already reported with a remedy. The
-  // stack is logged rather than swallowed so the cause is visible under a process manager.
-  // eslint-disable-next-line no-console
-  console.error(`Fatal error during start-up (NODE_ENV=${NODE_ENV || 'development'}):`, error);
-  process.exit(1);
-});
+  configurePlatform(app, config, { rateLimiter, logger });
+  app.enableShutdownHooks();
+
+  await app.listen(config.port);
+  logger.info({ port: config.port, nodeEnv: config.nodeEnv }, 'Aura Console API listening');
+}
+
+void bootstrap();

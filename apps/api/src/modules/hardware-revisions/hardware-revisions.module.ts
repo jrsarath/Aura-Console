@@ -1,14 +1,12 @@
-import { Module } from '@nestjs/common';
-import AuditModule from '@modules/audit/audit.module';
-import HardwareRevisionsController from '@modules/hardware-revisions/hardware-revisions.controller';
-import HardwareRevisionsService from '@modules/hardware-revisions/hardware-revisions.service';
+import { Global, Module } from '@nestjs/common';
+import { HardwareRevisionsController } from './hardware-revisions.controller';
+import { HardwareRevisionsRepository } from './hardware-revisions.repository';
+import { HardwareRevisionsService } from './hardware-revisions.service';
 
+@Global()
 @Module({
-  imports: [AuditModule],
   controllers: [HardwareRevisionsController],
-  providers: [HardwareRevisionsService],
-  exports: [HardwareRevisionsService],
+  providers: [HardwareRevisionsRepository, HardwareRevisionsService],
+  exports: [HardwareRevisionsRepository, HardwareRevisionsService],
 })
 export class HardwareRevisionsModule {}
-
-export default HardwareRevisionsModule;

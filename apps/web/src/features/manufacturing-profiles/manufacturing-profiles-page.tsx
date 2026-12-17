@@ -1,306 +1,232 @@
-import { useState } from 'react';
+import {
+  CREDENTIAL_PROFILES,
+  type CredentialProfile,
+  type HardwareRevisionDto,
+  type ManufacturingProfileDto,
+  type PaginatedResponse,
+  type ProductDto,
+} from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
-import { Lock, Plus } from 'lucide-react';
-import { CapabilityGate } from '@/components/app/capability-gate';
-import { DataTable, type Column } from '@/components/app/data-table';
-import { FilterBar, SearchField, SelectField } from '@/components/app/filters';
-import { ActiveBadge, LifecycleButton } from '@/components/app/lifecycle';
-import { PageHeader } from '@/components/app/page-header';
-import { Pagination } from '@/components/app/pagination';
-import { ErrorPanel } from '@/components/app/states';
+import { PlusIcon } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CreateManufacturingProfileDialog, EditManufacturingProfileDialog } from '@/features/manufacturing-profiles/manufacturing-profile-dialogs';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { ApiError, api, type ActiveFilter } from '@/lib/api';
-import { formatDateTime, productOptionLabel } from '@/lib/format';
-import type { ManufacturingProfileRecord } from '@/types/api';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Can } from '@/features/auth/auth-context';
+import { adminFetch, ApiError } from '@/lib/api';
 
-const PAGE_SIZE = 25;
-const OPTION_PAGE_SIZE = 100;
-
-/**
- * Manufacturing profiles — how a product and hardware revision pair is manufactured.
- *
- * Both filters live in the URL because this screen is linked to pre-filtered from the revisions table; the
- * revision filter is deliberately scoped to the selected product, since a revision belongs to exactly one
- * product and offering the full list would invite an impossible combination.
- *
- * These records describe configuration, not devices, and hold no credential material: the commissioning
- * fields record only how a future provisioning run should *produce* a discriminator or passcode.
- */
 export function ManufacturingProfilesPage() {
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const productId = searchParams.get('productId') ?? '';
-  const hardwareRevisionId = searchParams.get('hardwareRevisionId') ?? '';
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-  const [active, setActive] = useState('');
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<ManufacturingProfileRecord | null>(null);
-
-  const debouncedSearch = useDebouncedValue(search, 300);
-
-  const updateParams = (changes: Record<string, string>) => {
-    const params = new URLSearchParams(searchParams);
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value === '') params.delete(key);
-      else params.set(key, value);
-    });
-    setSearchParams(params, { replace: true });
-    setPage(1);
-  };
+  const [open, setOpen] = useState(false);
+  const [productId, setProductId] = useState('');
+  const [hardwareRevisionId, setHardwareRevisionId] = useState('');
+  const [name, setName] = useState('');
+  const [provisioningProvider, setProvisioningProvider] = useState('esp-matter');
+  const [credentialProfile, setCredentialProfile] = useState<CredentialProfile>('development');
 
   const productsQuery = useQuery({
-    queryKey: ['products', 'options'],
-    queryFn: ({ signal }) => api.products.list({ pageSize: OPTION_PAGE_SIZE }, signal),
-    retry: false,
-    staleTime: 60_000,
+    queryKey: ['products'],
+    queryFn: () => adminFetch<PaginatedResponse<ProductDto>>('/products'),
   });
-
   const revisionsQuery = useQuery({
-    queryKey: ['hardware-revisions', 'options', productId],
-    queryFn: ({ signal }) => api.hardwareRevisions.list({ productId, pageSize: OPTION_PAGE_SIZE }, signal),
-    enabled: productId !== '',
-    retry: false,
-    staleTime: 60_000,
-  });
-
-  const profilesQuery = useQuery({
-    queryKey: ['manufacturing-profiles', { page, search: debouncedSearch, productId, hardwareRevisionId, active }],
-    queryFn: ({ signal }) =>
-      api.manufacturingProfiles.list(
-        {
-          page,
-          pageSize: PAGE_SIZE,
-          search: debouncedSearch || undefined,
-          productId: productId || undefined,
-          hardwareRevisionId: hardwareRevisionId || undefined,
-          active: active as ActiveFilter,
-        },
-        signal,
+    queryKey: ['hardware-revisions', productId],
+    queryFn: () =>
+      adminFetch<PaginatedResponse<HardwareRevisionDto>>(
+        `/hardware-revisions${productId ? `?productId=${productId}` : ''}`,
       ),
-    retry: false,
+  });
+  const profilesQuery = useQuery({
+    queryKey: ['manufacturing-profiles'],
+    queryFn: () => adminFetch<PaginatedResponse<ManufacturingProfileDto>>('/manufacturing-profiles'),
   });
 
-  const invalidateProfiles = () => {
-    void queryClient.invalidateQueries({ queryKey: ['manufacturing-profiles'] });
-    // A revision row shows its profile count, so that list is stale after any create.
-    void queryClient.invalidateQueries({ queryKey: ['hardware-revisions'] });
+  const createMutation = useMutation({
+    mutationFn: () =>
+      adminFetch<ManufacturingProfileDto>('/manufacturing-profiles', {
+        method: 'POST',
+        body: JSON.stringify({
+          productId,
+          hardwareRevisionId,
+          name,
+          provisioningProvider: provisioningProvider.trim() || undefined,
+          espMatter: { credentialProfile },
+        }),
+      }),
+    onSuccess: () => {
+      setOpen(false);
+      setName('');
+      void queryClient.invalidateQueries({ queryKey: ['manufacturing-profiles'] });
+    },
+  });
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    createMutation.mutate();
   };
 
-  const lifecycleMutation = useMutation({
-    mutationFn: ({ id, next }: { id: string; next: boolean }) => api.manufacturingProfiles.update(id, { active: next }),
-    onSuccess: invalidateProfiles,
-  });
-
-  const products = productsQuery.data?.items ?? [];
-  const revisions = revisionsQuery.data?.items ?? [];
-
-  const productOptions = [{ value: '', label: 'Any product' }, ...products.map(product => ({ value: product.id, label: productOptionLabel(product) }))];
-  const revisionOptions = [
-    { value: '', label: productId === '' ? 'Any revision' : 'Any revision of this product' },
-    ...revisions.map(revision => ({ value: revision.id, label: revision.code })),
-  ];
-
-  const forbidden = profilesQuery.error instanceof ApiError && profilesQuery.error.isForbidden;
-
-  const columns: Array<Column<ManufacturingProfileRecord>> = [
-    {
-      id: 'profile',
-      header: 'Profile',
-      cell: profile => (
-        <div className="space-y-0.5">
-          <div className="font-medium">{profile.name}</div>
-          {profile.description ? <div className="max-w-md text-xs text-muted-foreground">{profile.description}</div> : null}
-        </div>
-      ),
-    },
-    {
-      id: 'product',
-      header: 'Product',
-      cell: profile => (
-        <div className="space-y-0.5">
-          <div className="font-mono text-sm">{profile.productCode}</div>
-          <div className="text-xs text-muted-foreground">{profile.productName}</div>
-        </div>
-      ),
-    },
-    { id: 'revision', header: 'Hardware revision', cell: profile => <span className="font-mono text-sm">{profile.hardwareRevisionCode}</span> },
-    {
-      id: 'provider',
-      header: 'Provisioning provider',
-      cell: profile => <span className="font-mono text-sm">{profile.provisioningProvider}</span>,
-    },
-    {
-      id: 'matter',
-      header: 'Matter',
-      cell: profile => (
-        <div className="space-y-0.5 font-mono text-xs">
-          <div>VID {profile.matter.vendorId ?? '—'}</div>
-          <div>PID {profile.matter.productId ?? '—'}</div>
-          <div>Type {profile.matter.deviceType ?? '—'}</div>
-        </div>
-      ),
-    },
-    {
-      id: 'tooling',
-      header: 'Toolchain',
-      cell: profile => (
-        <div className="space-y-0.5 text-xs">
-          <div>IDF {profile.tooling.espIdfVersion ?? '—'}</div>
-          <div>Matter {profile.tooling.espMatterVersion ?? '—'}</div>
-        </div>
-      ),
-    },
-    { id: 'status', header: 'Status', cell: profile => <ActiveBadge active={profile.active} /> },
-    {
-      id: 'updatedAt',
-      header: 'Updated',
-      cell: profile => <span className="text-sm text-muted-foreground">{formatDateTime(profile.updatedAt)}</span>,
-    },
-    {
-      id: 'actions',
-      header: '',
-      className: 'text-right',
-      cell: profile => (
-        <div className="flex justify-end gap-1">
-          <CapabilityGate capability="manufacturing-profiles:write">
-            <LifecycleButton
-              active={profile.active}
-              isPending={lifecycleMutation.isPending && lifecycleMutation.variables?.id === profile.id}
-              onToggle={() => lifecycleMutation.mutate({ id: profile.id, next: !profile.active })}
-            />
-            <Button variant="ghost" size="sm" onClick={() => setEditing(profile)}>
-              Edit
-            </Button>
-          </CapabilityGate>
-        </div>
-      ),
-    },
-  ];
-
-  if (forbidden) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="Manufacturing profiles" />
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              Catalogue access required
-            </CardTitle>
-            <CardDescription>
-              Reading manufacturing profiles requires the manufacturing-profiles:read capability. Ask an administrator to grant it to your role.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Manufacturing profiles"
-        description="How a product and hardware revision pair is manufactured. Configuration only — no individual device, and no credentials."
-        actions={
-          <CapabilityGate capability="manufacturing-profiles:write">
-            <Button onClick={() => setCreating(true)} className="gap-2">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              New profile
-            </Button>
-          </CapabilityGate>
-        }
-      />
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Manufacturing profiles</h1>
+          <p className="text-sm text-muted-foreground">
+            Non-secret bench provisioning configurations. Secret material is never stored on the control plane.
+          </p>
+        </div>
+        <Can capability="manufacturing-profiles:write">
+          <Button type="button" onClick={() => setOpen(true)}>
+            <PlusIcon data-icon="inline-start" />
+            New profile
+          </Button>
+        </Can>
+      </header>
 
-      <FilterBar>
-        <SelectField
-          id="profiles-product"
-          label="Product"
-          value={productId}
-          // A revision belongs to a product, so changing the product drops a revision filter that no
-          // longer describes a possible pair.
-          onChange={value => updateParams({ productId: value, hardwareRevisionId: '' })}
-          options={productOptions}
-        />
-        <SelectField
-          id="profiles-revision"
-          label="Hardware revision"
-          value={hardwareRevisionId}
-          onChange={value => updateParams({ hardwareRevisionId: value })}
-          options={revisionOptions}
-        />
-        <SelectField
-          id="profiles-active"
-          label="Status"
-          value={active}
-          onChange={value => {
-            setActive(value);
-            setPage(1);
-          }}
-          options={[
-            { value: '', label: 'Any status' },
-            { value: 'true', label: 'Active' },
-            { value: 'false', label: 'Inactive' },
-          ]}
-        />
-        <SearchField
-          id="profiles-search"
-          label="Search"
-          value={search}
-          onChange={value => {
-            setSearch(value);
-            setPage(1);
-          }}
-          placeholder="name, provider or description"
-        />
-      </FilterBar>
+      <Card>
+        <CardHeader>
+          <CardTitle>Profiles</CardTitle>
+          <CardDescription>{profilesQuery.data?.items.length ?? 0} profiles configured.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Provider</TableHead>
+                <TableHead>Credential profile</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(profilesQuery.data?.items ?? []).map((profile) => (
+                <TableRow key={profile.id}>
+                  <TableCell className="font-medium">{profile.name}</TableCell>
+                  <TableCell className="font-mono text-xs">{profile.provisioningProvider ?? '—'}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{profile.espMatter?.credentialProfile ?? 'none'}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={profile.active ? 'default' : 'secondary'}>
+                      {profile.active ? 'active' : 'inactive'}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
-      {lifecycleMutation.isError ? <ErrorPanel error={lifecycleMutation.error} title="Could not change the profile status" /> : null}
-
-      {profilesQuery.isError ? (
-        <ErrorPanel error={profilesQuery.error} title="Could not load manufacturing profiles" onRetry={() => void profilesQuery.refetch()} />
-      ) : (
-        <DataTable
-          columns={columns}
-          rows={profilesQuery.data?.items}
-          rowKey={profile => profile.id}
-          isLoading={profilesQuery.isPending}
-          emptyMessage="No manufacturing profiles match these filters."
-          footer={<Pagination page={profilesQuery.data} onChange={setPage} noun="profiles" />}
-        />
-      )}
-
-      <CapabilityGate capability="manufacturing-profiles:write">
-        <CreateManufacturingProfileDialog
-          open={creating}
-          onOpenChange={setCreating}
-          onCreated={() => {
-            invalidateProfiles();
-            setCreating(false);
-          }}
-          products={products}
-          defaultProductId={productId}
-          defaultHardwareRevisionId={hardwareRevisionId}
-        />
-
-        <EditManufacturingProfileDialog
-          // Remounting per profile keeps the form in step with the selected record.
-          key={editing?.id ?? 'none'}
-          profile={editing}
-          onOpenChange={open => {
-            if (!open) setEditing(null);
-          }}
-          onUpdated={() => {
-            invalidateProfiles();
-            setEditing(null);
-          }}
-        />
-      </CapabilityGate>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>New manufacturing profile</DialogTitle>
+            <DialogDescription>Hardware revision must belong to the selected product.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {createMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to create profile</AlertTitle>
+                <AlertDescription>
+                  {createMutation.error instanceof ApiError ? createMutation.error.message : 'Creation failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label>Product</Label>
+              <Select
+                value={productId}
+                onValueChange={(val) => {
+                  setProductId(val);
+                  setHardwareRevisionId('');
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select product" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(productsQuery.data?.items ?? []).map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.code} — {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Hardware revision</Label>
+              <Select value={hardwareRevisionId} onValueChange={setHardwareRevisionId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select revision" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {(revisionsQuery.data?.items ?? []).map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.code} — {r.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="prof-name">Profile name</Label>
+              <Input id="prof-name" required value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="prof-provider">Provisioning provider</Label>
+              <Input
+                id="prof-provider"
+                value={provisioningProvider}
+                onChange={(e) => setProvisioningProvider(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>ESP-Matter credential profile</Label>
+              <Select
+                value={credentialProfile}
+                onValueChange={(val) => setCredentialProfile(val as CredentialProfile)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {CREDENTIAL_PROFILES.map((cp) => (
+                      <SelectItem key={cp} value={cp}>
+                        {cp}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!productId || !hardwareRevisionId || createMutation.isPending}>
+                {createMutation.isPending ? 'Creating…' : 'Create profile'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

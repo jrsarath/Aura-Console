@@ -1,41 +1,20 @@
 services:
-  server:
-    build:
-      context: ./
-      target: development-build-stage
-      dockerfile: Dockerfile
-    container_name: server
-    ports:
-      - '9000:3000'
-    volumes:
-      # Whole workspace, so changes to either app or to the shared contracts are visible without a
-      # rebuild.
-      - ./:/app
-      - /app/node_modules
-      - /app/apps/api/node_modules
-      - /app/apps/web/node_modules
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      - DB_HOST=mongo
-      # The API runs with NODE_ENV=development here, so it reads apps/api/.env.development.local.
-      - WEBUI_DIST_DIR=../web/dist
-    restart: 'unless-stopped'
-    networks:
-      - backend
-    links:
-      - mongo
-    depends_on:
-      - mongo
-  mongo:
-    image: mvertes/alpine-mongo
+      POSTGRES_USER: ${DB_USER:-aura}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-aura}
+      POSTGRES_DB: ${DB_DATABASE:-aura_console_dev}
     ports:
-      - '27017:27017'
-    networks:
-      - backend
-
-networks:
-  backend:
-    driver: bridge
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - aura_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-aura} -d ${DB_DATABASE:-aura_console_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  data:
-    driver: local
+  aura_pgdata:

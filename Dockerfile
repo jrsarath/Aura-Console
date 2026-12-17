@@ -1,66 +1,42 @@
-# Multi-stage image for the API workspace.
-#
-# The build context is the repository root (see docker-compose.yml) because the install needs
-# `package.json`, `package-lock.json`, `turbo.json`, `packages/contracts` and `apps/api` — the API
-# workspace alone does not describe the dependency graph.
-#
-# The dashboard is NOT built here. It is a separate artifact served by this process from
-# `apps/web/dist`; building it inside the API image would add a full Vite toolchain to a runtime image
-# whose only job is to stream binaries. That is a deliberate choice (see docs/webui-design.md).
+# syntax=docker/dockerfile:1
 
-# ---- dependency + build stage -------------------------------------------------
-FROM node:20-alpine AS build-stage
+FROM node:22-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
 
+FROM base AS deps
 WORKDIR /app
-
-# Manifests first, so a source-only change does not invalidate the install layer.
-COPY package.json package-lock.json turbo.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
+COPY packages/contracts/package.json packages/contracts/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-COPY packages/contracts/package.json packages/contracts/
+COPY apps/manufacturing-agent/package.json apps/manufacturing-agent/
+RUN pnpm install --frozen-lockfile
 
-# `--ignore-scripts` skips husky (there are no git hooks in an image) and mongodb-memory-server's binary
-# download (a test-only dependency the runtime never uses).
-RUN npm ci --ignore-scripts
-
-COPY apps/api apps/api
-COPY packages/contracts packages/contracts
-
-# Built from the workspace root so Turborepo resolves the dependency graph.
-RUN npx turbo run build --filter=@aura/api
-
-# ---- runtime stage ------------------------------------------------------------
-FROM node:20-alpine AS production-build-stage
-
-ENV NODE_ENV=production
-
+FROM deps AS builder
 WORKDIR /app
+COPY packages/ packages/
+COPY apps/ apps/
+RUN pnpm turbo run build --filter=@aura/api --filter=@aura/web
 
-COPY --from=build-stage /app/package.json /app/package-lock.json ./
-COPY --from=build-stage /app/apps/api/package.json apps/api/
-COPY --from=build-stage /app/apps/web/package.json apps/web/
-COPY --from=build-stage /app/packages/contracts packages/contracts
+FROM base AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV WEBUI_DIST_DIR=/app/apps/web/dist
 
-# Production dependencies only. `--workspace=@aura/api` keeps the dashboard's React/Vite tree out.
-RUN npm ci --omit=dev --ignore-scripts --workspace=@aura/api --include-workspace-root
-
-COPY --from=build-stage /app/apps/api/dist apps/api/dist
-
-# Firmware and keys are mounted at runtime (see docker-compose.yml); the directories are created here so
-# the service can start before any artifact exists.
-RUN mkdir -p apps/api/firmwares/logs apps/api/keys
-
-EXPOSE 3000
-
-CMD ["node", "apps/api/dist/main.js"]
-
-# ---- development stage --------------------------------------------------------
-FROM build-stage AS development-build-stage
-
-ENV NODE_ENV=development
+COPY --from=builder /app/package.json /app/pnpm-workspace.yaml ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages/contracts ./packages/contracts
+COPY --from=builder /app/apps/api/package.json ./apps/api/
+COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/web/dist ./apps/web/dist
 
 WORKDIR /app/apps/api
-
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1
 
-CMD ["npm", "run", "dev"]
+CMD ["node", "dist/main.js"]

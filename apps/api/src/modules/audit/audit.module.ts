@@ -1,14 +1,12 @@
-import { Module } from '@nestjs/common';
-import AuditService from '@modules/audit/audit.service';
+import { Global, Module } from '@nestjs/common';
+import { AuditController } from './audit.controller';
+import { AuditRepository } from './audit.repository';
+import { AuditService } from './audit.service';
 
-/**
- * The audit trail is a cross-cutting concern: authorization failures, authentication events, firmware
- * downloads, signing and operator management all record to it, so it is exported for every feature.
- */
+@Global()
 @Module({
-  providers: [AuditService],
+  controllers: [AuditController],
+  providers: [AuditRepository, AuditService],
   exports: [AuditService],
 })
 export class AuditModule {}
-
-export default AuditModule;

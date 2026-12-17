@@ -1,0 +1,109 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/aura/ota-result": {
+      "post": {
+        "operationId": "DeviceSurfaceController_reportOtaResult",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtaResultStubDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceSurface"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Aura Console — Device API",
+    "description": "Build-time OpenAPI specification (never served over HTTP).",
+    "version": "3.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ResetUserPasswordDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateHardwareRevisionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateHardwareRevisionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateManufacturingProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateManufacturingProfileDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateManufacturingBatchDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateManufacturingBatchDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateDeviceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateDeviceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "BulkImportDevicesDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OtaResultStubDto": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}

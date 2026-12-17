@@ -1,50 +1,29 @@
 {
-  "name": "aura-ota",
-  "version": "2.0.0",
+  "name": "aura-console",
+  "version": "3.0.0",
   "private": true,
-  "description": "Firmware OTA distribution server (NestJS) and internal operations dashboard",
-  "license": "ISC",
-  "packageManager": "npm@11.17.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "description": "Aura Console — device lifecycle, manufacturing, Matter identity, and firmware OTA control plane",
+  "packageManager": "pnpm@12.5.1",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "start": "turbo run start",
-    "test": "turbo run test",
-    "test:unit": "turbo run test:unit",
-    "test:integration": "turbo run test:integration",
-    "test:coverage": "turbo run test:coverage",
     "lint": "turbo run lint",
-    "lint:fix": "turbo run lint:fix",
     "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "clean": "turbo run clean",
-    "api:dev": "turbo run dev --filter=@aura/api",
-    "api:build": "turbo run build --filter=@aura/api",
-    "web:dev": "turbo run dev --filter=@aura/web",
-    "web:build": "turbo run build --filter=@aura/web",
-    "web:test": "turbo run test --filter=@aura/web",
-    "//": "The trailing `--` is turbo's own argument separator. Without it, flags meant for the task are parsed by turbo and rejected (`unexpected argument '--email' found`). With it, `npm run create-admin -- --email=...` reaches the script.",
-    "create-admin": "turbo run create-admin --filter=@aura/api --",
-    "signing:generate-key": "turbo run signing:generate-key --filter=@aura/api --",
-    "deploy:prod": "turbo run deploy:prod --filter=@aura/api",
-    "prepare": "husky install"
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,json,md,yml,yaml}\""
   },
   "devDependencies": {
-    "husky": "^8.0.1",
-    "lint-staged": "^13.0.3",
-    "prettier": "^2.7.1",
-    "turbo": "^2.11.2",
-    "typescript": "^5.7.2",
-    "vitest": "^5.0.1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/48studios/aura-ota.git"
+    "@eslint/js": "^9.25.0",
+    "eslint": "^9.25.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.0"
   }
 }

@@ -1,134 +1,192 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseInterceptors } from '@nestjs/common';
-import { Request, Response } from 'express';
-import { HttpException } from '@common/exceptions/http.exception';
-import { Auth } from '@common/decorators/auth.decorator';
-import { RateLimit } from '@common/guards/rate-limit.guard';
-import { byIp, byIpAndAccount, enforceRateLimit, loginAccountLimiter, loginIpLimiter } from '@common/rate-limit';
-import { AuthenticatedUser, SessionContext } from '@common/interfaces/auth.interface';
-import AuthService from '@modules/auth/auth.service';
-import AuditService from '@modules/audit/audit.service';
-import { ChangePasswordDto, LoginDto } from '@modules/auth/auth.dto';
-import { clearSessionCookies, setSessionCookies } from '@modules/auth/session.middleware';
-import { getClientIp, getUserAgent } from '@utils/request.util';
-import type { Capability } from '@aura/contracts';
+import {
+  capabilitiesForRole,
+  isUuid,
+  type AuthSessionResponse,
+  type SessionInfoDto,
+} from '@aura/contracts';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Param,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
+import type { CookieOptions, Response } from 'express';
+import {
+  AuthenticatedOnly,
+  PublicAdminRoute,
+  type AdminAuthenticatedRequest,
+} from '@/common/auth/rbac';
+import { ApiException } from '@/common/errors/api-exception';
+import { clientIp } from '@/common/http/request-context';
+import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
+import {
+  FIXED_RATE_LIMITS,
+  RATE_LIMITER,
+  type RateLimiterStore,
+} from '@/infrastructure/rate-limit/rate-limiter';
+import { AuditService } from '@/modules/audit/audit.service';
+import { UsersService } from '@/modules/users/users.service';
+import { ChangePasswordDto, LoginDto } from './auth.dto';
+import { AuthService } from './auth.service';
 
-/**
- * Session endpoints.
- *
- * Successful logins are audited as well as failures, and the pair is what makes "who had access to
- * sign firmware, and when" answerable after the fact.
- *
- * Rate limiting stays on two axes, in the original order: the source IP is charged *before* the body is
- * validated so malformed floods are cheap to reject, while the account is charged *after* validation so
- * a typo does not consume the account's budget.
- */
 @Controller('api/admin/auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService, private readonly auditService: AuditService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly authService: AuthService,
+    private readonly auditService: AuditService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(RATE_LIMITER) private readonly rateLimiter: RateLimiterStore,
+  ) {}
+
+  private cookieBaseOptions(httpOnly: boolean): CookieOptions {
+    return {
+      httpOnly,
+      sameSite: 'strict',
+      secure: this.config.cookieSecure,
+      path: '/',
+      ...(this.config.cookieDomain ? { domain: this.config.cookieDomain } : {}),
+    };
+  }
 
   @Post('login')
-  @HttpCode(HttpStatus.OK)
-  @UseInterceptors(RateLimit({ limiter: loginIpLimiter, key: byIp }))
-  public async login(@Body() body: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const { email, password } = body;
+  @HttpCode(200)
+  @PublicAdminRoute()
+  async login(
+    @Body() body: LoginDto,
+    @Req() req: AdminAuthenticatedRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthSessionResponse> {
+    const ip = clientIp(req);
+    const normalizedEmail = body.email.trim().toLowerCase();
 
-    // Charged here, not as an interceptor: the body has been validated by the global pipe at this
-    // point, which is what keeps validation failures out of the account's budget.
-    enforceRateLimit({ limiter: loginAccountLimiter, key: byIpAndAccount }, req, res);
-
-    try {
-      const session = await this.authService.login({
-        email,
-        password,
-        ip: getClientIp(req),
-        userAgent: getUserAgent(req),
-      });
-
-      setSessionCookies(res, session);
-
-      // A successful sign-in clears the per-account counter so earlier typos do not count against
-      // the operator for the rest of the window.
-      loginAccountLimiter.reset(byIpAndAccount(req));
-
-      await this.auditService.record({
-        action: 'auth.login.success',
-        ...this.auditService.context(req, { id: session.user.id, email: session.user.email }),
-      });
-
-      return {
-        user: session.user,
-        capabilities: session.capabilities,
-        csrfToken: session.csrfToken,
-        expiresAt: session.expiresAt.toISOString(),
-        absoluteExpiresAt: session.absoluteExpiresAt.toISOString(),
-      };
-    } catch (error) {
-      const status = Number((error as HttpException)?.status);
-      const locked = status === 429;
-
-      await this.auditService.record({
-        action: locked ? 'auth.login.locked' : 'auth.login.failure',
-        result: 'failure',
-        ...this.auditService.context(req, { email }),
-        metadata: { status },
-      });
-
-      throw error;
-    }
-  }
-
-  @Post('logout')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  public async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
-    const auth = (req as Request & { auth?: { session: SessionContext } }).auth;
-
-    if (auth) {
-      await this.authService.revokeSession(auth.session.id);
-      await this.auditService.record({ action: 'auth.logout', ...this.auditService.context(req) });
+    const ipDecision = this.rateLimiter.consume(FIXED_RATE_LIMITS.loginIp, ip);
+    if (!ipDecision.allowed) {
+      res.setHeader('Retry-After', String(ipDecision.retryAfterSeconds));
+      throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, 'RATE_LIMITED', 'Too many login attempts');
     }
 
-    clearSessionCookies(res);
-  }
+    const pairDecision = this.rateLimiter.consume(FIXED_RATE_LIMITS.loginIpEmail, `${ip}:${normalizedEmail}`);
+    if (!pairDecision.allowed) {
+      res.setHeader('Retry-After', String(pairDecision.retryAfterSeconds));
+      throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, 'RATE_LIMITED', 'Too many login attempts');
+    }
 
-  /**
-   * Current identity for the SPA on load. The CSRF token is intentionally absent: the server stores
-   * only its digest, and the client reads the companion cookie to echo it back in a header.
-   */
-  @Get('session')
-  public session(
-    @Req() req: Request,
-    @Auth('user') user: AuthenticatedUser | undefined,
-    @Auth('capabilities') capabilities: readonly Capability[] | undefined,
-    @Auth('session') session: SessionContext | undefined,
-  ) {
-    if (!user || !session) throw new HttpException(401, 'Authentication required');
+    const user = await this.usersService.authenticate(normalizedEmail, body.password);
+    const session = await this.authService.createSession({
+      userId: user.id,
+      ip,
+      userAgent: req.header('user-agent') ?? '',
+    });
+
+    const maxAgeMs = this.config.sessionAbsoluteTtlHours * 3_600_000;
+    res.cookie('aura_session', session.token, { ...this.cookieBaseOptions(true), maxAge: maxAgeMs });
+    res.cookie('aura_csrf', session.csrfToken, { ...this.cookieBaseOptions(false), maxAge: maxAgeMs });
+
+    await this.auditService.record({
+      action: 'auth.login',
+      result: 'success',
+      actorType: 'user',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      targetType: 'session',
+      targetId: session.id,
+    });
 
     return {
       user,
-      capabilities,
+      capabilities: capabilitiesForRole(user.role),
       session: {
+        id: session.id,
         expiresAt: session.expiresAt.toISOString(),
         absoluteExpiresAt: session.absoluteExpiresAt.toISOString(),
       },
     };
   }
 
+  @Post('logout')
+  @HttpCode(204)
+  @AuthenticatedOnly()
+  async logout(@Req() req: AdminAuthenticatedRequest, @Res({ passthrough: true }) res: Response): Promise<void> {
+    const operator = req.operator!;
+    await this.authService.revokeSession(operator.sessionId);
+
+    res.clearCookie('aura_session', this.cookieBaseOptions(true));
+    res.clearCookie('aura_csrf', this.cookieBaseOptions(false));
+
+    await this.auditService.record({
+      action: 'auth.logout',
+      result: 'success',
+      targetType: 'session',
+      targetId: operator.sessionId,
+    });
+  }
+
+  @Get('session')
+  @AuthenticatedOnly()
+  async getSession(@Req() req: AdminAuthenticatedRequest): Promise<AuthSessionResponse> {
+    const operator = req.operator!;
+    const user = await this.usersService.findById(operator.userId);
+    if (!user) {
+      throw new ApiException(HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED', 'Operator not found');
+    }
+    return {
+      user,
+      capabilities: operator.capabilities,
+      session: {
+        id: operator.sessionId,
+        expiresAt: operator.sessionExpiresAt.toISOString(),
+        absoluteExpiresAt: operator.sessionAbsoluteExpiresAt.toISOString(),
+      },
+    };
+  }
+
   @Post('password')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  public async changePassword(
-    @Body() body: ChangePasswordDto,
-    @Req() req: Request,
-    @Auth('user') user: AuthenticatedUser | undefined,
-    @Auth('session') session: SessionContext | undefined,
-  ): Promise<void> {
-    if (!user || !session) throw new HttpException(401, 'Authentication required');
+  @HttpCode(204)
+  @AuthenticatedOnly()
+  async changePassword(@Body() body: ChangePasswordDto, @Req() req: AdminAuthenticatedRequest): Promise<void> {
+    const operator = req.operator!;
+    await this.usersService.changeOwnPassword(
+      operator.userId,
+      operator.sessionId,
+      body.currentPassword,
+      body.newPassword,
+    );
+  }
 
-    const { currentPassword, newPassword } = body;
+  @Get('sessions')
+  @AuthenticatedOnly()
+  async listOwnSessions(@Req() req: AdminAuthenticatedRequest): Promise<{ items: SessionInfoDto[] }> {
+    const operator = req.operator!;
+    const items = await this.authService.listActiveSessions(operator.userId, operator.sessionId);
+    return { items };
+  }
 
-    await this.authService.changePassword(user.id, currentPassword, newPassword, session.id);
+  @Delete('sessions/:id')
+  @HttpCode(204)
+  @AuthenticatedOnly()
+  async revokeOwnSession(@Param('id') id: string, @Req() req: AdminAuthenticatedRequest): Promise<void> {
+    if (!isUuid(id)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Session not found');
+    }
+    const operator = req.operator!;
+    const revoked = await this.authService.revokeOwnedSession(operator.userId, id);
+    if (!revoked) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Session not found');
+    }
 
-    await this.auditService.record({ action: 'auth.password.change', ...this.auditService.context(req) });
+    await this.auditService.record({
+      action: 'auth.sessionRevoke',
+      result: 'success',
+      targetType: 'session',
+      targetId: id,
+    });
   }
 }
-
-export default AuthController;
