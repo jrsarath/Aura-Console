@@ -1,43 +1,43 @@
 # Graph Report - Aura-Console  (2026-12-18)
 
 ## Corpus Check
-- 413 files · ~207,224 words
+- 464 files · ~209,980 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 6, .example 2, .css 1)
 
 ## Summary
-- 3090 nodes · 10067 edges · 160 communities (125 shown, 35 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 643 edges (avg confidence: 0.85)
+- 3168 nodes · 10211 edges · 166 communities (126 shown, 40 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 644 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `341a9785`
+- Built from commit: `d178ae59`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- users-page.tsx
+- main.tsx
 - UsersService
 - turbo run Flags and CLI Commands Reference
-- Aura Console v3 — Module-by-Module Implementation Plan
+- AGENTS.md — Aura Console (v3 Clean-Room)
 - package.json
 - otaDeployments.service.ts
 - devices.dto.ts
-- ManufacturingProfilesRepository
+- devices.service.ts
 - commissioning.service.ts
 - manufacturing-agent/package.json
 - web/package.json
-- AdminAuthenticatedRequest
+- isUuid
 - Turborepo Skill Overview
 - dependencies
-- contracts/src/index.ts
+- audit.service.ts
 - tasks
-- onboardingAssets.service.ts
+- apiException.ts
 - ApiException
-- auth.repository.ts
+- @nestjs/common
 - hardwareRevisions.controller.ts
 - components.json
-- database.service.ts
+- contracts/src/index.ts
 - api
 - contracts/package.json
 - createTestApp.ts
@@ -48,9 +48,9 @@
 - jobRunner.ts
 - scripts
 - Base vs Radix API Rules
-- rbac.ts
-- apiException.ts
-- ref_node_path
+- auth.service.ts
+- requestContext.ts
+- moduleStructure.test.ts
 - Vercel Deployment Reference
 - types.ts
 - compilerOptions
@@ -58,10 +58,10 @@
 - svgSanitizer.ts
 - ImportFirmwareArtifactDto
 - compilerOptions
-- manufacturingCredentials.repository.ts
+- AdminAuthenticatedRequest
 - manufacturingProfiles.dto.ts
 - compilerOptions
-- dependencies
+- router.tsx
 - compilerOptions
 - Overlays Props Migration Mapping
 - Display, Toast, Form and Misc Props Mapping
@@ -77,7 +77,7 @@
 - compilerOptions
 - Disclosure and Toggle Family Props Mapping
 - nest-cli.json
-- agentProvisioning.dto.ts
+- firmwareFs.ts
 - interface
 - Configuration Gotchas Guide
 - Global Options Reference
@@ -86,8 +86,9 @@
 - Menu Family Props Mapping
 - shadcn CLI Commands (init, apply, add, search, view, docs, info, build)
 - Global Hash Inputs vs Task Hash Inputs and global.inputs Folding
-- PaginationCursor
+- retention.service.ts
 - tsconfig.scripts.json
+- health.controller.ts
 - shadcn/ui Logo
 - Application Packages (apps/) vs Library Packages (packages/)
 - .record
@@ -95,7 +96,7 @@
 - Node.js Subpath Imports Over TypeScript paths and Project References
 - Vercel Remote Cache and Self-Hosted Remote Cache Servers
 - Environment Variables in Turborepo
-- DatabaseService
+- AuditService
 - .claude/CLAUDE.md Graphify Skill Trigger
 - Dependency Version Sync (syncpack, manypkg, sherif, pnpm catalogs)
 - Workspace Configuration (pnpm, npm/yarn/bun/nub, aube, polyglot)
@@ -105,14 +106,14 @@
 - Transit Nodes Pattern for Parallel Cache-Invalidated Tasks
 - Dev Task ^dev Pattern for turbo watch
 - Non-Destructive Lifecycle Invariant
-- catalogue.ts
-- RequireCapability
+- manufacturingBatches.controller.ts
+- UsersService
 - provisioningJobs.module.ts
 - products.controller.ts
 - devDependencies
 - class-validator
-- downloads.service.ts
-- FirmwareChannel
+- app.module.ts
+- matterIdentities.controller.ts
 - AgentProvisioningController
 - UpdateFirmwareReleaseDto
 - cli.ts
@@ -122,55 +123,62 @@
 - api/package.json
 - SigningService
 - domains.ts
-- .findById
+- diagnostics.schema.ts
 - users.service.ts
-- ApiException
+- .reportDiagnostics
 - ProvisioningJobsController
 - downloads.controller.ts
-- .search
-- CreateAgentCredentialDto
+- SearchQueryDto
+- ManufacturingBatchesController
 - ListAuditLogsQueryDto
 - firmwareOta.ts
-- RetentionService
+- firmwareArtifacts.repository.ts
 - LabelStudioController
 - labelStudio.controller.ts
 - @eslint/js
 - scripts
 - BoomTestController
 - CreateManufacturingBatchDto
-- @nestjs/common
+- .update
 - ListOtaDeploymentsQueryDto
-- OtaResultReportDto
+- .update
 - .generate
-- .createTemplate
-- HardwareRevisionsRepository
-- users.policy.ts
+- AgentApiClient
+- UsersRepository
+- FirmwareArtifactsController
 - MetricsServerService
 - CommissioningController
-- agentProvisioning.module.ts
-- deviceSurface.module.ts
-- hardwareRevisions.module.ts
-- AuthModule
+- App.test.tsx
+- safeExec.ts
+- Physical-Unit Layer (ManufacturingBatch, DeviceSequence, Device)
+- search.controller.ts
 - MatterIdentitiesController
 - manufacturingCredentials.service.ts
 - matter-codec/package.json
+- FirmwareReleasesController
 - Manufacturing Bench Setup — `@aura/manufacturing-agent`
 - Deployment Runbook — Aura Console v3
 - commissioning.controller.ts
-- OtaDeploymentsModule
+- web/eslint.config.mjs
 - Backup & Restore Runbook — Aura Console v3
-- @nestjs/testing
+- frontendStructure.test.ts
 - ListProvisioningJobsQueryDto
 - compilerOptions
-- @swc/core@^1.11.21
-- security.ts
+- Aura Console — Clean-Room Technical Specification Sheet
+- vite.config.ts
 - compilerOptions
-- @types/express@^5.0.1
-- vitest@^3.1.2
+- ThemeProvider.tsx
+- Aura Console v3 — Module-by-Module Implementation Plan
 - matter-codec/tsconfig.json
 - LabelStudioService
-- app.module.ts
-- createAdmin/index.ts
+- Frontend Guidelines — Aura Console (`apps/web`)
+- Frontend Structure & Naming Conventions (`apps/web`)
+- drizzle-kit
+- api/vitest.config.ts
+- @testing-library/jest-dom
+- @testcontainers/postgresql
+- @types/cookie-parser@^1.4.8
+- @types/supertest@^6.0.3
 - threat-model.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -188,13 +196,13 @@
 ## Surprising Connections (you probably didn't know these)
 - `Hardware-in-the-Loop (HIL) Verification Checklist — ESP32 / Matter` --references--> `TargetLock`  [INFERRED]
   docs/manufacturing/hil-checklist.md → apps/manufacturing-agent/src/targetLock.ts
+- `5. Automated Enforcement` --references--> `restrictImports()`  [INFERRED]
+  docs/engineering/frontend-guidelines.md → apps/web/eslint.config.mjs
+- `makeSession()` --calls--> `capabilitiesForRole()`  [EXTRACTED]
+  apps/web/tests/unit/app/App.test.tsx → packages/contracts/src/roles.ts
 - `ParsedArgs` --references--> `UserRole`  [EXTRACTED]
   apps/api/scripts/createAdmin/index.ts → packages/contracts/src/roles.ts
-- `JobRunOutcome` --references--> `ProvisioningJobDto`  [EXTRACTED]
-  apps/manufacturing-agent/src/jobRunner.ts → packages/contracts/src/manufacturing.ts
-- `makeSession()` --calls--> `capabilitiesForRole()`  [EXTRACTED]
-  apps/web/src/app.test.tsx → packages/contracts/src/roles.ts
-- `AuthenticatedOperator` --references--> `UserRole`  [EXTRACTED]
+- `AuthenticatedOperator` --references--> `Capability`  [EXTRACTED]
   apps/api/src/common/auth/rbac.ts → packages/contracts/src/roles.ts
 
 ## Import Cycles
@@ -208,55 +216,51 @@
 - **End-to-End Device Lifecycle Domain Model** — docs_aura_console_specsheet_product_catalogue, docs_aura_console_specsheet_physical_unit_layer, docs_aura_console_specsheet_firmware_signing_domain, docs_aura_console_specsheet_ota_delivery_control_plane, docs_aura_console_specsheet_provisioning_control_plane, docs_aura_console_specsheet_matter_identity_commissioning, docs_aura_console_specsheet_matter_codecs_label_studio, docs_aura_console_specsheet_device_diagnostics_health [EXTRACTED 1.00]
 - **Monorepo Package Structure, Exports, and Dependency Isolation** — agents_skills_turborepo_references_best_practices_rule_apps_vs_packages, agents_skills_turborepo_references_best_practices_dependencies_install_where_used, agents_skills_turborepo_references_best_practices_packages_jit_vs_compiled, agents_skills_turborepo_references_boundaries_rule_checks [INFERRED 0.95]
 
-## Communities (160 total, 35 thin omitted)
+## Communities (166 total, 40 thin omitted)
 
-### Community 0 - "users-page.tsx"
-Cohesion: 0.10
-Nodes (140): App(), makeSession(), renderWithSession(), AppShell(), NAV_SECTIONS, NavSection, CommandPalette(), GlobalSearchResult (+132 more)
+### Community 0 - "main.tsx"
+Cohesion: 0.33
+Nodes (4): react-dom@^19.1.0, queryClient, rootEl, react-dom
 
 ### Community 1 - "UsersService"
-Cohesion: 0.13
-Nodes (6): mapUserRowToDto(), scryptAsync(), UsersPolicy, UsersRepository, PublicUserRow, UsersService
+Cohesion: 0.15
+Nodes (7): COMMON_PASSWORDS, computeLockoutDurationMs(), LOCKOUT_MAX_MINUTES, LOCKOUT_THRESHOLD, PasswordPolicyContext, scryptAsync(), UsersPolicy
 
 ### Community 2 - "turbo run Flags and CLI Commands Reference"
 Cohesion: 0.20
 Nodes (9): Cache & Debugging Flags (--cache, --graph, --summarize, --output-logs, --profile, -v), Execution Control Flags (--dry, --force, --concurrency, --continue, --only, --parallel), turbo run Flags and CLI Commands Reference, Turborepo Subcommands (boundaries, watch, prune, link, login, generate, docs, ls, query, devtools, daemon), UI Output Modes (--ui stream|tui) & TUI Keybinds, futureFlags (globalConfiguration, affectedUsingTaskInputs, watchUsingTaskInputs, filterUsingTasks, etc.), Task env, passThroughEnv, cache, persistent, interactive, outputLogs, with, interruptible, extends, turbo watch Reference (+1 more)
 
-### Community 3 - "Aura Console v3 — Module-by-Module Implementation Plan"
-Cohesion: 0.06
-Nodes (41): AGENTS.md — Aura Console (v3 Clean-Room), Clean-Room Implementation Rules, Turborepo 2 + pnpm Workspaces Layout, Non-Negotiable Invariants, Architecture & Plane Separation, Aura Console Web SPA HTML Shell, Operator Auth, Sessions, CSRF, RBAC & Audit Trail, Control Plane (API Server) (+33 more)
+### Community 3 - "AGENTS.md — Aura Console (v3 Clean-Room)"
+Cohesion: 0.13
+Nodes (15): AGENTS.md — Aura Console (v3 Clean-Room), Clean-Room Implementation Rules, Turborepo 2 + pnpm Workspaces Layout, Non-Negotiable Invariants, Architecture & Plane Separation, Operator Auth, Sessions, CSRF, RBAC & Audit Trail, Five Distinct HTTP Surfaces, Honest-State / Non-Fabrication Principle (+7 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.12
-Nodes (20): description, devDependencies, eslint@^9.25.0, @eslint/js@^9.25.0, globals@^16.0.0, prettier@^3.5.3, turbo@^2.5.0, typescript@^5.8.3 (+12 more)
+Cohesion: 0.13
+Nodes (18): description, devDependencies, eslint@^9.25.0, globals@^16.0.0, prettier@^3.5.3, turbo@^2.5.0, typescript@^5.8.3, engines (+10 more)
 
 ### Community 5 - "otaDeployments.service.ts"
-Cohesion: 0.13
-Nodes (14): mapOtaAttemptRowToDto(), mapOtaDeploymentRowToDto(), OtaDeploymentsRepository, NewOtaAttemptRow, NewOtaDeploymentRow, OtaAttemptRow, otaAttempts, OtaDeploymentRow (+6 more)
+Cohesion: 0.14
+Nodes (10): mapOtaAttemptRowToDto(), mapOtaDeploymentRowToDto(), OtaDeploymentsRepository, NewOtaAttemptRow, OtaAttemptRow, OtaDeploymentRow, OtaDeploymentsService, OtaAttemptDto (+2 more)
 
 ### Community 6 - "devices.dto.ts"
-Cohesion: 0.16
-Nodes (7): BulkImportDeviceItemDto, BulkImportDevicesDto, BulkImportQueryDto, CreateDeviceDto, HardwareIdentityInputDto, ListDevicesQueryDto, UpdateDeviceDto
+Cohesion: 0.09
+Nodes (11): DevicesController, BulkImportDeviceItemDto, BulkImportDevicesDto, BulkImportQueryDto, CreateDeviceDto, HardwareIdentityInputDto, ListDevicesQueryDto, UpdateDeviceDto (+3 more)
 
-### Community 7 - "ManufacturingProfilesRepository"
-Cohesion: 0.18
-Nodes (7): mapManufacturingProfileRowToDto(), ManufacturingProfilesRepository, ManufacturingProfileRow, NewManufacturingProfileRow, ManufacturingProfilesService, normalizeEspMatter(), ManufacturingProfileDto
+### Community 7 - "devices.service.ts"
+Cohesion: 0.12
+Nodes (21): mapDeviceRowToDto(), DeviceListFilter, DeviceRow, deviceSequences, NewDeviceRow, DevicesService, BATCH_STATUSES, BATCH_TRANSITIONS (+13 more)
 
 ### Community 8 - "commissioning.service.ts"
-Cohesion: 0.11
-Nodes (13): AuraTransaction, RecordAuditOptions, toCommissioningAttemptDto(), toCommissioningSessionDto(), toMatterFabricDto(), CommissioningRepository, CommissioningAttemptRow, CommissioningSessionRow (+5 more)
+Cohesion: 0.12
+Nodes (17): toCommissioningAttemptDto(), toCommissioningSessionDto(), toMatterFabricDto(), CommissioningRepository, CommissioningAttemptRow, commissioningAttempts, CommissioningSessionRow, commissioningSessions (+9 more)
 
 ### Community 9 - "manufacturing-agent/package.json"
 Cohesion: 0.09
 Nodes (24): bin, aura-manufacturing-agent, dependencies, @aura/contracts@workspace:*, devDependencies, tsx@^4.19.3, @types/node@^22.15.3, vitest@^3.1.2 (+16 more)
 
 ### Community 10 - "web/package.json"
-Cohesion: 0.09
-Nodes (29): devDependencies, jsdom@^26.1.0, tailwindcss@^4.1.4, @tailwindcss/vite@^4.1.4, @testing-library/jest-dom@^6.6.3, @testing-library/react@^16.3.0, tw-animate-css@^1.2.5, @types/node@^22.15.3 (+21 more)
-
-### Community 11 - "AdminAuthenticatedRequest"
 Cohesion: 0.10
-Nodes (3): AdminAuthenticatedRequest, AgentCredentialsController, OtaDeploymentsController
+Nodes (25): @aura/contracts@workspace:*, cn@^0.5.2, devDependencies, eslint-plugin-react-hooks@^5.2.0, jsdom@^26.1.0, tailwindcss@^4.1.4, tw-animate-css@^1.2.5, @types/node@^22.15.3 (+17 more)
 
 ### Community 12 - "Turborepo Skill Overview"
 Cohesion: 0.15
@@ -264,39 +268,39 @@ Nodes (16): Turborepo Task Orchestration Command Workflow, Dependency Management
 
 ### Community 13 - "dependencies"
 Cohesion: 0.08
-Nodes (26): dependencies, @aura/matter-codec@workspace:*, class-validator@^0.14.1, cookie-parser@^1.4.7, dotenv@^16.5.0, drizzle-orm@^0.43.1, express@^5.2.1, @nestjs/common@^11.1.0 (+18 more)
+Nodes (26): dependencies, @aura/matter-codec@workspace:*, class-transformer@^0.5.1, class-validator@^0.14.1, cookie-parser@^1.4.7, dotenv@^16.5.0, drizzle-orm@^0.43.1, express@^5.2.1 (+18 more)
 
-### Community 14 - "contracts/src/index.ts"
-Cohesion: 0.18
-Nodes (21): generateUuidV7(), decodeCursor(), encodeCursor(), AuditService, DeviceListFilter, BUILTIN_LABEL_TEMPLATES, SeedLabelTemplateSpec, OnIdentityInvalidatedHook (+13 more)
+### Community 14 - "audit.service.ts"
+Cohesion: 0.12
+Nodes (25): decodeCursor(), encodeCursor(), mapAuditLogRowToDto(), AuditListQuery, RecordAuditInput, RecordAuditOptions, RFC-9562, AUDIT_ACTIONS (+17 more)
 
 ### Community 15 - "tasks"
 Cohesion: 0.10
 Nodes (20): dependsOn, inputs, outputs, cache, cache, dependsOn, persistent, dependsOn (+12 more)
 
-### Community 16 - "onboardingAssets.service.ts"
+### Community 16 - "apiException.ts"
 Cohesion: 0.15
-Nodes (12): toOnboardingAssetDto(), OnboardingAssetsRepository, MatterOnboardingAssetRow, matterOnboardingAssets, NewMatterOnboardingAssetRow, OnboardingDecodedMetadataRecord, OnboardingValidationRecord, OnboardingAssetsService (+4 more)
+Nodes (13): ConfigurePlatformOptions, AUTHENTICATED_ONLY_META_KEY, CAPABILITY_META_KEY, PUBLIC_ADMIN_META_KEY, PublicAdminRoute(), FIXED_RATE_LIMITS, InMemorySlidingWindowRateLimiter, RATE_LIMITER (+5 more)
 
 ### Community 17 - "ApiException"
-Cohesion: 0.19
-Nodes (9): mapDeviceRowToDto(), assertDeviceTransition(), formatPublicDeviceId(), MAX_DEVICE_SEQUENCE, normalizeEfuseId(), normalizeMacAddress(), normalizeSerialNumber(), DevicesService (+1 more)
+Cohesion: 0.10
+Nodes (20): ApiException, generateUuidV7(), assertDeviceTransition(), formatPublicDeviceId(), MAX_DEVICE_SEQUENCE, normalizeEfuseId(), normalizeMacAddress(), normalizeSerialNumber() (+12 more)
 
-### Community 18 - "auth.repository.ts"
-Cohesion: 0.30
-Nodes (8): SessionWithUserRow, NewSessionRow, SessionRow, sessions, USER_PUBLIC_COLUMNS, NewUserRow, UserRow, users
+### Community 18 - "@nestjs/common"
+Cohesion: 0.11
+Nodes (21): AuraDatabase, AuraTransaction, DatabaseService, PaginationCursor, AuditListFilter, NewDownloadRow, ListMatterIdentitiesFilter, OnIdentityInvalidatedHook (+13 more)
 
 ### Community 19 - "hardwareRevisions.controller.ts"
-Cohesion: 0.14
-Nodes (4): HardwareRevisionsController, CreateHardwareRevisionDto, ListHardwareRevisionsQueryDto, UpdateHardwareRevisionDto
+Cohesion: 0.26
+Nodes (3): CreateHardwareRevisionDto, ListHardwareRevisionsQueryDto, UpdateHardwareRevisionDto
 
 ### Community 20 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
-### Community 21 - "database.service.ts"
-Cohesion: 0.09
-Nodes (41): AuraDatabase, enumCheck(), commissioningAttempts, commissioningSessions, matterFabrics, NewCommissioningAttemptRow, NewCommissioningSessionRow, devices (+33 more)
+### Community 21 - "contracts/src/index.ts"
+Cohesion: 0.12
+Nodes (28): enumCheck(), agentCredentials, devices, downloads, firmwareReleases, hardwareRevisions, labelPrintJobs, labelTemplates (+20 more)
 
 ### Community 22 - "api"
 Cohesion: 0.05
@@ -307,28 +311,28 @@ Cohesion: 0.12
 Nodes (17): devDependencies, vitest@^3.1.2, exports, vitest, main, module, name, private (+9 more)
 
 ### Community 24 - "createTestApp.ts"
-Cohesion: 0.15
-Nodes (15): createAppLogger(), createTestApp(), CreateTestAppOptions, TestAppHandle, StartedTestPostgres, startTestPostgres(), AuthSession, AuthSession (+7 more)
+Cohesion: 0.16
+Nodes (13): createTestApp(), TestAppHandle, StartedTestPostgres, startTestPostgres(), AuthSession, AuthSession, AuthSession, LoginCookies (+5 more)
 
 ### Community 25 - "matter.ts"
-Cohesion: 0.07
-Nodes (31): MatterAttestationRecord, MatterHardwareBindingRecord, MatterIdentityMetadataRecord, MatterIdentityRow, MatterLastErrorRecord, MatterVerificationRecord, NewMatterIdentityRow, DevelopmentMatterCredentialProvider (+23 more)
+Cohesion: 0.08
+Nodes (30): MatterAttestationRecord, MatterHardwareBindingRecord, MatterIdentityMetadataRecord, MatterLastErrorRecord, MatterVerificationRecord, NewMatterIdentityRow, MATTER_PROVIDER_CATALOGUE, MatterIssueOutcome (+22 more)
 
 ### Community 26 - "steps"
 Cohesion: 0.10
 Nodes (21): if, needs, runs-on, steps, jobs, docker, verify, name (+13 more)
 
 ### Community 27 - "MatterIdentitiesService"
-Cohesion: 0.13
-Nodes (6): toMatterIdentityDto(), MatterIdentitiesRepository, MatterIdentitiesService, getMatterCredentialProvider(), MatterIdentityStatus, MatterIdentityDto
+Cohesion: 0.11
+Nodes (11): toMatterIdentityDto(), MatterIdentitiesRepository, MatterIdentityRow, MatterIdentitiesService, DevelopmentMatterCredentialProvider, getMatterCredentialProvider(), MatterCredentialProvider, MockMatterCredentialProvider (+3 more)
 
 ### Community 28 - "shadcn/ui Skill"
 Cohesion: 0.14
 Nodes (12): shadcn CLI Reference, Framework Templates and Monorepo Support, Registry Address Schemes and Dependencies, Registry Authoring and Addresses, Source vs Built Registry Mental Model, Icons Rules, Pass Icons as Component Objects, shadcn/ui Skill (+4 more)
 
 ### Community 29 - "jobRunner.ts"
-Cohesion: 0.12
-Nodes (14): AgentApiClient, AgentApiError, AgentConfig, ExecFileFn, JobRunner, JobRunnerOptions, JobRunOutcome, cleanupOldJobDirectories() (+6 more)
+Cohesion: 0.14
+Nodes (12): main(), readStdin(), AgentConfig, JobRunner, JobRunnerOptions, cleanupOldJobDirectories(), createJobDirectory(), deriveTargetId() (+4 more)
 
 ### Community 30 - "scripts"
 Cohesion: 0.11
@@ -338,25 +342,25 @@ Nodes (18): scripts, build, clean, cli:create-admin, cli:create-agent, cli:docto
 Cohesion: 0.14
 Nodes (13): Checkbox Indeterminate Split and Switch Mapping, Form Controls Props Mapping, RadioGroup and Radio Namespace Split Mapping, Select Portal-Positioner-Popup and GroupLabel Mapping, Slider Control-Track-Indicator and thumbAlignment Mapping, Radix-to-Base UI Coverage Matrix, Universal Migration Patterns and Matrix, Dual Radix Import Forms to Base UI Subpaths (+5 more)
 
-### Community 32 - "rbac.ts"
-Cohesion: 0.05
-Nodes (20): AUTHENTICATED_ONLY_META_KEY, AuthenticatedOnly(), AuthenticatedOperator, CAPABILITY_META_KEY, CapabilityGuard, PUBLIC_ADMIN_META_KEY, PublicAdminRoute(), AuthController (+12 more)
+### Community 32 - "auth.service.ts"
+Cohesion: 0.08
+Nodes (11): AuthenticatedOperator, CapabilityGuard, mapSessionRowToDto(), AuthModule, AuthRepository, AuthService, CreatedSession, ResolvedSession (+3 more)
 
-### Community 33 - "apiException.ts"
-Cohesion: 0.07
-Nodes (39): configurePlatform(), ConfigurePlatformOptions, CONTENT_SECURITY_POLICY, flattenValidationErrors(), AllExceptionsFilter, DEFAULT_CODES, extractFieldErrors(), isPgUniqueViolation() (+31 more)
+### Community 33 - "requestContext.ts"
+Cohesion: 0.10
+Nodes (24): AllExceptionsFilter, DEFAULT_CODES, extractFieldErrors(), isPgUniqueViolation(), STATUS_NAMES, ApiExceptionOptions, getRequestContext(), RequestActor (+16 more)
 
-### Community 34 - "ref_node_path"
-Cohesion: 0.11
-Nodes (15): DoctorCheck, runDoctor(), assertSeedAllowed(), main(), main(), readStdin(), loadAppConfig(), parseTrustProxy() (+7 more)
+### Community 34 - "moduleStructure.test.ts"
+Cohesion: 0.25
+Nodes (7): ALLOWED_EXCEPTIONS, MODULE_KINDS, MODULES_ROOT, PROJECT_CODE_ROOTS, REPO_ROOT, SRC_ROOT, walkEntries()
 
 ### Community 35 - "Vercel Deployment Reference"
 Cohesion: 0.17
 Nodes (10): Vercel Deployment Reference, Vercel Monorepo Root Directory & Build Command, Vercel Automatic Remote Cache, turbo-ignore Ignored Build Step on Vercel, turbo-ignore CLI Usage & Exit Codes, Environment Variable Gotchas, Next.js .env Configuration & global.inputs Opt-Out Example, Automatic Framework Inference & Opt-Out (--framework-inference=false) (+2 more)
 
 ### Community 36 - "types.ts"
-Cohesion: 0.14
-Nodes (21): defaultExecFile(), SafeExecError, SafeExecOptions, SafeExecResult, sanitizeOutput(), EspMatterProvisioningProvider, generateLocalMatterDiscriminator(), generateLocalMatterPasscode() (+13 more)
+Cohesion: 0.19
+Nodes (16): ExecFileFn, EspMatterProvisioningProvider, generateLocalMatterDiscriminator(), generateLocalMatterPasscode(), INVALID_MATTER_PASSCODES, EsptoolProvisioningProvider, readEspIdentity(), deterministicMockEfuse() (+8 more)
 
 ### Community 37 - "compilerOptions"
 Cohesion: 0.15
@@ -367,32 +371,32 @@ Cohesion: 0.20
 Nodes (7): migrate-radix-to-base Skill, Per-Component .migration Report Format, Migration Preflight Workflow, Progressive Strangler-Fig Migration Mode, Whole-Project Migration Mode, Tooltip Arrow Classes and Accordion Panel Inner Div Shape, Target Wrapper Shapes (Golden-Derived)
 
 ### Community 39 - "svgSanitizer.ts"
-Cohesion: 0.11
-Nodes (19): qrcode@^1.5.4, @xmldom/xmldom@^0.9.8, buildQrSvgGroup(), composeBatchSheetSvg(), escapeXml(), LabelRenderContext, renderLabelSvg(), ALLOWED_LABEL_VARIABLES (+11 more)
+Cohesion: 0.13
+Nodes (15): buildQrSvgGroup(), composeBatchSheetSvg(), escapeXml(), LabelRenderContext, renderLabelSvg(), ALLOWED_LABEL_VARIABLES, ALLOWED_VAR_SET, DomNodeLike (+7 more)
 
 ### Community 40 - "ImportFirmwareArtifactDto"
-Cohesion: 0.11
-Nodes (4): FirmwareArtifactsController, FirmwareArtifactBuildInputDto, ImportFirmwareArtifactDto, ListFirmwareArtifactsQueryDto
+Cohesion: 0.20
+Nodes (3): FirmwareArtifactBuildInputDto, ImportFirmwareArtifactDto, ListFirmwareArtifactsQueryDto
 
 ### Community 41 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, declaration, declarationDir, module, moduleResolution, outDir, rootDir, exclude (+3 more)
 
-### Community 42 - "manufacturingCredentials.repository.ts"
-Cohesion: 0.12
-Nodes (6): ManufacturingCredentialsController, ManufacturingCredentialsRepository, MatterManufacturingCredentialRow, matterManufacturingCredentials, NewMatterManufacturingCredentialRow, ManufacturingCredentialsService
+### Community 42 - "AdminAuthenticatedRequest"
+Cohesion: 0.16
+Nodes (6): AdminAuthenticatedRequest, AuthenticatedOnly(), AuthController, ChangePasswordDto, LoginDto, AuthSessionResponse
 
 ### Community 43 - "manufacturingProfiles.dto.ts"
-Cohesion: 0.18
-Nodes (10): CreateManufacturingProfileDto, ListManufacturingProfilesQueryDto, ProfileCommissioningInputDto, ProfileEspMatterInputDto, ProfileMatterInputDto, ProfileToolingInputDto, UpdateManufacturingProfileDto, COMMISSIONING_MODES (+2 more)
+Cohesion: 0.20
+Nodes (8): CreateManufacturingProfileDto, ListManufacturingProfilesQueryDto, ProfileCommissioningInputDto, ProfileEspMatterInputDto, ProfileMatterInputDto, ProfileToolingInputDto, UpdateManufacturingProfileDto, CommissioningMode
 
 ### Community 44 - "compilerOptions"
 Cohesion: 0.14
 Nodes (13): compilerOptions, baseUrl, emitDecoratorMetadata, experimentalDecorators, isolatedModules, module, moduleResolution, outDir (+5 more)
 
-### Community 45 - "dependencies"
-Cohesion: 0.12
-Nodes (17): dependencies, @aura/contracts@workspace:*, class-variance-authority@^0.7.1, clsx@^2.1.1, cn@^0.5.2, lucide-react@^0.503.0, radix-ui@^1.8.4, react@^19.1.0 (+9 more)
+### Community 45 - "router.tsx"
+Cohesion: 0.07
+Nodes (139): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, lucide-react@^0.503.0, radix-ui@^1.8.4, react@^19.1.0, tailwind-merge@^3.2.0, @tanstack/react-query@^5.74.4 (+131 more)
 
 ### Community 46 - "compilerOptions"
 Cohesion: 0.18
@@ -411,8 +415,8 @@ Cohesion: 0.20
 Nodes (8): Package Selection Flags (--filter, pkg#task, --affected), Passing Script Arguments After --, turbo run CLI Rule, Common Filter Patterns, Intersection Syntax ({./apps/*}[ref]), Exclusions & CI/CD Patterns, --affected & Base Branch Resolution (TURBO_SCM_BASE, GITHUB_BASE_REF), Git Comparison Filters ([ref], ...[ref]) & Package/Directory/Dependency/Negation Filters, Turborepo Filter Syntax Reference
 
 ### Community 50 - "AgentCredentialsService"
-Cohesion: 0.12
-Nodes (13): deriveEffectiveAgentStatus(), mapAgentCredentialRowToDto(), AgentCredentialsRepository, AgentCredentialRow, agentCredentials, NewAgentCredentialRow, AgentCredentialsService, generateAgentToken() (+5 more)
+Cohesion: 0.05
+Nodes (28): AgentCredentialsController, CreateAgentCredentialDto, ListAgentCredentialsQueryDto, RotateAgentCredentialDto, deriveEffectiveAgentStatus(), mapAgentCredentialRowToDto(), AgentCredentialsRepository, AgentCredentialRow (+20 more)
 
 ### Community 51 - "allowBuilds"
 Cohesion: 0.22
@@ -454,9 +458,9 @@ Nodes (7): Accordion Props and Panel Mapping, Collapsible Props and Panel Mappin
 Cohesion: 0.29
 Nodes (6): collection, compilerOptions, deleteOutDir, tsConfigPath, $schema, sourceRoot
 
-### Community 61 - "agentProvisioning.dto.ts"
-Cohesion: 0.27
-Nodes (11): ArtifactRefInputDto, AttestationInputDto, ClaimNextJobDto, FailedManufacturingContextDto, HardwareIdentityInputDto, ManufacturingEvidenceInputDto, ReportJobFailureDto, ReportJobResultDto (+3 more)
+### Community 61 - "firmwareFs.ts"
+Cohesion: 0.20
+Nodes (6): compareBinFiles(), decodeFirmwareId(), encodeFirmwareId(), FirmwareFsService, ResolvedFirmwareFile, assertSafePathSegment()
 
 ### Community 62 - "interface"
 Cohesion: 0.33
@@ -486,9 +490,9 @@ Nodes (5): ContextMenu Mapping and Dropped Modal/Disabled Props, Menu Family Pro
 Cohesion: 0.40
 Nodes (4): shadcn CLI Commands (init, apply, add, search, view, docs, info, build), shadcn MCP Server Reference, Namespaced and Authenticated Registries Configuration, shadcn MCP Registry Tools
 
-### Community 70 - "PaginationCursor"
-Cohesion: 0.12
-Nodes (14): PaginationCursor, mapAuditLogRowToDto(), AuditListFilter, AuditRepository, AuditLogRow, auditLogs, NewAuditLogRow, AuditListQuery (+6 more)
+### Community 70 - "retention.service.ts"
+Cohesion: 0.11
+Nodes (13): AuditRepository, AuditLogRow, auditLogs, NewAuditLogRow, SessionWithUserRow, NewSessionRow, SessionRow, sessions (+5 more)
 
 ### Community 71 - "tsconfig.scripts.json"
 Cohesion: 0.25
@@ -503,120 +507,116 @@ Cohesion: 0.67
 Nodes (3): JIT vs Compiled Package Strategies, Application Packages (apps/) vs Library Packages (packages/), Workspace Boundary Violations and Circular Dependency Checks
 
 ### Community 75 - ".record"
-Cohesion: 0.14
-Nodes (16): isProvisioningJobStale(), PROVISIONING_STALE_THRESHOLD_MS, toProvisioningAttemptDto(), toProvisioningJobDto(), ProvisioningJobsRepository, ProvisioningAttemptRow, ProvisioningJobRow, isPgUniqueViolation() (+8 more)
+Cohesion: 0.16
+Nodes (12): toProvisioningAttemptDto(), toProvisioningJobDto(), ProvisioningJobsRepository, isPgUniqueViolation(), normalizeEfuse(), normalizeMac(), ProvisioningJobsService, ClaimedJobEnvelope (+4 more)
 
 ### Community 79 - "Environment Variables in Turborepo"
 Cohesion: 0.50
 Nodes (4): global.env and global.passThroughEnv Rename under globalConfiguration, Hashed (env/globalEnv) vs Runtime-Only (passThroughEnv/globalPassThroughEnv), Environment Variables in Turborepo, Env Variable Wildcards (*) and Negation (!)
 
-### Community 80 - "DatabaseService"
+### Community 80 - "AuditService"
 Cohesion: 0.07
-Nodes (9): DatabaseService, DevicesRepository, DeviceRow, NewDeviceRow, mapFirmwareArtifactRowToDto(), FirmwareArtifactsRepository, FirmwareArtifactsService, FirmwareReleasesRepository (+1 more)
+Nodes (12): AuditService, DevicesRepository, FirmwareReleasesRepository, HardwareRevisionsRepository, HardwareRevisionRow, NewHardwareRevisionRow, ManufacturingProfilesRepository, ManufacturingProfileRow (+4 more)
 
-### Community 92 - "catalogue.ts"
-Cohesion: 0.11
-Nodes (17): mapManufacturingBatchRowToDto(), ManufacturingBatchesRepository, ManufacturingBatchRow, NewManufacturingBatchRow, ManufacturingBatchesService, BATCH_STATUSES, BATCH_TRANSITIONS, BatchStatus (+9 more)
+### Community 92 - "manufacturingBatches.controller.ts"
+Cohesion: 0.20
+Nodes (6): mapManufacturingBatchRowToDto(), ManufacturingBatchesRepository, ManufacturingBatchRow, NewManufacturingBatchRow, ManufacturingBatchesService, ManufacturingBatchDto
 
-### Community 93 - "RequireCapability"
-Cohesion: 0.05
-Nodes (7): RequireCapability(), DevicesController, FirmwareReleasesController, ManufacturingBatchesController, ManufacturingProfilesController, UsersController, isUuid()
+### Community 93 - "UsersService"
+Cohesion: 0.12
+Nodes (3): UsersController, UsersModule, UsersService
 
 ### Community 94 - "provisioningJobs.module.ts"
-Cohesion: 0.13
-Nodes (6): FirmwareArtifactsModule, FirmwareReleasesModule, ManufacturingCredentialsModule, ManufacturingProfilesModule, MatterIdentitiesModule, ProductsModule
+Cohesion: 0.07
+Nodes (14): AuditModule, CommissioningModule, DevicesModule, FirmwareArtifactsModule, FirmwareReleasesModule, HardwareRevisionsModule, LabelStudioModule, ManufacturingCredentialsModule (+6 more)
 
 ### Community 95 - "products.controller.ts"
-Cohesion: 0.16
-Nodes (4): ProductsController, CreateProductDto, ListProductsQueryDto, UpdateProductDto
+Cohesion: 0.14
+Nodes (5): ProductsController, CreateProductDto, ListProductsQueryDto, UpdateProductDto, ProductStatus
 
 ### Community 96 - "devDependencies"
-Cohesion: 0.10
-Nodes (20): devDependencies, drizzle-kit@^0.31.0, @nestjs/cli@^11.0.7, pino-pretty@^13.2.0, supertest@^7.1.0, testcontainers@^12.2.3, @testcontainers/postgresql@^12.2.3, tsconfig-paths@^4.2.0 (+12 more)
+Cohesion: 0.09
+Nodes (22): devDependencies, @nestjs/cli@^11.0.7, pino-pretty@^13.2.0, supertest@^7.1.0, testcontainers@^12.2.3, tsc-alias@^1.9.12, tsx@^4.19.3, @types/express@^5.0.1 (+14 more)
 
 ### Community 97 - "class-validator"
-Cohesion: 0.26
-Nodes (5): class-transformer@^0.5.1, FirmwareReferenceInputDto, OTA_DEPLOYMENT_STATUSES, class-transformer, class-validator
+Cohesion: 0.29
+Nodes (3): FirmwareReferenceInputDto, class-transformer, class-validator
 
-### Community 98 - "downloads.service.ts"
-Cohesion: 0.09
-Nodes (21): APP_CONFIG, AppConfig, parseBooleanFlag(), rawEnvSchema, APP_LOGGER, LOGGER_REDACT_PATHS, decodeFirmwareId(), encodeFirmwareId() (+13 more)
+### Community 98 - "app.module.ts"
+Cohesion: 0.06
+Nodes (32): DoctorCheck, runDoctor(), filterByPrefix(), generate(), assertSeedAllowed(), main(), AppModule, configurePlatform() (+24 more)
 
-### Community 99 - "FirmwareChannel"
-Cohesion: 0.54
-Nodes (4): mapFirmwareReleaseRowToDto(), FirmwareChannel, FirmwareReleaseStatus, FirmwareReleaseDto
+### Community 99 - "matterIdentities.controller.ts"
+Cohesion: 0.22
+Nodes (7): IssueMatterIdentityDto, ListMatterIdentitiesQueryDto, RegisterMatterIdentityDto, RevokeMatterIdentityDto, UpdateMatterIdentityDto, CREDENTIAL_PROFILES, MatterIdentityStatus
 
 ### Community 101 - "UpdateFirmwareReleaseDto"
 Cohesion: 0.19
 Nodes (5): CreateFirmwareReleaseDto, ListFirmwareReleasesQueryDto, UpdateFirmwareReleaseDto, FIRMWARE_CHANNELS, FIRMWARE_RELEASE_STATUSES
 
 ### Community 102 - "cli.ts"
-Cohesion: 0.22
-Nodes (14): CliResult, parseFlagValue(), runCli(), loadAgentConfig(), parseBoundedInt(), PreflightCheckItem, PreflightResult, runPreflight() (+6 more)
+Cohesion: 0.19
+Nodes (15): CliResult, parseFlagValue(), runCli(), loadAgentConfig(), parseBoundedInt(), PreflightCheckItem, PreflightResult, runPreflight() (+7 more)
 
 ### Community 103 - "FirmwareReleasesService"
-Cohesion: 0.22
-Nodes (4): FirmwareReleaseRow, NewFirmwareReleaseRow, FirmwareReleasesService, ReleaseReadinessDto
+Cohesion: 0.19
+Nodes (8): mapFirmwareReleaseRowToDto(), FirmwareReleaseRow, NewFirmwareReleaseRow, FirmwareReleasesService, FirmwareChannel, FirmwareReleaseStatus, FirmwareReleaseDto, ReleaseReadinessDto
 
 ### Community 104 - "compilerOptions"
 Cohesion: 0.50
 Nodes (3): compilerOptions, baseUrl, paths
 
 ### Community 105 - "users.dto.ts"
-Cohesion: 0.21
-Nodes (6): CreateUserDto, ListUsersQueryDto, ResetUserPasswordDto, UpdateUserDto, USER_STATUSES, USER_ROLES
+Cohesion: 0.24
+Nodes (4): CreateUserDto, ListUsersQueryDto, ResetUserPasswordDto, UpdateUserDto
 
 ### Community 106 - "api/package.json"
 Cohesion: 0.12
-Nodes (15): @aura/contracts@workspace:*, tsc-alias@^1.9.12, tsx@^4.19.3, @types/cookie-parser@^1.4.8, @types/node@^22.15.3, @types/pg@^8.11.14, @aura/contracts, tsx (+7 more)
+Nodes (15): @aura/contracts@workspace:*, @nestjs/platform-express@^11.1.0, rxjs@^7.8.2, @nestjs/testing@^11.1.0, @swc/core@^1.11.21, tsconfig-paths@^4.2.0, @aura/contracts, name (+7 more)
 
 ### Community 107 - "SigningService"
-Cohesion: 0.07
-Nodes (12): SigningController, SignFirmwareDto, VerifyFirmwareDto, mapSignatureRowToDto(), SigningRepository, NewSignatureRow, SignatureRow, signatures (+4 more)
+Cohesion: 0.06
+Nodes (15): mapFirmwareArtifactRowToDto(), FirmwareArtifactsService, SigningController, SignFirmwareDto, VerifyFirmwareDto, mapSignatureRowToDto(), SigningModule, SigningRepository (+7 more)
 
 ### Community 108 - "domains.ts"
-Cohesion: 0.05
-Nodes (36): DiagnosticsController, CreateOperatorNoteDto, DiagnosticEventInputDto, FleetHealthQueryDto, IngestDiagnosticsDto, toDeviceDiagnosticEventDto(), toDeviceHealthReportDto(), DiagnosticsRepository (+28 more)
+Cohesion: 0.07
+Nodes (30): DiagnosticsController, CreateOperatorNoteDto, DiagnosticEventInputDto, FleetHealthQueryDto, IngestDiagnosticsDto, toDeviceDiagnosticEventDto(), toDeviceHealthReportDto(), DiagnosticsService (+22 more)
 
-### Community 109 - ".findById"
-Cohesion: 0.23
-Nodes (6): deriveProductSlug(), mapProductRowToDto(), NewProductRow, ProductRow, ProductsService, ProductStatus
+### Community 109 - "diagnostics.schema.ts"
+Cohesion: 0.21
+Nodes (7): DiagnosticsRepository, DeviceDiagnosticEventRow, deviceDiagnosticEvents, DeviceHealthReportRow, deviceHealthReports, NewDeviceDiagnosticEventRow, NewDeviceHealthReportRow
 
 ### Community 110 - "users.service.ts"
-Cohesion: 0.18
-Nodes (13): AUDIT_ACTIONS, AUDIT_ACTOR_TYPES, CreateUserResponse, FAIL_CLOSED_AUDIT_ACTIONS, ResetPasswordResponse, UserDto, UserStatus, ADMIN_EXTRA_CAPABILITIES (+5 more)
+Cohesion: 0.15
+Nodes (15): main(), parseCreateAdminArgs(), ParsedArgs, readStdin(), mapUserRowToDto(), UserDto, UserStatus, ADMIN_EXTRA_CAPABILITIES (+7 more)
 
-### Community 111 - "ApiException"
-Cohesion: 0.13
-Nodes (5): ApiException, compareBinFiles(), FirmwareFsService, DeviceSurfaceController, assertSafePathSegment()
+### Community 111 - ".reportDiagnostics"
+Cohesion: 0.11
+Nodes (6): clientIp(), DeviceSurfaceController, OtaResultReportDto, DeviceSurfaceModule, DiagnosticsModule, pickDiagnosticHeaders()
 
 ### Community 113 - "downloads.controller.ts"
-Cohesion: 0.08
-Nodes (6): DownloadsController, DownloadStatsQueryDto, ListDownloadsQueryDto, UploadFirmwareDto, DOWNLOAD_STATUSES, FirmwareFileEntryDto
-
-### Community 114 - ".search"
-Cohesion: 0.09
-Nodes (5): SearchController, SearchQueryDto, SearchModule, SearchService, roleHasCapability()
-
-### Community 115 - "CreateAgentCredentialDto"
-Cohesion: 0.25
-Nodes (4): CreateAgentCredentialDto, ListAgentCredentialsQueryDto, RotateAgentCredentialDto, AGENT_CREDENTIAL_STATUSES
+Cohesion: 0.06
+Nodes (15): DownloadsController, DownloadStatsQueryDto, ListDownloadsQueryDto, UploadFirmwareDto, mapDownloadRowToDto(), DownloadsModule, DownloadsRepository, DownloadRow (+7 more)
 
 ### Community 116 - "ListAuditLogsQueryDto"
-Cohesion: 0.10
-Nodes (8): AuditController, ExportAuditLogsQueryDto, ListAuditLogsQueryDto, escapeCsvCell(), formatAuditLogsCsv(), sanitizeAuditMetadata(), sanitizeValue(), AUDIT_RESULTS
+Cohesion: 0.11
+Nodes (7): AuditController, ExportAuditLogsQueryDto, ListAuditLogsQueryDto, escapeCsvCell(), formatAuditLogsCsv(), sanitizeAuditMetadata(), sanitizeValue()
 
 ### Community 117 - "firmwareOta.ts"
-Cohesion: 0.12
-Nodes (15): FIRMWARE_RELEASE_TRANSITIONS, FirmwareArtifactBuildDto, OTA_ATTEMPT_STATUSES, OTA_ATTEMPT_TRANSITIONS, OTA_DEPLOYMENT_TRANSITIONS, OtaAttemptStatus, RELEASE_BLOCKING_REASONS, ReleaseBlockingReason (+7 more)
+Cohesion: 0.14
+Nodes (13): FIRMWARE_RELEASE_TRANSITIONS, FirmwareArtifactBuildDto, OTA_ATTEMPT_STATUSES, OTA_ATTEMPT_TRANSITIONS, OTA_DEPLOYMENT_TRANSITIONS, OTA_DEVICE_REPORT_RESULTS, OtaReportResponseDto, RELEASE_BLOCKING_REASONS (+5 more)
+
+### Community 118 - "firmwareArtifacts.repository.ts"
+Cohesion: 0.24
+Nodes (4): FirmwareArtifactsRepository, FirmwareArtifactRow, firmwareArtifacts, NewFirmwareArtifactRow
 
 ### Community 120 - "labelStudio.controller.ts"
-Cohesion: 0.18
-Nodes (9): BatchLabelPrintDto, BatchLayoutDto, CreateLabelPrintJobDto, CreateLabelTemplateDto, ListLabelPrintJobsQueryDto, PreviewLabelDto, UpdateLabelTemplateDto, UpdateLabelTemplateStatusDto (+1 more)
+Cohesion: 0.16
+Nodes (11): BatchLabelPrintDto, BatchLayoutDto, CreateLabelPrintJobDto, CreateLabelTemplateDto, ListLabelPrintJobsQueryDto, PreviewLabelDto, UpdateLabelTemplateDto, UpdateLabelTemplateStatusDto (+3 more)
 
 ### Community 121 - "@eslint/js"
-Cohesion: 0.33
-Nodes (4): eslint-plugin-react-hooks@^5.2.0, @eslint/js, eslint-plugin-react-hooks, typescript-eslint
+Cohesion: 0.36
+Nodes (4): @eslint/js@^9.25.0, typescript-eslint@^8.31.0, @eslint/js, typescript-eslint
 
 ### Community 122 - "scripts"
 Cohesion: 0.22
@@ -626,37 +626,29 @@ Nodes (9): scripts, build, clean, dev, format, format:check, lint, test (+1 more
 Cohesion: 0.23
 Nodes (3): CreateManufacturingBatchDto, ListManufacturingBatchesQueryDto, UpdateManufacturingBatchDto
 
-### Community 125 - "@nestjs/common"
-Cohesion: 0.21
-Nodes (5): AuditModule, DevicesModule, OnboardingAssetsModule, @nestjs/common, @nestjs/swagger
-
-### Community 127 - "OtaResultReportDto"
-Cohesion: 0.25
-Nodes (3): OtaResultReportDto, OTA_DEVICE_REPORT_RESULTS, OtaDeviceReportResult
-
 ### Community 128 - ".generate"
 Cohesion: 0.06
-Nodes (25): OnboardingAssetsController, GenerateOnboardingAssetsDto, ListOnboardingAssetsQueryDto, ONBOARDING_ASSET_KINDS, ONBOARDING_ASSET_STATUSES, DecodedManualCode, decodeManualCode(), encodeManualCode() (+17 more)
+Nodes (33): OnboardingAssetsController, GenerateOnboardingAssetsDto, ListOnboardingAssetsQueryDto, toOnboardingAssetDto(), OnboardingAssetsRepository, MatterOnboardingAssetRow, OnboardingAssetsService, DeviceOnboardingSummaryDto (+25 more)
 
-### Community 129 - ".createTemplate"
-Cohesion: 0.39
-Nodes (3): toLabelTemplateDto(), TemplatesResponse, LabelTemplateDto
+### Community 130 - "UsersRepository"
+Cohesion: 0.21
+Nodes (3): UsersRepository, PublicUserRow, UserRow
 
-### Community 130 - "HardwareRevisionsRepository"
-Cohesion: 0.20
-Nodes (6): mapHardwareRevisionRowToDto(), HardwareRevisionsRepository, HardwareRevisionRow, NewHardwareRevisionRow, HardwareRevisionsService, HardwareRevisionDto
+### Community 134 - "App.test.tsx"
+Cohesion: 0.27
+Nodes (8): @testing-library/react@^16.3.0, App(), appRouter, createAppRouter(), createTestRouter(), makeSession(), renderWithSession(), @testing-library/react
 
-### Community 131 - "users.policy.ts"
+### Community 135 - "safeExec.ts"
 Cohesion: 0.29
-Nodes (5): COMMON_PASSWORDS, computeLockoutDurationMs(), LOCKOUT_MAX_MINUTES, LOCKOUT_THRESHOLD, PasswordPolicyContext
+Nodes (6): defaultExecFile(), SafeExecError, SafeExecOptions, SafeExecResult, sanitizeOutput(), AgentReportableErrorCode
 
-### Community 138 - "MatterIdentitiesController"
-Cohesion: 0.11
-Nodes (7): MatterIdentitiesController, IssueMatterIdentityDto, ListMatterIdentitiesQueryDto, RegisterMatterIdentityDto, RevokeMatterIdentityDto, UpdateMatterIdentityDto, MATTER_IDENTITY_STATUSES
+### Community 136 - "Physical-Unit Layer (ManufacturingBatch, DeviceSequence, Device)"
+Cohesion: 0.20
+Nodes (10): Device Diagnostics & Health Derivation, Firmware Domain & ECDSA P-256 Signing, Forbidden Specification Keys Firewall, Matter Onboarding Codecs & SVG Label Studio, Matter Identity & Commissioning Control Plane, OTA Delivery Control Plane (OtaDeployment, OtaAttempt), Physical-Unit Layer (ManufacturingBatch, DeviceSequence, Device), Product Catalogue Domain (Product, HardwareRevision, ManufacturingProfile) (+2 more)
 
 ### Community 139 - "manufacturingCredentials.service.ts"
-Cohesion: 0.13
-Nodes (33): toManufacturingCredentialDto(), assertBasenameOnlyToolchain(), assertOptionalSafeRef(), CREDENTIAL_PROFILE_CATALOGUE, CredentialProfileMetadata, deriveHardwareVerification(), validateManufacturingEvidencePayload(), ManufacturingAttestationRecord (+25 more)
+Cohesion: 0.06
+Nodes (49): ArtifactRefInputDto, AttestationInputDto, ClaimNextJobDto, FailedManufacturingContextDto, HardwareIdentityInputDto, ManufacturingEvidenceInputDto, ReportJobFailureDto, ReportJobResultDto (+41 more)
 
 ### Community 140 - "matter-codec/package.json"
 Cohesion: 0.12
@@ -671,64 +663,84 @@ Cohesion: 0.40
 Nodes (4): 1. Pre-Deployment Checklist, 2. Production Environment Variables, 3. Reverse Proxy (nginx), Deployment Runbook — Aura Console v3
 
 ### Community 144 - "commissioning.controller.ts"
-Cohesion: 0.20
-Nodes (10): CreateCommissioningSessionDto, ListCommissioningSessionsQueryDto, ReconcileCommissioningSessionDto, RecordCommissioningResultDto, ELIGIBLE_DEVICE_STATUSES, ELIGIBLE_IDENTITY_STATUSES, findMatterController(), MATTER_CONTROLLERS_CATALOGUE (+2 more)
+Cohesion: 0.21
+Nodes (9): CreateCommissioningSessionDto, ListCommissioningSessionsQueryDto, ReconcileCommissioningSessionDto, RecordCommissioningResultDto, ELIGIBLE_DEVICE_STATUSES, ELIGIBLE_IDENTITY_STATUSES, findMatterController(), MATTER_CONTROLLERS_CATALOGUE (+1 more)
+
+### Community 145 - "web/eslint.config.mjs"
+Cohesion: 0.22
+Nodes (8): APP_DEEP_MODULE_IMPORT_PATTERN, APP_IMPORT_PATTERN, BUSINESS_MODULES, INFRASTRUCTURE_IMPORT_PATTERN, MODULES_IMPORT_PATTERN, RELATIVE_IMPORT_PATTERN, SHARED_IMPORT_PATTERN, THEME_IMPORT_PATTERN
 
 ### Community 146 - "Backup & Restore Runbook — Aura Console v3"
 Cohesion: 0.50
 Nodes (3): Backup & Restore Runbook — Aura Console v3, Coordinated Snapshot Procedure, Restore Drill Checklist
 
+### Community 147 - "frontendStructure.test.ts"
+Cohesion: 0.22
+Nodes (8): ESLINT_CONFIG_PATH, MODULE_ROLE_DIRS, MODULES_ROOT, SRC_ROOT, TOP_LEVEL_SRC_DIRS, TOP_LEVEL_SRC_FILES, walk(), WEB_ROOT
+
 ### Community 148 - "ListProvisioningJobsQueryDto"
-Cohesion: 0.19
-Nodes (3): CreateProvisioningJobDto, ListProvisioningJobsQueryDto, PROVISIONING_JOB_STATUSES
+Cohesion: 0.17
+Nodes (5): @nestjs/swagger@^11.2.0, CreateProvisioningJobDto, ListProvisioningJobsQueryDto, PROVISIONING_JOB_STATUSES, @nestjs/swagger
 
 ### Community 149 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, declaration, declarationDir, module, moduleResolution, outDir, rootDir, exclude (+3 more)
 
-### Community 151 - "security.ts"
-Cohesion: 0.19
-Nodes (10): validateJobSpecification(), AGENT_ID_PATTERN, assertSafeProvisioningSpecification(), findForbiddenSpecificationKey(), FORBIDDEN_KEY_SET, isPublicDeviceId(), MANUFACTURING_REFERENCE_PATTERN, PRODUCT_CODE_PATTERN (+2 more)
+### Community 150 - "Aura Console — Clean-Room Technical Specification Sheet"
+Cohesion: 0.32
+Nodes (8): Aura Console Web SPA HTML Shell, Control Plane (API Server), Aura Console — Clean-Room Technical Specification Sheet, Execution Plane (Manufacturing Agent), Operations Dashboard (Web SPA), Seven-Step Hardware Manufacturing Sequence (esp-matter), Aura Console README, Aura Console Workspace Packages
+
+### Community 151 - "vite.config.ts"
+Cohesion: 0.25
+Nodes (6): @tailwindcss/vite@^4.1.4, vite@^6.3.2, @vitejs/plugin-react@^4.4.1, @tailwindcss/vite, vite, @vitejs/plugin-react
 
 ### Community 152 - "compilerOptions"
 Cohesion: 0.18
 Nodes (10): compilerOptions, declaration, module, moduleResolution, outDir, rootDir, exclude, extends (+2 more)
+
+### Community 153 - "ThemeProvider.tsx"
+Cohesion: 0.39
+Nodes (6): readInitialTheme(), ThemeContext, ThemeContextValue, ThemePreference, ThemeProvider(), useTheme()
+
+### Community 154 - "Aura Console v3 — Module-by-Module Implementation Plan"
+Cohesion: 0.29
+Nodes (8): Approved Added Features Beyond Specsheet (★1–★22), Approved Architecture Decisions (D1–D8), Cross-Cutting Engineering Conventions, Delivery Strategy & Phases (P0–P6, M0–M20), M20 Deployment, Operations & Release Engineering, Aura Console v3 — Module-by-Module Implementation Plan, MongoDB to PostgreSQL 16 + Drizzle ORM Translation, Multi-Layer Testing Strategy
 
 ### Community 155 - "matter-codec/tsconfig.json"
 Cohesion: 0.25
 Nodes (7): compilerOptions, module, moduleResolution, noEmit, extends, include, ../../tsconfig.base.json
 
 ### Community 156 - "LabelStudioService"
-Cohesion: 0.15
-Nodes (6): toLabelPrintJobDto(), LabelStudioRepository, LabelPrintJobRow, LabelTemplateRow, LabelStudioService, LabelPrintJobDto
+Cohesion: 0.13
+Nodes (9): toLabelPrintJobDto(), toLabelTemplateDto(), LabelStudioRepository, LabelPrintJobRow, LabelTemplateRow, LabelStudioService, TemplatesResponse, LabelPrintJobDto (+1 more)
 
-### Community 158 - "app.module.ts"
-Cohesion: 0.07
-Nodes (10): DatabaseModule, AgentCredentialsModule, CommissioningModule, DownloadsModule, HealthController, LabelStudioModule, ManufacturingBatchesModule, RetentionModule (+2 more)
+### Community 157 - "Frontend Guidelines — Aura Console (`apps/web`)"
+Cohesion: 0.29
+Nodes (7): restrictImports(), 1. File Naming, 2. Module Structure, 3. Around the Modules, 4. Import & Boundary Rules, 5. Automated Enforcement, Frontend Guidelines — Aura Console (`apps/web`)
 
-### Community 161 - "createAdmin/index.ts"
-Cohesion: 0.19
-Nodes (9): main(), parseCreateAdminArgs(), ParsedArgs, readStdin(), filterByPrefix(), generate(), AppModule, dotenv (+1 more)
+### Community 158 - "Frontend Structure & Naming Conventions (`apps/web`)"
+Cohesion: 0.40
+Nodes (4): Directory Layout, File Naming, Frontend Structure & Naming Conventions (`apps/web`), Import & Boundary Rules (Enforced by ESLint & Vitest)
 
 ## Knowledge Gaps
 - **116 isolated node(s):** `RFC-9562`, `./tsconfig.json`, `../../tsconfig.base.json`, `./tsconfig.json`, `./tsconfig.json` (+111 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 908 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **35 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 930 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ApiException` connect `ApiException` to `.generate`, `.createTemplate`, `HardwareRevisionsRepository`, `users.policy.ts`, `UsersService`, `otaDeployments.service.ts`, `devices.dto.ts`, `ManufacturingProfilesRepository`, `commissioning.service.ts`, `AdminAuthenticatedRequest`, `manufacturingCredentials.service.ts`, `contracts/src/index.ts`, `commissioning.controller.ts`, `ApiException`, `onboardingAssets.service.ts`, `hardwareRevisions.controller.ts`, `matter.ts`, `MatterIdentitiesService`, `LabelStudioService`, `rbac.ts`, `apiException.ts`, `svgSanitizer.ts`, `manufacturingCredentials.repository.ts`, `AgentCredentialsService`, `.record`, `DatabaseService`, `catalogue.ts`, `RequireCapability`, `products.controller.ts`, `downloads.service.ts`, `FirmwareChannel`, `AgentProvisioningController`, `FirmwareReleasesService`, `SigningService`, `domains.ts`, `.findById`, `users.service.ts`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Why does `ApiException` connect `ApiException` to `.generate`, `UsersService`, `FirmwareArtifactsController`, `otaDeployments.service.ts`, `devices.dto.ts`, `devices.service.ts`, `commissioning.service.ts`, `manufacturingCredentials.service.ts`, `isUuid`, `FirmwareReleasesController`, `audit.service.ts`, `apiException.ts`, `commissioning.controller.ts`, `@nestjs/common`, `hardwareRevisions.controller.ts`, `matter.ts`, `MatterIdentitiesService`, `LabelStudioService`, `auth.service.ts`, `requestContext.ts`, `svgSanitizer.ts`, `AdminAuthenticatedRequest`, `manufacturingProfiles.dto.ts`, `AgentCredentialsService`, `firmwareFs.ts`, `.record`, `manufacturingBatches.controller.ts`, `UsersService`, `products.controller.ts`, `app.module.ts`, `AgentProvisioningController`, `UpdateFirmwareReleaseDto`, `FirmwareReleasesService`, `SigningService`, `domains.ts`, `users.service.ts`, `.reportDiagnostics`, `downloads.controller.ts`, `ManufacturingBatchesController`, `firmwareArtifacts.repository.ts`, `labelStudio.controller.ts`, `.update`, `.update`?**
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **What connects `RFC-9562`, `./tsconfig.json`, `../../tsconfig.base.json` to the rest of the system?**
   _116 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `users-page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09760216143194866 - nodes in this community are weakly interconnected._
-- **Why does `@nestjs/common` connect `@nestjs/common` to `users.policy.ts`, `otaDeployments.service.ts`, `agentProvisioning.module.ts`, `devices.dto.ts`, `deviceSurface.module.ts`, `hardwareRevisions.module.ts`, `MatterIdentitiesController`, `AdminAuthenticatedRequest`, `manufacturingCredentials.service.ts`, `dependencies`, `contracts/src/index.ts`, `commissioning.controller.ts`, `ApiException`, `auth.repository.ts`, `hardwareRevisions.controller.ts`, `onboardingAssets.service.ts`, `database.service.ts`, `createTestApp.ts`, `matter.ts`, `app.module.ts`, `rbac.ts`, `apiException.ts`, `svgSanitizer.ts`, `manufacturingCredentials.repository.ts`, `AgentCredentialsService`, `PaginationCursor`, `RequireCapability`, `provisioningJobs.module.ts`, `products.controller.ts`, `downloads.service.ts`, `api/package.json`, `SigningService`, `domains.ts`, `users.service.ts`, `downloads.controller.ts`, `.search`, `labelStudio.controller.ts`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
-- **Should `UsersService` be split into smaller, more focused modules?**
-  _Cohesion score 0.12698412698412698 - nodes in this community are weakly interconnected._
-- **Why does `RequireCapability()` connect `RequireCapability` to `.generate`, `CommissioningController`, `devices.dto.ts`, `MatterIdentitiesController`, `AdminAuthenticatedRequest`, `.create`, `commissioning.controller.ts`, `hardwareRevisions.controller.ts`, `rbac.ts`, `apiException.ts`, `ImportFirmwareArtifactDto`, `manufacturingCredentials.repository.ts`, `products.controller.ts`, `SigningService`, `domains.ts`, `ProvisioningJobsController`, `downloads.controller.ts`, `.search`, `ListAuditLogsQueryDto`, `LabelStudioController`, `labelStudio.controller.ts`, `@nestjs/common`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
-- **Should `Aura Console v3 — Module-by-Module Implementation Plan` be split into smaller, more focused modules?**
-  _Cohesion score 0.05609756097560976 - nodes in this community are weakly interconnected._
+- **Should `AGENTS.md — Aura Console (v3 Clean-Room)` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `@nestjs/common` connect `@nestjs/common` to `.generate`, `UsersService`, `devices.dto.ts`, `devices.service.ts`, `commissioning.service.ts`, `search.controller.ts`, `manufacturingCredentials.service.ts`, `dependencies`, `audit.service.ts`, `apiException.ts`, `commissioning.controller.ts`, `ApiException`, `hardwareRevisions.controller.ts`, `ListProvisioningJobsQueryDto`, `contracts/src/index.ts`, `createTestApp.ts`, `matter.ts`, `auth.service.ts`, `requestContext.ts`, `svgSanitizer.ts`, `manufacturingProfiles.dto.ts`, `firmwareFs.ts`, `retention.service.ts`, `health.controller.ts`, `AuditService`, `manufacturingBatches.controller.ts`, `UsersService`, `provisioningJobs.module.ts`, `products.controller.ts`, `app.module.ts`, `matterIdentities.controller.ts`, `UpdateFirmwareReleaseDto`, `api/package.json`, `SigningService`, `domains.ts`, `diagnostics.schema.ts`, `users.service.ts`, `.reportDiagnostics`, `downloads.controller.ts`, `firmwareArtifacts.repository.ts`, `labelStudio.controller.ts`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.13450292397660818 - nodes in this community are weakly interconnected._
+- **Why does `RequireCapability()` connect `CommissioningController` to `.generate`, `FirmwareArtifactsController`, `devices.dto.ts`, `search.controller.ts`, `MatterIdentitiesController`, `manufacturingCredentials.service.ts`, `isUuid`, `FirmwareReleasesController`, `apiException.ts`, `commissioning.controller.ts`, `@nestjs/common`, `hardwareRevisions.controller.ts`, `ListProvisioningJobsQueryDto`, `manufacturingProfiles.dto.ts`, `AgentCredentialsService`, `manufacturingBatches.controller.ts`, `UsersService`, `products.controller.ts`, `app.module.ts`, `matterIdentities.controller.ts`, `UpdateFirmwareReleaseDto`, `SigningService`, `domains.ts`, `ProvisioningJobsController`, `downloads.controller.ts`, `SearchQueryDto`, `ManufacturingBatchesController`, `ListAuditLogsQueryDto`, `firmwareArtifacts.repository.ts`, `LabelStudioController`, `labelStudio.controller.ts`, `.update`, `.update`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Should `otaDeployments.service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.13911290322580644 - nodes in this community are weakly interconnected._

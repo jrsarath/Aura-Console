@@ -28,7 +28,6 @@ const PROJECT_CODE_ROOTS = [
   'apps/api/src',
   'apps/api/scripts',
   'apps/api/tests',
-  'apps/web/src',
   'apps/manufacturing-agent/src',
   'packages/contracts/src',
   'packages/matter-codec/src',

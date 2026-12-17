@@ -1,7 +1,8 @@
 # Module Development Guidelines — Aura Console
 
 Authoritative code structure, naming, and test layout conventions enforced across Aura Console
-(especially `apps/api`).
+backend and shared packages (`apps/api`, `apps/manufacturing-agent`, `packages/*`).
+For the frontend app (`apps/web`), see [`docs/engineering/frontend-guidelines.md`](frontend-guidelines.md).
 
 ## 1. Project Layout (`apps/api`)
 

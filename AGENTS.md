@@ -86,23 +86,22 @@ pnpm --filter @aura/api db:migrate
 
 ## 5. Module & Code Structure Conventions
 
-All new modules and refactors MUST follow [`docs/engineering/module-development-guidelines.md`](docs/engineering/module-development-guidelines.md):
+Backend & packages MUST follow [`docs/engineering/module-development-guidelines.md`](docs/engineering/module-development-guidelines.md); the frontend (`apps/web`) MUST follow [`docs/engineering/frontend-guidelines.md`](docs/engineering/frontend-guidelines.md) (also enforced via `.agents/rules/frontend-conventions.md`).
 
-- **Project layout (`apps/api` & `apps/web`):**
-  - Monorepo workspace folders under `apps/*` and `packages/*` may use `kebab-case` (e.g. `apps/manufacturing-agent`, `packages/matter-codec`).
-  - **No `kebab-case` inside projects** (`apps/*/src`, `apps/*/scripts`, `apps/*/tests`, `packages/*/src`): use `camelCase` for all folders and filenames (e.g. `modules/agentCredentials/agentCredentials.service.ts`, `components/commandPalette.tsx`).
-  - Frontend (`apps/web/src/`) organizes domain pages under `src/modules/<module>/` (matching backend `apps/api/src/modules/<module>/`, never `features/`).
+### Backend & Packages (`apps/api`, `apps/manufacturing-agent`, `packages/*`)
+
+- **Project layout:**
+  - Monorepo workspace folders under `apps/*` and `packages/*` use `kebab-case` (e.g. `apps/manufacturing-agent`, `packages/matter-codec`).
+  - **No `kebab-case` inside backend/package projects** (`apps/api/*`, `apps/manufacturing-agent/src`, `packages/*/src`): use `camelCase` for all folders and filenames (e.g. `modules/agentCredentials/agentCredentials.service.ts`).
   - `src/config/env.schema.ts` is the **only** place that reads `process.env`.
   - `src/common/` holds cross-module utilities with zero business rules; `src/infrastructure/` holds external adapters; `src/modules/<module>/` holds one business capability per folder.
   - New operator/dev scripts live in `scripts/<tool>/` (never in `src/`).
   - New tests live in `tests/unit/<area>/` (`<subject>.test.ts` or `<subject>.<flow>.test.ts`), `tests/integration/` (`<feature>.int.test.ts`), `tests/e2e/` (`<feature>.e2e.test.ts`), `tests/contracts/` (`<port>.contract.ts`), and `tests/helpers/`.
-- **Module structure (`src/modules/<module>/`):**
+- **Module structure (`apps/api/src/modules/<module>/`):**
   - Allowed kinds: `<module>.{module,routes,controller,service,repository,schema,dto,types,errors,mapper,policy,audit,utils}.ts`, plus purpose-named helpers without a kind suffix.
   - **Create only what you need**, and **allow at most one file of each kind per module** named after the module (`<module>.<kind>.ts`). Enforced automatically by `apps/api/tests/unit/tooling/moduleStructure.test.ts`.
   - **One-way dependencies:** `routes/controller → service → repository`. Services never touch Express; controllers never query Drizzle directly.
 - **Naming:**
-  - Monorepo workspaces (`apps/*`, `packages/*`): `kebab-case`.
-  - Files & folders inside projects: `camelCase` (no hyphens `-`).
   - Classes: `PascalCase` + layer (`ProductsService`). Interfaces: no `I` prefix (`AuthContext`).
   - Functions: `camelCase`; `create…` / `build…` for factories and builders.
   - Constants & env vars: `SCREAMING_SNAKE_CASE` with time-unit suffixes (`*_MS`, `*_MINUTES`, `*_DAYS`).
@@ -110,3 +109,18 @@ All new modules and refactors MUST follow [`docs/engineering/module-development-
   - Zod schemas: `<thing>Schema`, `<operation>Request`. Errors: `<Reason>Error`.
   - Repository methods: `findById`, `find<What>By<Key>`, `create`, `list`. DI names: `camelCase` of class.
   - Imports: `@/` outside the current folder, `./` inside, no extension (in CJS/Bundler packages).
+
+### Frontend (`apps/web`)
+
+- **Top-level layout:** `src/{app,modules,shared,infrastructure,theme,assets}` + `src/main.tsx`; tests live in `tests/{unit,e2e,fixtures}` (never inside `src/`).
+- **Naming:**
+  - **Components, layouts, pages, views, and context providers are `PascalCase`** (`Name/Name.tsx` + `index.ts`, `pages/NamePage/NamePage.tsx` + `index.ts`, `views/OrderCard.tsx`, `NameProvider/NameProvider.tsx` + `index.ts`).
+  - **Every other file is `camelCase`** before the first dot, with role words part of the name (`*Api.ts`, `*Queries.ts`, `*Mapper.ts`, `*Model.ts`, `*Schema.ts`, `*Store.ts`, `*Handlers.ts`, `*Fixtures.ts`, `use*.ts(x)` — never dotted like `order.schema.ts`).
+  - **Folders:** module folders under `src/modules/` are `kebab-case` (`agent-credentials/`); component/page/layout/provider folders are `PascalCase`; role folders are lowercase (`pages/`, `views/`, `components/`, `layouts/`, `api/`, `types/`, `schemas/`, `hooks/`, `context/`, `utils/`, `styles/`, `mocks/`, `routes/`).
+  - Use `git mv` for case-only renames so Linux CI stays consistent.
+- **Import & boundary rules (enforced by `apps/web/eslint.config.mjs` & `apps/web/tests/unit/tooling/frontendStructure.test.ts`):**
+  1. **One-way dependencies:** `app` → `modules` → `shared`, `infrastructure`, `theme`.
+  2. **Modules are closed:** import another module only through its public `index.ts` (`@/modules/<other>`); `app` may also import `routes/` and `mocks/`. Register new modules in `BUSINESS_MODULES` in `apps/web/eslint.config.mjs`.
+  3. **All imports use `@/`** with no relative paths (`./`, `../`) or file extensions.
+  4. **Import component/page/layout/provider folders by folder** from outside (`@/shared/components/IdentifierChip`), and by full `@/` file path inside the folder.
+  5. **Domain code stays in its module**; only generic code (and multi-module API calls in `shared/api/`) lives in `shared/`.
