@@ -10,13 +10,106 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/OtaResultStubDto"
+                "$ref": "#/components/schemas/OtaResultReportDto"
               }
             }
           }
         },
         "responses": {
-          "201": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceSurface"
+        ]
+      }
+    },
+    "/aura/{device}/versions": {
+      "get": {
+        "operationId": "DeviceSurfaceController_listVersions",
+        "parameters": [
+          {
+            "name": "device",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceSurface"
+        ]
+      }
+    },
+    "/aura/{device}/{hardware}": {
+      "get": {
+        "operationId": "DeviceSurfaceController_downloadLatest",
+        "parameters": [
+          {
+            "name": "device",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hardware",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceSurface"
+        ]
+      }
+    },
+    "/aura/{device}/{hardware}/{file}": {
+      "get": {
+        "operationId": "DeviceSurfaceController_downloadSpecific",
+        "parameters": [
+          {
+            "name": "device",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hardware",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": ""
           }
         },
@@ -100,7 +193,55 @@
         "type": "object",
         "properties": {}
       },
-      "OtaResultStubDto": {
+      "SignFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VerifyFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ImportFirmwareArtifactDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOtaDeploymentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OtaResultReportDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RotateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProvisioningJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ClaimNextJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobResultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobFailureDto": {
         "type": "object",
         "properties": {}
       }

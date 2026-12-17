@@ -6,3 +6,5 @@ export * from './http.js';
 export * from './state-machine.js';
 export * from './auth-audit.js';
 export * from './catalogue.js';
+export * from './firmware-ota.js';
+export * from './manufacturing.js';

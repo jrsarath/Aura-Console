@@ -1,6 +1,166 @@
 {
   "openapi": "3.1.0",
-  "paths": {},
+  "paths": {
+    "/api/agent/provisioning-jobs/claim": {
+      "post": {
+        "operationId": "AgentProvisioningController_claimNext",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimNextJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    },
+    "/api/agent/provisioning-jobs/{id}/claim": {
+      "post": {
+        "operationId": "AgentProvisioningController_claimById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    },
+    "/api/agent/provisioning-jobs/{id}/plan": {
+      "get": {
+        "operationId": "AgentProvisioningController_getPlan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    },
+    "/api/agent/provisioning-jobs/{id}/start": {
+      "post": {
+        "operationId": "AgentProvisioningController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    },
+    "/api/agent/provisioning-jobs/{id}/result": {
+      "post": {
+        "operationId": "AgentProvisioningController_reportResult",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportJobResultDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    },
+    "/api/agent/provisioning-jobs/{id}/fail": {
+      "post": {
+        "operationId": "AgentProvisioningController_reportFailure",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportJobFailureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "agent-provisioning"
+        ]
+      }
+    }
+  },
   "info": {
     "title": "Aura Console — Manufacturing Agent API",
     "description": "Build-time OpenAPI specification (never served over HTTP).",
@@ -75,7 +235,55 @@
         "type": "object",
         "properties": {}
       },
-      "OtaResultStubDto": {
+      "SignFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VerifyFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ImportFirmwareArtifactDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOtaDeploymentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OtaResultReportDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RotateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProvisioningJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ClaimNextJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobResultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobFailureDto": {
         "type": "object",
         "properties": {}
       }

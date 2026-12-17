@@ -9,13 +9,14 @@ import type { Logger } from 'pino';
 import { AllExceptionsFilter } from '@/common/errors/all-exceptions.filter';
 import { ApiException } from '@/common/errors/api-exception';
 import { requestContextMiddleware } from '@/common/http/request-context';
-import { agentPrefixMiddleware } from '@/common/middleware/agent-prefix.middleware';
 import type { AppConfig } from '@/config/env.schema';
 import {
   createPrefixRateLimitMiddleware,
   InMemorySlidingWindowRateLimiter,
   type RateLimiterStore,
 } from '@/infrastructure/rate-limit/rate-limiter';
+import { createAgentAuthMiddleware } from '@/modules/agent-credentials/agent-auth.middleware';
+import { AgentCredentialsService } from '@/modules/agent-credentials/agent-credentials.service';
 import { createAdminAuthMiddleware } from '@/modules/auth/admin-auth.middleware';
 import { AuthService } from '@/modules/auth/auth.service';
 
@@ -125,8 +126,9 @@ export function configurePlatform(
   );
 
   const authService = app.get(AuthService);
+  const agentCredentialsService = app.get(AgentCredentialsService);
   expressApp.use('/api/admin', createAdminAuthMiddleware(authService, config));
-  expressApp.use('/api/agent', agentPrefixMiddleware);
+  expressApp.use('/api/agent', createAgentAuthMiddleware(agentCredentialsService));
 
   const webDistDir = path.resolve(process.cwd(), config.webuiDistDir);
   const indexHtmlPath = path.join(webDistDir, 'index.html');

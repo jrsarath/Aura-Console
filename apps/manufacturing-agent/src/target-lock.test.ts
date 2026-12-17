@@ -41,11 +41,11 @@ describe('@aura/manufacturing-agent safety invariants (Spec §7)', () => {
     ).toThrow(/AURA_AGENT_PROVIDER/);
   });
 
-  it('handles --help and --list-providers with exit 0 and fails closed on --toolchain', () => {
-    expect(runCli(['--help']).exitCode).toBe(0);
-    const providers = runCli(['--list-providers']);
+  it('handles --help and --list-providers with exit 0 and fails closed on --toolchain', async () => {
+    expect((await runCli(['--help'])).exitCode).toBe(0);
+    const providers = await runCli(['--list-providers']);
     expect(providers.exitCode).toBe(0);
     expect(providers.output).toContain('esp-matter');
-    expect(runCli(['--toolchain']).exitCode).toBe(1);
+    expect((await runCli(['--toolchain'])).exitCode).toBe(1);
   });
 });

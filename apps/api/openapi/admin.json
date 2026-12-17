@@ -770,6 +770,812 @@
           "Devices"
         ]
       }
+    },
+    "/api/admin/signing/key": {
+      "get": {
+        "operationId": "SigningController_getKey",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/api/admin/signing/sign": {
+      "post": {
+        "operationId": "SigningController_sign",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignFirmwareDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/api/admin/signing/verify": {
+      "post": {
+        "operationId": "SigningController_verify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyFirmwareDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Signing"
+        ]
+      }
+    },
+    "/api/admin/downloads": {
+      "get": {
+        "operationId": "DownloadsController_listDownloads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/api/admin/downloads/stats": {
+      "get": {
+        "operationId": "DownloadsController_getStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/api/admin/firmware-devices": {
+      "get": {
+        "operationId": "DownloadsController_listFirmwareDevices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/api/admin/firmwares": {
+      "get": {
+        "operationId": "DownloadsController_listFirmwares",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/api/admin/firmwares/{id}/download": {
+      "get": {
+        "operationId": "DownloadsController_downloadFirmware",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/api/admin/firmware-artifacts": {
+      "get": {
+        "operationId": "FirmwareArtifactsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareArtifacts"
+        ]
+      }
+    },
+    "/api/admin/firmware-artifacts/{id}": {
+      "get": {
+        "operationId": "FirmwareArtifactsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareArtifacts"
+        ]
+      }
+    },
+    "/api/admin/firmware-artifacts/import": {
+      "post": {
+        "operationId": "FirmwareArtifactsController_importArtifact",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportFirmwareArtifactDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareArtifacts"
+        ]
+      }
+    },
+    "/api/admin/firmware-releases": {
+      "get": {
+        "operationId": "FirmwareReleasesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      },
+      "post": {
+        "operationId": "FirmwareReleasesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFirmwareReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      }
+    },
+    "/api/admin/firmware-releases/{id}": {
+      "get": {
+        "operationId": "FirmwareReleasesController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      },
+      "patch": {
+        "operationId": "FirmwareReleasesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFirmwareReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      }
+    },
+    "/api/admin/firmware-releases/{id}/readiness": {
+      "get": {
+        "operationId": "FirmwareReleasesController_readiness",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      }
+    },
+    "/api/admin/firmware-releases/{id}/devices": {
+      "get": {
+        "operationId": "FirmwareReleasesController_devices",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FirmwareReleases"
+        ]
+      }
+    },
+    "/api/admin/ota-deployments": {
+      "get": {
+        "operationId": "OtaDeploymentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      },
+      "post": {
+        "operationId": "OtaDeploymentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOtaDeploymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/ota-deployments/{id}": {
+      "get": {
+        "operationId": "OtaDeploymentsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/ota-deployments/{id}/attempts": {
+      "get": {
+        "operationId": "OtaDeploymentsController_listAttempts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/ota-attempts/{id}": {
+      "get": {
+        "operationId": "OtaDeploymentsController_getAttempt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/ota-deployments/{id}/cancel": {
+      "post": {
+        "operationId": "OtaDeploymentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/ota-deployments/{id}/retry": {
+      "post": {
+        "operationId": "OtaDeploymentsController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OtaDeployments"
+        ]
+      }
+    },
+    "/api/admin/agent-credentials/policy": {
+      "get": {
+        "operationId": "AgentCredentialsController_getPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      }
+    },
+    "/api/admin/agent-credentials": {
+      "get": {
+        "operationId": "AgentCredentialsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      },
+      "post": {
+        "operationId": "AgentCredentialsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAgentCredentialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      }
+    },
+    "/api/admin/agent-credentials/{id}": {
+      "get": {
+        "operationId": "AgentCredentialsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      }
+    },
+    "/api/admin/agent-credentials/{id}/rotate": {
+      "post": {
+        "operationId": "AgentCredentialsController_rotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateAgentCredentialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      }
+    },
+    "/api/admin/agent-credentials/{id}/revoke": {
+      "post": {
+        "operationId": "AgentCredentialsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AgentCredentials"
+        ]
+      }
+    },
+    "/api/admin/manufacturing-credentials/profiles": {
+      "get": {
+        "operationId": "ManufacturingCredentialsController_listProfiles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manufacturing-credentials"
+        ]
+      }
+    },
+    "/api/admin/manufacturing-credentials/{deviceId}": {
+      "get": {
+        "operationId": "ManufacturingCredentialsController_getCurrent",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manufacturing-credentials"
+        ]
+      }
+    },
+    "/api/admin/manufacturing-credentials/{deviceId}/history": {
+      "get": {
+        "operationId": "ManufacturingCredentialsController_getHistory",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "manufacturing-credentials"
+        ]
+      }
+    },
+    "/api/admin/provisioning-jobs": {
+      "get": {
+        "operationId": "ProvisioningJobsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      },
+      "post": {
+        "operationId": "ProvisioningJobsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProvisioningJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      }
+    },
+    "/api/admin/provisioning-jobs/{id}": {
+      "get": {
+        "operationId": "ProvisioningJobsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      }
+    },
+    "/api/admin/provisioning-jobs/{id}/attempts": {
+      "get": {
+        "operationId": "ProvisioningJobsController_listAttempts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      }
+    },
+    "/api/admin/provisioning-jobs/{id}/cancel": {
+      "post": {
+        "operationId": "ProvisioningJobsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      }
+    },
+    "/api/admin/provisioning-jobs/{id}/retry": {
+      "post": {
+        "operationId": "ProvisioningJobsController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "provisioning-jobs"
+        ]
+      }
     }
   },
   "info": {
@@ -846,7 +1652,55 @@
         "type": "object",
         "properties": {}
       },
-      "OtaResultStubDto": {
+      "SignFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VerifyFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ImportFirmwareArtifactDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateFirmwareReleaseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOtaDeploymentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OtaResultReportDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RotateAgentCredentialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProvisioningJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ClaimNextJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobResultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReportJobFailureDto": {
         "type": "object",
         "properties": {}
       }

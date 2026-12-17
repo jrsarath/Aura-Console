@@ -15,6 +15,20 @@
       "when": 1797536525921,
       "tag": "0001_phase2_catalogue_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797537072294,
+      "tag": "0002_phase3_firmware_ota",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797537666093,
+      "tag": "0003_phase4_manufacturing",
+      "breakpoints": true
     }
   ]
 }

@@ -48,8 +48,36 @@ export const AUDIT_ACTIONS = [
   'device.identityRecord',
   'device.firmwareOverride',
   'device.bulkImport',
-  // M7 / M14 fail-closed reserved actions
+  // M7–M9 Firmware & OTA
   'firmware.sign',
+  'firmware.verify',
+  'firmwareArtifact.import',
+  'firmwareRelease.create',
+  'firmwareRelease.update',
+  'firmwareRelease.transition',
+  'firmwareRelease.promotionBlocked',
+  'otaDeployment.create',
+  'otaDeployment.cancel',
+  'otaDeployment.retry',
+  'otaDeployment.deviceReport',
+  'otaDeployment.reportRejected',
+  // M10–M12 Agent Credentials & Provisioning
+  'agentCredential.create',
+  'agentCredential.rotate',
+  'agentCredential.revoke',
+  'agentAuth.failure',
+  'provisioningJob.create',
+  'provisioningJob.cancel',
+  'provisioningJob.retry',
+  'provisioningJob.claim',
+  'provisioningJob.start',
+  'provisioningJob.succeed',
+  'provisioningJob.fail',
+  'provisioningJob.identityConflict',
+  'provisioningJob.specRejected',
+  'manufacturingCredential.record',
+  'manufacturingCredential.fail',
+  // M14 fail-closed reserved action
   'matterIdentity.issueRequested',
 ] as const;
 

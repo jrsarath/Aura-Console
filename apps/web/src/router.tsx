@@ -15,16 +15,24 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { AgentCredentialsPage } from '@/features/agent-credentials/agent-credentials-page';
 import { AuditLogsPage } from '@/features/audit/audit-logs-page';
 import { AccountPage } from '@/features/auth/account-page';
 import { useSession } from '@/features/auth/auth-context';
 import { LoginPage } from '@/features/auth/login-page';
 import { DeviceDetailPage } from '@/features/devices/device-detail-page';
 import { DevicesPage } from '@/features/devices/devices-page';
+import { DownloadsPage } from '@/features/downloads/downloads-page';
+import { FirmwareArtifactsPage } from '@/features/firmware-artifacts/firmware-artifacts-page';
+import { FirmwareReleasesPage } from '@/features/firmware-releases/firmware-releases-page';
+import { FirmwaresPage } from '@/features/firmwares/firmwares-page';
 import { HardwareRevisionsPage } from '@/features/hardware-revisions/hardware-revisions-page';
 import { ManufacturingBatchesPage } from '@/features/manufacturing-batches/manufacturing-batches-page';
 import { ManufacturingProfilesPage } from '@/features/manufacturing-profiles/manufacturing-profiles-page';
+import { OtaDeploymentsPage } from '@/features/ota-deployments/ota-deployments-page';
 import { ProductsPage } from '@/features/products/products-page';
+import { ProvisioningJobsPage } from '@/features/provisioning/provisioning-jobs-page';
+import { SigningPage } from '@/features/signing/signing-page';
 import { UsersPage } from '@/features/users/users-page';
 
 const SURFACE_DETAILS = [
@@ -43,7 +51,7 @@ function OverviewPage() {
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Aura Console</h1>
-          <Badge variant="secondary">Phase P1 — Access &amp; Audit</Badge>
+          <Badge variant="secondary">Phase P4 — Manufacturing &amp; Provisioning</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
           Signed in as {session?.user.name} ({session?.user.role}).
@@ -220,18 +228,58 @@ const deviceDetailRoute = createRoute({
   component: DeviceDetailPage,
 });
 
+const firmwaresRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/firmwares',
+  component: FirmwaresPage,
+});
+
+const firmwareArtifactsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/firmware-artifacts',
+  component: FirmwareArtifactsPage,
+});
+
+const firmwareReleasesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/firmware-releases',
+  component: FirmwareReleasesPage,
+});
+
+const otaDeploymentsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/ota-deployments',
+  component: OtaDeploymentsPage,
+});
+
+const signingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/signing',
+  component: SigningPage,
+});
+
+const downloadsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/downloads',
+  component: DownloadsPage,
+});
+
+const agentCredentialsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/agent-credentials',
+  component: AgentCredentialsPage,
+});
+
+const provisioningJobsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/provisioning-jobs',
+  component: ProvisioningJobsPage,
+});
+
 const PLACEHOLDER_SPECS = [
   ['/diagnostics', 'Device health', 'Phase P6'],
-  ['/provisioning-jobs', 'Provisioning', 'Phase P4'],
   ['/matter-identities', 'Matter identities', 'Phase P5'],
   ['/label-templates', 'Label studio', 'Phase P5'],
-  ['/firmwares', 'Firmware files', 'Phase P3'],
-  ['/firmware-artifacts', 'Firmware artifacts', 'Phase P3'],
-  ['/firmware-releases', 'Firmware releases', 'Phase P3'],
-  ['/ota-deployments', 'OTA deployments', 'Phase P3'],
-  ['/signing', 'Signing', 'Phase P3'],
-  ['/downloads', 'Download logs', 'Phase P3'],
-  ['/agent-credentials', 'Agent credentials', 'Phase P4'],
 ] as const;
 
 const placeholderRoutes = PLACEHOLDER_SPECS.map(([path, title, phase]) =>
@@ -254,6 +302,14 @@ const routeTree = rootRoute.addChildren([
   manufacturingBatchesRoute,
   devicesRoute,
   deviceDetailRoute,
+  firmwaresRoute,
+  firmwareArtifactsRoute,
+  firmwareReleasesRoute,
+  otaDeploymentsRoute,
+  signingRoute,
+  downloadsRoute,
+  agentCredentialsRoute,
+  provisioningJobsRoute,
   ...placeholderRoutes,
 ]);
 

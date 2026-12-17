@@ -88,14 +88,6 @@ describe('HTTP surface separation & M0 platform invariants (Spec §1.3, §1.4, �
     expect(rejected.body.code).toBe('VALIDATION_FAILED');
     expect(Array.isArray(rejected.body.fieldErrors)).toBe(true);
     expect(rejected.body.fieldErrors.some((e: { path: string }) => e.path === 'privateKey')).toBe(true);
-
-    const validShape = await request(handle.app.getHttpServer()).post('/aura/ota-result').send({
-      publicDeviceId: 'AURS-000001',
-      result: 'success',
-      runningVersion: '1.0.0',
-    });
-    expect(validShape.status).toBe(501);
-    expect(validShape.body.code).toBe('NOT_IMPLEMENTED');
   });
 
   it('hides internal error messages and stack traces in production mode', async () => {

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { AGENT_PROVIDERS } from '@aura/contracts';
 import { loadAgentConfig } from './config.js';
+import { JobRunner } from './job-runner.js';
+import { runPreflight } from './preflight.js';
+import { probeToolchain } from './toolchain/probe.js';
 
 export interface CliResult {
   exitCode: number;
@@ -16,13 +19,22 @@ Modes:
   (default)           Daemon mode: poll control plane for waiting provisioning jobs
   --once              Claim and execute at most one waiting job, then exit 0
   --job=<id>          Claim and execute a specific job ID, then exit 0
+  --dry-run           Validate job specification without claiming or touching hardware (requires --job=<id>)
   --toolchain         Probe local hardware tools without touching a board (exit 0 iff supported)
-  --preflight         Run non-destructive 10-point bench readiness check
+  --preflight         Run non-destructive bench readiness check
   --list-providers    List supported execution plane providers
   --help              Show this help text
 `;
 
-export function runCli(argv: readonly string[], env: Record<string, string | undefined> = process.env): CliResult {
+function parseFlagValue(argv: readonly string[], prefix: string): string | undefined {
+  const hit = argv.find((arg) => arg.startsWith(prefix));
+  return hit ? hit.slice(prefix.length) : undefined;
+}
+
+export async function runCli(
+  argv: readonly string[],
+  env: Record<string, string | undefined> = process.env,
+): Promise<CliResult> {
   if (argv.includes('--help') || argv.includes('-h')) {
     return { exitCode: 0, output: HELP_TEXT };
   }
@@ -35,28 +47,95 @@ export function runCli(argv: readonly string[], env: Record<string, string | und
   }
 
   if (argv.includes('--toolchain')) {
+    const result = await probeToolchain();
     return {
-      exitCode: 1,
-      output: 'Toolchain probe not yet wired (clean-room scaffold). Fails closed with exit code 1.',
+      exitCode: result.supported ? 0 : 1,
+      output: JSON.stringify(result, null, 2),
     };
   }
 
   if (argv.includes('--preflight')) {
+    const result = await runPreflight(env);
     return {
-      exitCode: 1,
-      output: 'Preflight check not yet wired (clean-room scaffold). Fails closed with exit code 1.',
+      exitCode: result.ok ? 0 : 1,
+      output: JSON.stringify(result, null, 2),
     };
   }
 
+  let config;
   try {
-    const config = loadAgentConfig(env);
-    return {
-      exitCode: 1,
-      output: `Agent "${config.agentId}" (${config.provider}) validated configuration for ${config.apiUrl}, but job execution loop is scheduled for Phase 4.`,
-    };
+    config = loadAgentConfig(env);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { exitCode: 1, output: message };
+  }
+
+  const runner = new JobRunner({ config, env });
+  const jobId = parseFlagValue(argv, '--job=');
+
+  if (argv.includes('--dry-run')) {
+    if (!jobId) {
+      return { exitCode: 1, output: 'CONFIGURATION_INVALID: --dry-run requires --job=<id>' };
+    }
+    try {
+      const outcome = await runner.runDryRun(jobId);
+      return {
+        exitCode: outcome.status === 'dry_run' ? 0 : 1,
+        output: JSON.stringify(outcome, null, 2),
+      };
+    } catch (error) {
+      return {
+        exitCode: 1,
+        output: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  if (argv.includes('--once') || jobId) {
+    try {
+      const outcome = await runner.runOnce(jobId);
+      return {
+        exitCode: outcome.status === 'failed' ? 1 : 0,
+        output: JSON.stringify(outcome, null, 2),
+      };
+    } catch (error) {
+      return {
+        exitCode: 1,
+        output: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  // Daemon mode with graceful SIGINT / SIGTERM shutdown
+  let stopping = false;
+  const onSignal = () => {
+    stopping = true;
+  };
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
+
+  try {
+    while (!stopping) {
+      try {
+        const outcome = await runner.runOnce();
+        if (outcome.executed) {
+          process.stdout.write(`${JSON.stringify(outcome)}\n`);
+          continue;
+        }
+      } catch (err) {
+        process.stderr.write(
+          `${JSON.stringify({ level: 'error', message: err instanceof Error ? err.message : String(err) })}\n`,
+        );
+      }
+
+      if (!stopping) {
+        await new Promise((resolve) => setTimeout(resolve, config.pollIntervalMs));
+      }
+    }
+    return { exitCode: 0, output: 'Manufacturing agent stopped gracefully' };
+  } finally {
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
   }
 }
 
@@ -65,10 +144,16 @@ const isDirectExecution =
   (process.argv[1].endsWith('/cli.js') || process.argv[1].endsWith('/cli.ts'));
 
 if (isDirectExecution) {
-  const result = runCli(process.argv.slice(2));
-  if (result.output) {
-    const stream = result.exitCode === 0 ? process.stdout : process.stderr;
-    stream.write(`${result.output}\n`);
-  }
-  process.exitCode = result.exitCode;
+  runCli(process.argv.slice(2))
+    .then((result) => {
+      if (result.output) {
+        const stream = result.exitCode === 0 ? process.stdout : process.stderr;
+        stream.write(`${result.output}\n`);
+      }
+      process.exitCode = result.exitCode;
+    })
+    .catch((err) => {
+      process.stderr.write(`${err instanceof Error ? err.message : String(err)}\n`);
+      process.exitCode = 1;
+    });
 }
