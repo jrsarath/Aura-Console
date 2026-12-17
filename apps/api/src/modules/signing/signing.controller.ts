@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { RequireCapability, type AdminAuthenticatedRequest } from '@/common/auth/rbac';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import {
   FIXED_RATE_LIMITS,
   RATE_LIMITER,
   type RateLimiterStore,
-} from '@/infrastructure/rate-limit/rate-limiter';
+} from '@/infrastructure/rateLimit/rateLimiter';
 import { AuditService } from '@/modules/audit/audit.service';
 import { SignFirmwareDto, VerifyFirmwareDto } from './signing.dto';
 import { SigningService } from './signing.service';

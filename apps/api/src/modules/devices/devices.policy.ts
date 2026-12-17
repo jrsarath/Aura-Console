@@ -5,7 +5,7 @@ import {
   type DeviceStatus,
 } from '@aura/contracts';
 import { HttpStatus } from '@nestjs/common';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 
 export const MAX_DEVICE_SEQUENCE = 999_999;
 

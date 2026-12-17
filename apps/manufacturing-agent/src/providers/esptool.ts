@@ -1,4 +1,4 @@
-import { SafeExecError, type ExecFileFn } from '../exec/safe-exec.js';
+import { SafeExecError, type ExecFileFn } from '../exec/safeExec.js';
 import {
   ProviderFailureError,
   type ProviderExecutionContext,

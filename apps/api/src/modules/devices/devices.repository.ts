@@ -19,8 +19,9 @@ export interface DeviceListFilter {
 export class DevicesRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  async findById(id: string): Promise<DeviceRow | null> {
-    const rows = await this.database.db.select().from(devices).where(eq(devices.id, id)).limit(1);
+  async findById(id: string, tx?: AuraTransaction): Promise<DeviceRow | null> {
+    const executor = tx ?? this.database.db;
+    const rows = await executor.select().from(devices).where(eq(devices.id, id)).limit(1);
     return rows[0] ?? null;
   }
 

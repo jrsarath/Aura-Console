@@ -1,7 +1,7 @@
 import { isUuid } from '@aura/contracts';
 import { Body, Controller, Get, HttpStatus, Param, Patch, Post, Query } from '@nestjs/common';
 import { RequireCapability } from '@/common/auth/rbac';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import {
   BulkImportDevicesDto,
   BulkImportQueryDto,

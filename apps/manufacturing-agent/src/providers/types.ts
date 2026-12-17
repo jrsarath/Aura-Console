@@ -9,7 +9,7 @@ import type {
   VerificationLadderStatus,
 } from '@aura/contracts';
 import type { AgentConfig } from '../config.js';
-import type { ExecFileFn } from '../exec/safe-exec.js';
+import type { ExecFileFn } from '../exec/safeExec.js';
 
 export interface ProviderExecutionContext {
   config: AgentConfig;

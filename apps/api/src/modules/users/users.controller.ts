@@ -1,7 +1,7 @@
 import { isUuid } from '@aura/contracts';
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { RequireCapability, type AdminAuthenticatedRequest } from '@/common/auth/rbac';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import { CreateUserDto, ListUsersQueryDto, ResetUserPasswordDto, UpdateUserDto } from './users.dto';
 import { UsersService } from './users.service';
 

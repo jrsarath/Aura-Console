@@ -1,5 +1,5 @@
 import pino, { type DestinationStream, type Logger, type LoggerOptions } from 'pino';
-import { getRequestContext } from '@/common/http/request-context';
+import { getRequestContext } from '@/common/http/requestContext';
 import type { AppConfig } from '@/config/env.schema';
 
 export const LOGGER_REDACT_PATHS = [

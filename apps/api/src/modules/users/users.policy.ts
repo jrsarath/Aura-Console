@@ -1,6 +1,6 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
 
 const SCRYPT_R = 8;

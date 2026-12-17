@@ -889,6 +889,30 @@
         ]
       }
     },
+    "/api/admin/firmwares/upload": {
+      "post": {
+        "operationId": "DownloadsController_uploadFirmware",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFirmwareDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
     "/api/admin/firmwares/{id}/download": {
       "get": {
         "operationId": "DownloadsController_downloadFirmware",
@@ -1260,6 +1284,76 @@
         ]
       }
     },
+    "/api/admin/diagnostics/fleet": {
+      "get": {
+        "operationId": "DiagnosticsController_getFleet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/admin/diagnostics/devices/{deviceId}": {
+      "get": {
+        "operationId": "DiagnosticsController_getDevice",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
+    "/api/admin/diagnostics/devices/{deviceId}/events": {
+      "post": {
+        "operationId": "DiagnosticsController_addOperatorNote",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOperatorNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "diagnostics"
+        ]
+      }
+    },
     "/api/admin/agent-credentials/policy": {
       "get": {
         "operationId": "AgentCredentialsController_getPolicy",
@@ -1576,6 +1670,889 @@
           "provisioning-jobs"
         ]
       }
+    },
+    "/api/admin/matter-identities/providers": {
+      "get": {
+        "operationId": "MatterIdentitiesController_listProviders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities": {
+      "get": {
+        "operationId": "MatterIdentitiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      },
+      "post": {
+        "operationId": "MatterIdentitiesController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterMatterIdentityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/by-device/{deviceId}": {
+      "get": {
+        "operationId": "MatterIdentitiesController_getCurrentByDevice",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/by-device/{deviceId}/history": {
+      "get": {
+        "operationId": "MatterIdentitiesController_getHistoryByDevice",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/{id}": {
+      "get": {
+        "operationId": "MatterIdentitiesController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      },
+      "patch": {
+        "operationId": "MatterIdentitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMatterIdentityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/{id}/issue": {
+      "post": {
+        "operationId": "MatterIdentitiesController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueMatterIdentityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/{id}/verify": {
+      "post": {
+        "operationId": "MatterIdentitiesController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/matter-identities/{id}/revoke": {
+      "post": {
+        "operationId": "MatterIdentitiesController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeMatterIdentityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "matter-identities"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets": {
+      "get": {
+        "operationId": "OnboardingAssetsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets/summary/{deviceId}": {
+      "get": {
+        "operationId": "OnboardingAssetsController_getSummary",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets/{id}": {
+      "get": {
+        "operationId": "OnboardingAssetsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets/generate": {
+      "post": {
+        "operationId": "OnboardingAssetsController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateOnboardingAssetsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets/{id}/validate": {
+      "post": {
+        "operationId": "OnboardingAssetsController_validate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/onboarding-assets/{id}/revoke": {
+      "post": {
+        "operationId": "OnboardingAssetsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "onboarding-assets"
+        ]
+      }
+    },
+    "/api/admin/label-templates": {
+      "get": {
+        "operationId": "LabelStudioController_listTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      },
+      "post": {
+        "operationId": "LabelStudioController_createTemplate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLabelTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-templates/{templateId}/versions": {
+      "get": {
+        "operationId": "LabelStudioController_listVersions",
+        "parameters": [
+          {
+            "name": "templateId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-templates/{templateId}": {
+      "put": {
+        "operationId": "LabelStudioController_publishVersion",
+        "parameters": [
+          {
+            "name": "templateId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabelTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-templates/{id}/status": {
+      "patch": {
+        "operationId": "LabelStudioController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabelTemplateStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-studio/preview": {
+      "post": {
+        "operationId": "LabelStudioController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewLabelDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-print-jobs": {
+      "get": {
+        "operationId": "LabelStudioController_listPrintJobs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      },
+      "post": {
+        "operationId": "LabelStudioController_createPrintJob",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLabelPrintJobDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-print-jobs/batch": {
+      "post": {
+        "operationId": "LabelStudioController_createBatchPrintJobs",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchLabelPrintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/label-print-jobs/{id}/artifact": {
+      "get": {
+        "operationId": "LabelStudioController_downloadArtifact",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "label-studio"
+        ]
+      }
+    },
+    "/api/admin/matter-controllers": {
+      "get": {
+        "operationId": "CommissioningController_listControllers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/matter-fabrics": {
+      "get": {
+        "operationId": "CommissioningController_listFabrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/eligibility/{deviceId}": {
+      "get": {
+        "operationId": "CommissioningController_checkEligibility",
+        "parameters": [
+          {
+            "name": "deviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions": {
+      "get": {
+        "operationId": "CommissioningController_listSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      },
+      "post": {
+        "operationId": "CommissioningController_createSession",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommissioningSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}": {
+      "get": {
+        "operationId": "CommissioningController_getSession",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/attempts": {
+      "get": {
+        "operationId": "CommissioningController_listAttempts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/start": {
+      "post": {
+        "operationId": "CommissioningController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/result": {
+      "post": {
+        "operationId": "CommissioningController_recordResult",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordCommissioningResultDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/reconcile": {
+      "post": {
+        "operationId": "CommissioningController_reconcile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileCommissioningSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/cancel": {
+      "post": {
+        "operationId": "CommissioningController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/commissioning-sessions/{id}/retry": {
+      "post": {
+        "operationId": "CommissioningController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "commissioning"
+        ]
+      }
+    },
+    "/api/admin/search": {
+      "get": {
+        "operationId": "SearchController_search",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "search"
+        ]
+      }
     }
   },
   "info": {
@@ -1660,6 +2637,10 @@
         "type": "object",
         "properties": {}
       },
+      "UploadFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
       "ImportFirmwareArtifactDto": {
         "type": "object",
         "properties": {}
@@ -1680,6 +2661,14 @@
         "type": "object",
         "properties": {}
       },
+      "IngestDiagnosticsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOperatorNoteDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CreateAgentCredentialDto": {
         "type": "object",
         "properties": {}
@@ -1692,6 +2681,22 @@
         "type": "object",
         "properties": {}
       },
+      "RegisterMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "IssueMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RevokeMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
       "ClaimNextJobDto": {
         "type": "object",
         "properties": {}
@@ -1701,6 +2706,46 @@
         "properties": {}
       },
       "ReportJobFailureDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "GenerateOnboardingAssetsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLabelTemplateDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLabelTemplateDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLabelTemplateStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PreviewLabelDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLabelPrintJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "BatchLabelPrintDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCommissioningSessionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordCommissioningResultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReconcileCommissioningSessionDto": {
         "type": "object",
         "properties": {}
       }

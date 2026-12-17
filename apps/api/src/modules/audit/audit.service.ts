@@ -10,8 +10,8 @@ import {
 } from '@aura/contracts';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { Logger } from 'pino';
-import { ApiException } from '@/common/errors/api-exception';
-import { getRequestContext } from '@/common/http/request-context';
+import { ApiException } from '@/common/errors/apiException';
+import { getRequestContext } from '@/common/http/requestContext';
 import { generateUuidV7 } from '@/common/utils/id';
 import type { AuraTransaction } from '@/infrastructure/database/database.service';
 import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';

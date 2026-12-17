@@ -1,7 +1,7 @@
-import { Controller, Get, Param, Query, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { RequireCapability } from '@/common/auth/rbac';
-import { DownloadStatsQueryDto, ListDownloadsQueryDto } from './downloads.dto';
+import { DownloadStatsQueryDto, ListDownloadsQueryDto, UploadFirmwareDto } from './downloads.dto';
 import { DownloadsService } from './downloads.service';
 
 @Controller('api/admin')
@@ -35,6 +35,14 @@ export class DownloadsController {
   @RequireCapability('firmwares:read')
   async listFirmwares() {
     return this.downloadsService.listFirmwareFiles();
+  }
+
+  /** ★22 Quarantined firmware binary upload into FIRMWARE_DIR. */
+  @Post('firmwares/upload')
+  @RequireCapability('firmwares:upload')
+  @HttpCode(HttpStatus.CREATED)
+  async uploadFirmware(@Body() body: UploadFirmwareDto) {
+    return this.downloadsService.uploadFirmwareWithQuarantine(body);
   }
 
   @Get('firmwares/:id/download')

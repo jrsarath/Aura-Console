@@ -3,10 +3,10 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { Logger } from 'pino';
 import { AppModule } from '@/app.module';
-import { configurePlatform } from '@/bootstrap/configure-platform';
+import { configurePlatform } from '@/bootstrap/configurePlatform';
 import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
 import { APP_LOGGER } from '@/infrastructure/logger/logger';
-import { RATE_LIMITER, type RateLimiterStore } from '@/infrastructure/rate-limit/rate-limiter';
+import { RATE_LIMITER, type RateLimiterStore } from '@/infrastructure/rateLimit/rateLimiter';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);

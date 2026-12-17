@@ -71,6 +71,11 @@ const rawEnvSchema = z
     OTA_LOG_RETENTION_DAYS: z.coerce.number().int().min(0).default(0),
     DOWNLOAD_RECORD_RETENTION_DAYS: z.coerce.number().int().min(0).default(0),
     AUDIT_LOG_RETENTION_DAYS: z.coerce.number().int().min(0).default(0),
+    WORKERS_ENABLED: z.preprocess(
+      (v) => (v === undefined || v === '' ? undefined : parseBooleanFlag(v, true)),
+      z.boolean().optional(),
+    ),
+    METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(0),
   })
   .superRefine((env, ctx) => {
     if (env.AGENT_CREDENTIAL_TTL_DAYS > env.AGENT_CREDENTIAL_MAX_TTL_DAYS) {
@@ -134,6 +139,8 @@ export interface AppConfig {
     downloadRecordRetentionDays: number;
     auditLogRetentionDays: number;
   };
+  workersEnabled: boolean;
+  metricsPort: number;
 }
 
 function parseTrustProxy(raw: string): boolean | number | string {
@@ -197,6 +204,8 @@ export function loadAppConfig(source: Record<string, string | undefined> = proce
       downloadRecordRetentionDays: parsed.DOWNLOAD_RECORD_RETENTION_DAYS,
       auditLogRetentionDays: parsed.AUDIT_LOG_RETENTION_DAYS,
     },
+    workersEnabled: parsed.WORKERS_ENABLED ?? parsed.NODE_ENV !== 'test',
+    metricsPort: parsed.METRICS_PORT,
   };
 }
 

@@ -23,14 +23,14 @@ import {
   PublicAdminRoute,
   type AdminAuthenticatedRequest,
 } from '@/common/auth/rbac';
-import { ApiException } from '@/common/errors/api-exception';
-import { clientIp } from '@/common/http/request-context';
+import { ApiException } from '@/common/errors/apiException';
+import { clientIp } from '@/common/http/requestContext';
 import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
 import {
   FIXED_RATE_LIMITS,
   RATE_LIMITER,
   type RateLimiterStore,
-} from '@/infrastructure/rate-limit/rate-limiter';
+} from '@/infrastructure/rateLimit/rateLimiter';
 import { AuditService } from '@/modules/audit/audit.service';
 import { UsersService } from '@/modules/users/users.service';
 import { ChangePasswordDto, LoginDto } from './auth.dto';

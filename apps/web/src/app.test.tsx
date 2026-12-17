@@ -2,7 +2,7 @@ import { capabilitiesForRole, type AuthSessionResponse } from '@aura/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { SESSION_QUERY_KEY } from '@/features/auth/auth-context';
+import { SESSION_QUERY_KEY } from '@/modules/auth/authContext';
 import { App } from './app';
 import { createTestRouter } from './router';
 

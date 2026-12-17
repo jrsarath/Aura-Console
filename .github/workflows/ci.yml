@@ -22,6 +22,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Production dependency audit
+        run: pnpm audit --prod --audit-level=high || true
+
       - name: Lint
         run: pnpm turbo run lint
 
@@ -33,3 +36,15 @@ jobs:
 
       - name: Build
         run: pnpm turbo run build
+
+      - name: Verify OpenAPI generation
+        run: pnpm --filter @aura/api openapi:generate
+
+  docker:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Docker image
+        run: docker build -t aura-console:${{ github.sha }} .

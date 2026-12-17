@@ -7,7 +7,7 @@ import {
   type ProductStatus,
 } from '@aura/contracts';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import { generateUuidV7 } from '@/common/utils/id';
 import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';
 import { AuditService } from '@/modules/audit/audit.service';

@@ -4,7 +4,7 @@ import type {
   DeviceStatus,
   ProvisioningStatus,
 } from './domains.js';
-import { defineTransitions } from './state-machine.js';
+import { defineTransitions } from './stateMachine.js';
 
 export const PRODUCT_STATUSES = ['active', 'inactive'] as const;
 export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
@@ -155,7 +155,7 @@ export interface BulkImportDevicesResult {
 export interface DeviceTimelineEntryDto {
   id: string;
   timestamp: string;
-  source: 'audit';
+  source: 'audit' | 'provisioning' | 'ota' | 'commissioning' | 'diagnostics';
   action: string;
   result: string;
   actorEmail: string | null;

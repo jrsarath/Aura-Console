@@ -29,6 +29,20 @@
       "when": 1797537666093,
       "tag": "0003_phase4_manufacturing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797538504777,
+      "tag": "0004_phase5_matter_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797538867748,
+      "tag": "0005_phase6_diagnostics",
+      "breakpoints": true
     }
   ]
 }

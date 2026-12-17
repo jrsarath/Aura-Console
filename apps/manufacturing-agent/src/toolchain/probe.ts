@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { defaultExecFile, type ExecFileFn } from '../exec/safe-exec.js';
+import { defaultExecFile, type ExecFileFn } from '../exec/safeExec.js';
 
 export interface ToolProbeInfo {
   executable: string;

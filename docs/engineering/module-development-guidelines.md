@@ -57,19 +57,20 @@ src/modules/<module>/
   Express request/response objects; controllers must never query Drizzle directly.
 - **New capability = new module.** Add a new module for a capability with its own resources; extend an
   existing module for another operation on the same resource.
-- **Automated enforcement:** `apps/api/tests/unit/tooling/module-structure.test.ts` fails `pnpm test`
-  whenever the one-file-per-kind or `kebab-case.ts` rule is broken.
+- **Automated enforcement:** `apps/api/tests/unit/tooling/moduleStructure.test.ts` fails `pnpm test`
+  whenever the one-file-per-kind, `camelCase` (no `kebab-case` inside projects), or `apps/web/src/modules` rule is broken.
 
 ## 3. File Naming
 
 | Item | Pattern | Example |
 | --- | --- | --- |
-| Source files | `kebab-case.ts` | `connection-string.ts` |
-| Module files | `<module>.<kind>.ts` | `products.repository.ts` |
-| Folders | lower-case, plural where natural | `modules/products` |
+| Monorepo workspaces (`apps/*`, `packages/*`) | `kebab-case` | `apps/manufacturing-agent`, `packages/matter-codec` |
+| Source files inside projects | `camelCase.ts` / `camelCase.tsx` (no hyphens) | `connectionString.ts`, `commandPalette.tsx` |
+| Module files | `<module>.<kind>.ts` | `agentCredentials.repository.ts` |
+| Folders inside projects | `camelCase`, plural where natural; frontend uses `modules/` | `modules/agentCredentials`, `apps/web/src/modules/devices` |
 | Unit tests | `tests/unit/<area>/<subject>.test.ts` | `products.service.test.ts` |
-| Large test subjects | `<subject>.<flow>.test.ts` | `auth.service.sign-in.test.ts` |
-| Integration tests | `tests/integration/<feature>.int.test.ts` | `products-api.int.test.ts` |
+| Large test subjects | `<subject>.<flow>.test.ts` | `auth.service.signIn.test.ts` |
+| Integration tests | `tests/integration/<feature>.int.test.ts` | `firmwareOta.int.test.ts` |
 | End-to-end tests | `tests/e2e/<feature>.e2e.test.ts` | `provisioning.e2e.test.ts` |
 | Contract suites | `tests/contracts/<port>.contract.ts` | `signer.contract.ts` |
 

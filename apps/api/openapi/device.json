@@ -25,6 +25,30 @@
         ]
       }
     },
+    "/aura/diagnostics": {
+      "post": {
+        "operationId": "DeviceSurfaceController_reportDiagnostics",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestDiagnosticsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceSurface"
+        ]
+      }
+    },
     "/aura/{device}/versions": {
       "get": {
         "operationId": "DeviceSurfaceController_listVersions",
@@ -201,6 +225,10 @@
         "type": "object",
         "properties": {}
       },
+      "UploadFirmwareDto": {
+        "type": "object",
+        "properties": {}
+      },
       "ImportFirmwareArtifactDto": {
         "type": "object",
         "properties": {}
@@ -221,6 +249,14 @@
         "type": "object",
         "properties": {}
       },
+      "IngestDiagnosticsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOperatorNoteDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CreateAgentCredentialDto": {
         "type": "object",
         "properties": {}
@@ -233,6 +269,22 @@
         "type": "object",
         "properties": {}
       },
+      "RegisterMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "IssueMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RevokeMatterIdentityDto": {
+        "type": "object",
+        "properties": {}
+      },
       "ClaimNextJobDto": {
         "type": "object",
         "properties": {}
@@ -242,6 +294,46 @@
         "properties": {}
       },
       "ReportJobFailureDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "GenerateOnboardingAssetsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLabelTemplateDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLabelTemplateDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLabelTemplateStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PreviewLabelDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLabelPrintJobDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "BatchLabelPrintDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCommissioningSessionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordCommissioningResultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReconcileCommissioningSessionDto": {
         "type": "object",
         "properties": {}
       }

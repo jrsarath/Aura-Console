@@ -3,7 +3,7 @@ import { isUuid } from '@aura/contracts';
 import { Controller, Get } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, type TestAppHandle } from '../helpers/create-test-app';
+import { createTestApp, type TestAppHandle } from '../helpers/createTestApp';
 
 @Controller('aura/test-boom')
 class BoomTestController {

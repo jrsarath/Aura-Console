@@ -3,7 +3,7 @@ import type {
   CredentialProfile,
   HardwareVerificationLevel,
 } from './domains.js';
-import { defineTransitions } from './state-machine.js';
+import { defineTransitions } from './stateMachine.js';
 
 export const AGENT_CREDENTIAL_STATUSES = ['active', 'revoked'] as const;
 export type AgentCredentialStatus = (typeof AGENT_CREDENTIAL_STATUSES)[number];

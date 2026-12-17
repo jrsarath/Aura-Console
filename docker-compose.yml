@@ -16,5 +16,31 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${DB_USER:-aura}:${DB_PASSWORD:-aura}@postgres:5432/${DB_DATABASE:-aura_console_dev}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ADMIN_ALLOWED_ORIGINS: ${ADMIN_ALLOWED_ORIGINS:-https://localhost}
+      WORKERS_ENABLED: ${WORKERS_ENABLED:-true}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - aura_firmwares:/app/apps/api/firmwares
+      - aura_logs:/app/apps/api/logs
+      - aura_keys:/app/apps/api/keys
+
 volumes:
   aura_pgdata:
+  aura_firmwares:
+  aura_logs:
+  aura_keys:

@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import {
+  assertSafePathSegment,
   PAGINATION_DEFAULT_LIMIT,
   PAGINATION_MAX_LIMIT,
   type DownloadDto,
@@ -11,9 +14,10 @@ import {
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Logger } from 'pino';
-import { ApiException } from '@/common/errors/api-exception';
-import { clientIp } from '@/common/http/request-context';
+import { ApiException } from '@/common/errors/apiException';
+import { clientIp } from '@/common/http/requestContext';
 import { generateUuidV7 } from '@/common/utils/id';
+import { APP_CONFIG, type AppConfig } from '@/config/env.schema';
 import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';
 import { APP_LOGGER } from '@/infrastructure/logger/logger';
 import {
@@ -21,8 +25,10 @@ import {
   encodeFirmwareId,
   FirmwareFsService,
   type ResolvedFirmwareFile,
-} from '@/infrastructure/storage/firmware-fs';
+} from '@/infrastructure/storage/firmwareFs';
+import { AuditService } from '@/modules/audit/audit.service';
 import { SigningService } from '@/modules/signing/signing.service';
+import type { UploadFirmwareDto } from './downloads.dto';
 import { mapDownloadRowToDto } from './downloads.mapper';
 import { DownloadsRepository } from './downloads.repository';
 
@@ -52,6 +58,8 @@ export class DownloadsService {
     private readonly downloadsRepository: DownloadsRepository,
     private readonly firmwareFs: FirmwareFsService,
     private readonly signingService: SigningService,
+    private readonly auditService: AuditService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(APP_LOGGER) private readonly logger: Logger,
   ) {}
 
@@ -242,5 +250,88 @@ export class DownloadsService {
     });
 
     stream.pipe(res);
+  }
+
+  /**
+   * ★22 Quarantined firmware upload into FIRMWARE_DIR/<deviceSlug>/<hardwareSlug>/<filename>.
+   */
+  async uploadFirmwareWithQuarantine(input: UploadFirmwareDto): Promise<{
+    id: string;
+    storageKey: string;
+    sha256: string;
+    sizeBytes: number;
+  }> {
+    assertSafePathSegment(input.deviceSlug);
+    assertSafePathSegment(input.hardwareSlug);
+    assertSafePathSegment(input.filename);
+    if (!input.filename.toLowerCase().endsWith('.bin')) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'Firmware file must end with .bin');
+    }
+
+    const bytes = Buffer.from(input.contentBase64, 'base64');
+    const maxBytes = 16 * 1024 * 1024;
+    if (bytes.length === 0 || bytes.length > maxBytes) {
+      throw new ApiException(
+        HttpStatus.BAD_REQUEST,
+        'VALIDATION_FAILED',
+        `Firmware binary must be between 1 byte and ${maxBytes} bytes`,
+      );
+    }
+
+    const rootDir = path.resolve(process.cwd(), this.config.firmwareDir);
+    const quarantineDir = path.join(rootDir, '.quarantine');
+    const targetDir = path.join(rootDir, input.deviceSlug, input.hardwareSlug);
+    const targetPath = path.join(targetDir, input.filename);
+
+    fs.mkdirSync(quarantineDir, { recursive: true, mode: 0o700 });
+    fs.mkdirSync(targetDir, { recursive: true });
+
+    const realRoot = fs.realpathSync(rootDir);
+    const realTargetDir = fs.realpathSync(targetDir);
+    if (!realTargetDir.startsWith(`${realRoot}${path.sep}`)) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'Invalid firmware destination path');
+    }
+    if (fs.existsSync(targetPath)) {
+      throw new ApiException(
+        HttpStatus.CONFLICT,
+        'CONFLICT_DUPLICATE',
+        `Firmware file "${input.deviceSlug}/${input.hardwareSlug}/${input.filename}" already exists`,
+      );
+    }
+
+    const tmpPath = path.join(quarantineDir, `${generateUuidV7()}.tmp`);
+    try {
+      fs.writeFileSync(tmpPath, bytes, { mode: 0o600 });
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      if (input.expectedSha256 && input.expectedSha256.toLowerCase() !== sha256) {
+        throw new ApiException(
+          HttpStatus.CONFLICT,
+          'ARTIFACT_DIGEST_MISMATCH',
+          'Uploaded firmware SHA-256 does not match expectedSha256',
+        );
+      }
+
+      fs.renameSync(tmpPath, targetPath);
+      const storageKey = `${input.deviceSlug}/${input.hardwareSlug}/${input.filename}`;
+      await this.auditService.record({
+        action: 'firmware.upload',
+        result: 'success',
+        targetType: 'firmware_file',
+        targetId: storageKey,
+        metadata: { storageKey, sha256, sizeBytes: bytes.length },
+      });
+
+      return {
+        id: encodeFirmwareId(storageKey),
+        storageKey,
+        sha256,
+        sizeBytes: bytes.length,
+      };
+    } catch (err) {
+      if (fs.existsSync(tmpPath)) {
+        fs.rmSync(tmpPath, { force: true });
+      }
+      throw err;
+    }
   }
 }

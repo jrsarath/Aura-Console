@@ -3,8 +3,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DatabaseService } from '@/infrastructure/database/database.service';
 import { UsersService } from '@/modules/users/users.service';
-import { createTestApp, type TestAppHandle } from '../helpers/create-test-app';
-import { startTestPostgres, type StartedTestPostgres } from '../helpers/postgres-container';
+import { createTestApp, type TestAppHandle } from '../helpers/createTestApp';
+import { startTestPostgres, type StartedTestPostgres } from '../helpers/postgresContainer';
 
 interface AuthSession {
   cookieHeader: string;

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { AgentApiClient } from './api-client.js';
+import { AgentApiClient } from './apiClient.js';
 import { loadAgentConfig } from './config.js';
-import type { ExecFileFn } from './exec/safe-exec.js';
+import type { ExecFileFn } from './exec/safeExec.js';
 import { probeToolchain } from './toolchain/probe.js';
 
 export interface PreflightCheckItem {

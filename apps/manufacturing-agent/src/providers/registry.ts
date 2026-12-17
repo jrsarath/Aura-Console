@@ -1,5 +1,5 @@
 import type { AgentProvider } from '@aura/contracts';
-import { EspMatterProvisioningProvider } from './esp-matter.js';
+import { EspMatterProvisioningProvider } from './espMatter.js';
 import { EsptoolProvisioningProvider } from './esptool.js';
 import { MockProvisioningProvider } from './mock.js';
 import type { ProvisioningProvider } from './types.js';

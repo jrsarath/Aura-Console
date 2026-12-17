@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { AGENT_PROVIDERS } from '@aura/contracts';
 import { loadAgentConfig } from './config.js';
-import { JobRunner } from './job-runner.js';
+import { JobRunner } from './jobRunner.js';
 import { runPreflight } from './preflight.js';
 import { probeToolchain } from './toolchain/probe.js';
 

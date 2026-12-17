@@ -12,15 +12,20 @@ import {
   type ProvisioningStatus,
 } from '@aura/contracts';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ApiException } from '@/common/errors/api-exception';
+import { desc, eq } from 'drizzle-orm';
+import { ApiException } from '@/common/errors/apiException';
 import { generateUuidV7 } from '@/common/utils/id';
 import { DatabaseService } from '@/infrastructure/database/database.service';
 import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';
 import { AuditService } from '@/modules/audit/audit.service';
-import { HardwareRevisionsRepository } from '@/modules/hardware-revisions/hardware-revisions.repository';
-import { ManufacturingBatchesRepository } from '@/modules/manufacturing-batches/manufacturing-batches.repository';
-import { ManufacturingProfilesRepository } from '@/modules/manufacturing-profiles/manufacturing-profiles.repository';
+import { commissioningSessions } from '@/modules/commissioning/commissioning.schema';
+import { deviceDiagnosticEvents } from '@/modules/diagnostics/diagnostics.schema';
+import { HardwareRevisionsRepository } from '@/modules/hardwareRevisions/hardwareRevisions.repository';
+import { ManufacturingBatchesRepository } from '@/modules/manufacturingBatches/manufacturingBatches.repository';
+import { ManufacturingProfilesRepository } from '@/modules/manufacturingProfiles/manufacturingProfiles.repository';
+import { otaDeployments } from '@/modules/otaDeployments/otaDeployments.schema';
 import { ProductsRepository } from '@/modules/products/products.repository';
+import { provisioningJobs } from '@/modules/provisioningJobs/provisioningJobs.schema';
 import type { BulkImportDevicesDto, CreateDeviceDto, UpdateDeviceDto } from './devices.dto';
 import { mapDeviceRowToDto } from './devices.mapper';
 import {
@@ -464,29 +469,90 @@ export class DevicesService {
     };
   }
 
-  /** ★9 Unified chronological timeline projection for a single device. */
+  /** ★9 Unified chronological timeline projection merging audit, provisioning, OTA, commissioning, and diagnostics. */
   async getTimeline(ref: string): Promise<{ items: DeviceTimelineEntryDto[] }> {
     const device = await this.findRowByRef(ref);
     if (!device) {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Device not found');
     }
 
-    const audit = await this.auditService.list({
-      targetType: 'device',
-      targetId: device.id,
-      limit: 100,
-    });
+    const [audit, provRows, otaRows, commRows, diagRows] = await Promise.all([
+      this.auditService.list({ targetType: 'device', targetId: device.id, limit: 50 }),
+      this.database.db
+        .select()
+        .from(provisioningJobs)
+        .where(eq(provisioningJobs.deviceId, device.id))
+        .orderBy(desc(provisioningJobs.createdAt))
+        .limit(20),
+      this.database.db
+        .select()
+        .from(otaDeployments)
+        .where(eq(otaDeployments.deviceId, device.id))
+        .orderBy(desc(otaDeployments.createdAt))
+        .limit(20),
+      this.database.db
+        .select()
+        .from(commissioningSessions)
+        .where(eq(commissioningSessions.deviceId, device.id))
+        .orderBy(desc(commissioningSessions.createdAt))
+        .limit(20),
+      this.database.db
+        .select()
+        .from(deviceDiagnosticEvents)
+        .where(eq(deviceDiagnosticEvents.deviceId, device.id))
+        .orderBy(desc(deviceDiagnosticEvents.occurredAt))
+        .limit(20),
+    ]);
 
-    return {
-      items: audit.items.map((entry) => ({
+    const merged: DeviceTimelineEntryDto[] = [
+      ...audit.items.map((entry) => ({
         id: entry.id,
         timestamp: entry.createdAt,
-        source: 'audit',
+        source: 'audit' as const,
         action: entry.action,
         result: entry.result,
         actorEmail: entry.actorEmail,
         metadata: entry.metadata,
       })),
-    };
+      ...provRows.map((job) => ({
+        id: `prov-${job.id}`,
+        timestamp: job.updatedAt.toISOString(),
+        source: 'provisioning' as const,
+        action: `provisioning.${job.status}`,
+        result: job.status === 'failed' ? 'failure' : 'success',
+        actorEmail: job.claimedByAgentId ?? job.requestedByEmail,
+        metadata: { jobId: job.id, providerId: job.providerId, attemptCount: job.attemptCount },
+      })),
+      ...otaRows.map((dep) => ({
+        id: `ota-${dep.id}`,
+        timestamp: dep.updatedAt.toISOString(),
+        source: 'ota' as const,
+        action: `ota.${dep.status}`,
+        result: dep.status === 'failed' ? 'failure' : 'success',
+        actorEmail: dep.requestedByEmail,
+        metadata: { deploymentId: dep.id, firmwareReleaseId: dep.firmwareReleaseId },
+      })),
+      ...commRows.map((sess) => ({
+        id: `comm-${sess.id}`,
+        timestamp: sess.updatedAt.toISOString(),
+        source: 'commissioning' as const,
+        action: `commissioning.${sess.status}`,
+        result: sess.status === 'failed' || sess.status === 'outcome_unknown' ? 'failure' : 'success',
+        actorEmail: sess.reconciledByEmail ?? sess.requestedByEmail,
+        metadata: { sessionId: sess.id, controllerId: sess.controllerId, sourceType: sess.sourceType },
+      })),
+      ...diagRows.map((ev) => ({
+        id: `diag-${ev.id}`,
+        timestamp: ev.occurredAt.toISOString(),
+        source: 'diagnostics' as const,
+        action: `diagnostics.${ev.category}`,
+        result: ev.severity,
+        actorEmail: ev.recordedByEmail,
+        metadata: { message: ev.message, trustLevel: ev.trustLevel },
+      })),
+    ];
+
+    merged.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    return { items: merged.slice(0, 100) };
   }
 }

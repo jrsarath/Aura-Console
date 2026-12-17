@@ -7,9 +7,9 @@ import {
 import { sql } from 'drizzle-orm';
 import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { enumCheck } from '@/infrastructure/database/helpers';
-import { hardwareRevisions } from '@/modules/hardware-revisions/hardware-revisions.schema';
-import { manufacturingBatches } from '@/modules/manufacturing-batches/manufacturing-batches.schema';
-import { manufacturingProfiles } from '@/modules/manufacturing-profiles/manufacturing-profiles.schema';
+import { hardwareRevisions } from '@/modules/hardwareRevisions/hardwareRevisions.schema';
+import { manufacturingBatches } from '@/modules/manufacturingBatches/manufacturingBatches.schema';
+import { manufacturingProfiles } from '@/modules/manufacturingProfiles/manufacturingProfiles.schema';
 import { products } from '@/modules/products/products.schema';
 
 export const deviceSequences = pgTable('device_sequences', {

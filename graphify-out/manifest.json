@@ -18,10 +18,10 @@
     "semantic_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a"
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797533481.0764868,
-    "seen": 1797535409.967583,
-    "ast_hash": "9174d4ea685ea0d8895d703f355ca767",
-    "semantic_hash": "9174d4ea685ea0d8895d703f355ca767"
+    "mtime": 1797539313.8718376,
+    "seen": 1797539440.477521,
+    "ast_hash": "7ab7f23cdb8c01a7cb816f628be40c7e",
+    "semantic_hash": ""
   },
   "apps/api/drizzle.config.ts": {
     "mtime": 1797535901.577606,
@@ -42,9 +42,9 @@
     "semantic_hash": "b21d62139652fd87ea84dad32fa09909"
   },
   "apps/api/drizzle/meta/_journal.json": {
-    "mtime": 1797537666.093759,
-    "seen": 1797538030.7087638,
-    "ast_hash": "e625bd9c37c1893adb80b3cdef38e5d9",
+    "mtime": 1797538867.7481785,
+    "seen": 1797538976.0006511,
+    "ast_hash": "c6cda81c9bf8646aee92d0d61ddb1d96",
     "semantic_hash": ""
   },
   "apps/api/eslint.config.mjs": {
@@ -60,51 +60,45 @@
     "semantic_hash": "ca19a6ab09ef426170011b48b44515a1"
   },
   "apps/api/openapi/admin.json": {
-    "mtime": 1797538025.9831076,
-    "seen": 1797538030.708808,
-    "ast_hash": "0eb46e3a0e0622bcce5d27288ada346d",
+    "mtime": 1797539728.044125,
+    "seen": 1797539734.4212859,
+    "ast_hash": "081b2ffb03ccabfd8b4bd114ce2f4588",
     "semantic_hash": ""
   },
   "apps/api/openapi/agent.json": {
-    "mtime": 1797538025.9834046,
-    "seen": 1797538030.708809,
-    "ast_hash": "108d4145c6f57a8ad298019c0ade7f90",
+    "mtime": 1797539728.0443907,
+    "seen": 1797539734.4212868,
+    "ast_hash": "2e113a997c08eb14a9d724d732a1b82a",
     "semantic_hash": ""
   },
   "apps/api/openapi/device.json": {
-    "mtime": 1797538025.983578,
-    "seen": 1797538030.70881,
-    "ast_hash": "b2c71e3efad428160f0117b4a078baa8",
+    "mtime": 1797539728.0447621,
+    "seen": 1797539734.421288,
+    "ast_hash": "6b6472b07a71a5adeedb70d2737f7869",
     "semantic_hash": ""
   },
   "apps/api/package.json": {
-    "mtime": 1797537374.3888097,
-    "seen": 1797538030.708811,
-    "ast_hash": "df17ca3e0eaa99308f48efc4d76e5597",
+    "mtime": 1797539666.0142407,
+    "seen": 1797539734.421289,
+    "ast_hash": "1f5a7a65a866bb481aab3e3e7f849c0b",
     "semantic_hash": ""
   },
   "apps/api/src/app.module.ts": {
-    "mtime": 1797537617.6878202,
-    "seen": 1797538030.708915,
-    "ast_hash": "1a40ba4e6bf7a1d246c082669717efc7",
-    "semantic_hash": ""
-  },
-  "apps/api/src/bootstrap/configure-platform.ts": {
-    "mtime": 1797537374.3851378,
-    "seen": 1797538030.708916,
-    "ast_hash": "82d19544e83518c63b3674a6beecc78e",
+    "mtime": 1797539657.0093634,
+    "seen": 1797539734.4213738,
+    "ast_hash": "ff89a860afd2f6531be54479882bf7f0",
     "semantic_hash": ""
   },
   "apps/api/src/config/env.schema.ts": {
-    "mtime": 1797533372.0953836,
-    "seen": 1797535409.9675899,
-    "ast_hash": "6e175afed4d2eadaa98a549cd1f74c5b",
-    "semantic_hash": "6e175afed4d2eadaa98a549cd1f74c5b"
+    "mtime": 1797539160.7870831,
+    "seen": 1797539440.478097,
+    "ast_hash": "214a57d5516129ed3e76aa37e002e053",
+    "semantic_hash": ""
   },
   "apps/api/src/main.ts": {
-    "mtime": 1797535901.5688214,
-    "seen": 1797536026.066236,
-    "ast_hash": "9dbbe62bdfa530972af067c2c0313c9f",
+    "mtime": 1797539657.014245,
+    "seen": 1797539734.4215271,
+    "ast_hash": "88a9b805cf83b7af3a70ec92a77bc515",
     "semantic_hash": ""
   },
   "apps/api/src/modules/audit/audit.controller.ts": {
@@ -126,15 +120,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/audit/audit.service.ts": {
-    "mtime": 1797535799.0302022,
-    "seen": 1797536026.066241,
-    "ast_hash": "830887f128a49ba8c4d48087f240f1f0",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/unit/tooling/module-structure.test.ts": {
-    "mtime": 1797535985.9904566,
-    "seen": 1797536026.066262,
-    "ast_hash": "c55bc1dce729b6b7c99f58521931ede9",
+    "mtime": 1797539657.0176802,
+    "seen": 1797539734.4216928,
+    "ast_hash": "424125d51c304ecb0a89ae17109cf60e",
     "semantic_hash": ""
   },
   "apps/api/tsconfig.build.json": {
@@ -168,9 +156,9 @@
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/cli.ts": {
-    "mtime": 1797537769.0695815,
-    "seen": 1797538030.712214,
-    "ast_hash": "aa845027759594613349a35ff50e8df1",
+    "mtime": 1797539657.0648985,
+    "seen": 1797539734.4233,
+    "ast_hash": "b275f79dcefdc133d098e281b8e99185",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/config.ts": {
@@ -178,24 +166,6 @@
     "seen": 1797535409.967614,
     "ast_hash": "941a40bfb3327f83099afa65841dbfb6",
     "semantic_hash": "941a40bfb3327f83099afa65841dbfb6"
-  },
-  "apps/manufacturing-agent/src/spec-validator.ts": {
-    "mtime": 1797533452.7873425,
-    "seen": 1797535409.967615,
-    "ast_hash": "5d49ef43d04bf8225289f2c83bfbca78",
-    "semantic_hash": "5d49ef43d04bf8225289f2c83bfbca78"
-  },
-  "apps/manufacturing-agent/src/target-lock.test.ts": {
-    "mtime": 1797537811.1536586,
-    "seen": 1797538030.712273,
-    "ast_hash": "bc5afbe660777723955fde3d6fb1f852",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/target-lock.ts": {
-    "mtime": 1797533452.7848196,
-    "seen": 1797535409.967616,
-    "ast_hash": "d0d12e8c9808dd164f94eed96d4e9046",
-    "semantic_hash": "d0d12e8c9808dd164f94eed96d4e9046"
   },
   "apps/manufacturing-agent/tsconfig.build.json": {
     "mtime": 1797533452.77303,
@@ -234,34 +204,16 @@
     "semantic_hash": "29f58025a734f60629444f954225d8e2"
   },
   "apps/web/src/app.test.tsx": {
-    "mtime": 1797535001.6956108,
-    "seen": 1797535409.9676192,
-    "ast_hash": "beb6a8977ed6320aeda6bbeebafcb7a7",
-    "semantic_hash": "beb6a8977ed6320aeda6bbeebafcb7a7"
+    "mtime": 1797539657.0537305,
+    "seen": 1797539734.423485,
+    "ast_hash": "f4301d87a023f5996748c8cfd8332d41",
+    "semantic_hash": ""
   },
   "apps/web/src/app.tsx": {
     "mtime": 1797534610.3388994,
     "seen": 1797535409.9676192,
     "ast_hash": "a14207c7404e80d2c26e1b6b33ade6b7",
     "semantic_hash": "a14207c7404e80d2c26e1b6b33ade6b7"
-  },
-  "apps/web/src/components/app-shell.tsx": {
-    "mtime": 1797535001.679349,
-    "seen": 1797535409.9676201,
-    "ast_hash": "76ba2a40c96d1d497e2ea61e40242e69",
-    "semantic_hash": "76ba2a40c96d1d497e2ea61e40242e69"
-  },
-  "apps/web/src/components/identifier-chip.tsx": {
-    "mtime": 1797534610.3220234,
-    "seen": 1797535409.9676201,
-    "ast_hash": "7f541ac4a9e73046f7e0e4d3ed51dbd3",
-    "semantic_hash": "7f541ac4a9e73046f7e0e4d3ed51dbd3"
-  },
-  "apps/web/src/components/one-time-secret-dialog.tsx": {
-    "mtime": 1797534939.1781995,
-    "seen": 1797535409.967621,
-    "ast_hash": "7612435ef652c32c471146fe368c2ace",
-    "semantic_hash": "7612435ef652c32c471146fe368c2ace"
   },
   "apps/web/src/components/ui/alert.tsx": {
     "mtime": 1797533568.310908,
@@ -329,36 +281,6 @@
     "ast_hash": "2e0577d502a52ec666b6c6e6a75fae2a",
     "semantic_hash": "2e0577d502a52ec666b6c6e6a75fae2a"
   },
-  "apps/web/src/features/audit/audit-logs-page.tsx": {
-    "mtime": 1797535001.6720686,
-    "seen": 1797535409.967627,
-    "ast_hash": "feab4d24a210f3e561d3807ac0f385c9",
-    "semantic_hash": "feab4d24a210f3e561d3807ac0f385c9"
-  },
-  "apps/web/src/features/auth/account-page.tsx": {
-    "mtime": 1797535001.6515667,
-    "seen": 1797535409.967627,
-    "ast_hash": "cb7ed983f620077885f08446b7738949",
-    "semantic_hash": "cb7ed983f620077885f08446b7738949"
-  },
-  "apps/web/src/features/auth/auth-context.tsx": {
-    "mtime": 1797534939.1730125,
-    "seen": 1797535409.967628,
-    "ast_hash": "8c51d5f17a0cc6987337db7823719003",
-    "semantic_hash": "8c51d5f17a0cc6987337db7823719003"
-  },
-  "apps/web/src/features/auth/login-page.tsx": {
-    "mtime": 1797535001.6421306,
-    "seen": 1797535409.967628,
-    "ast_hash": "d591d4e2d0641d5c9e172b35802719f3",
-    "semantic_hash": "d591d4e2d0641d5c9e172b35802719f3"
-  },
-  "apps/web/src/features/users/users-page.tsx": {
-    "mtime": 1797535001.6630685,
-    "seen": 1797535409.967629,
-    "ast_hash": "7ef667c1e9493c8944bf49587be65f4d",
-    "semantic_hash": "7ef667c1e9493c8944bf49587be65f4d"
-  },
   "apps/web/src/lib/api.ts": {
     "mtime": 1797534610.29802,
     "seen": 1797535409.9676301,
@@ -384,9 +306,9 @@
     "semantic_hash": "50c3c64c24cdf59161b09718a86d32b2"
   },
   "apps/web/src/router.tsx": {
-    "mtime": 1797537988.4498591,
-    "seen": 1797538030.713324,
-    "ast_hash": "28eaa7ae430996c1560e22792d343ce5",
+    "mtime": 1797539657.0641932,
+    "seen": 1797539734.423882,
+    "ast_hash": "512501cf6e29498f0725fae9719712c3",
     "semantic_hash": ""
   },
   "apps/web/src/test/setup.ts": {
@@ -414,10 +336,10 @@
     "semantic_hash": "57f6bd557e6505eac9349cd9fb23028f"
   },
   "docker-compose.yml": {
-    "mtime": 1797533481.0718753,
-    "seen": 1797535409.967634,
-    "ast_hash": "812d068936eb01eab5b10ef23ece9642",
-    "semantic_hash": "812d068936eb01eab5b10ef23ece9642"
+    "mtime": 1797539313.843197,
+    "seen": 1797539440.484524,
+    "ast_hash": "e89981fcbe3d014d60e90e962313a018",
+    "semantic_hash": ""
   },
   "package.json": {
     "mtime": 1797533277.9220362,
@@ -436,12 +358,6 @@
     "seen": 1797535409.967635,
     "ast_hash": "5d06f65ea819b23106d6b673aad63b1f",
     "semantic_hash": "5d06f65ea819b23106d6b673aad63b1f"
-  },
-  "packages/contracts/src/auth-audit.ts": {
-    "mtime": 1797537474.3425546,
-    "seen": 1797538030.7134788,
-    "ast_hash": "b75d4fc04d3d1eb5a9c6424152e41e41",
-    "semantic_hash": ""
   },
   "packages/contracts/src/domains.ts": {
     "mtime": 1797533322.5130155,
@@ -462,9 +378,9 @@
     "semantic_hash": "1abe49d1e285048dd08a9fbc5fe0b9af"
   },
   "packages/contracts/src/index.ts": {
-    "mtime": 1797537281.6332202,
-    "seen": 1797538030.713587,
-    "ast_hash": "f651ce71e2bc8782b0fda187d0f10257",
+    "mtime": 1797539657.0704489,
+    "seen": 1797539734.4241269,
+    "ast_hash": "2e224635fe265b618b3c12982ee21d8c",
     "semantic_hash": ""
   },
   "packages/contracts/src/platform.test.ts": {
@@ -490,12 +406,6 @@
     "seen": 1797535409.9676402,
     "ast_hash": "437dca1b237541423db2f4e4b0a3cf8b",
     "semantic_hash": "437dca1b237541423db2f4e4b0a3cf8b"
-  },
-  "packages/contracts/src/state-machine.ts": {
-    "mtime": 1797534630.1621523,
-    "seen": 1797535409.9676402,
-    "ast_hash": "3128c29ee50a7f6bd99bc7cde680213f",
-    "semantic_hash": "3128c29ee50a7f6bd99bc7cde680213f"
   },
   "packages/contracts/tsconfig.cjs.json": {
     "mtime": 1797533296.8129766,
@@ -828,10 +738,10 @@
     "semantic_hash": "9b31786b637be3c13978bec4c2330752"
   },
   "AGENTS.md": {
-    "mtime": 1797535143.5424435,
-    "seen": 1797535409.967669,
-    "ast_hash": "c83cc345a4b469e9455a7003c04b57c2",
-    "semantic_hash": "c83cc345a4b469e9455a7003c04b57c2"
+    "mtime": 1797539687.9353507,
+    "seen": 1797539734.4256582,
+    "ast_hash": "48699a3a17ca3a6498ac3a5269673989",
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1797534999.2120204,
@@ -858,10 +768,10 @@
     "semantic_hash": "44bcac1ffd56cfd66ced81b92ef4629e"
   },
   "docs/engineering/module-development-guidelines.md": {
-    "mtime": 1797535143.5251222,
-    "seen": 1797535409.9676712,
-    "ast_hash": "b71f8c1e0b6ff2c337251912b61c3623",
-    "semantic_hash": "b71f8c1e0b6ff2c337251912b61c3623"
+    "mtime": 1797539698.7801878,
+    "seen": 1797539734.42573,
+    "ast_hash": "4067f5ffbf40f5002a9f7974033ca10e",
+    "semantic_hash": ""
   },
   "docs/implementation-plan.md": {
     "mtime": 1797534448.4672508,
@@ -881,12 +791,6 @@
     "ast_hash": "cb56bf002d36bb860c3d320a23bd871a",
     "semantic_hash": "cb56bf002d36bb860c3d320a23bd871a"
   },
-  "apps/api/scripts/create-admin/index.ts": {
-    "mtime": 1797535962.164537,
-    "seen": 1797536026.066207,
-    "ast_hash": "4fc359242b2ec767e78cfb42206fee3e",
-    "semantic_hash": ""
-  },
   "apps/api/scripts/openapi/generate.ts": {
     "mtime": 1797536038.9439807,
     "seen": 1797536684.463616,
@@ -900,27 +804,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/common/auth/rbac.ts": {
-    "mtime": 1797535763.1761236,
-    "seen": 1797536026.066211,
-    "ast_hash": "b1d16c775e39b1a639ead57aa4d7ca9b",
-    "semantic_hash": ""
-  },
-  "apps/api/src/common/errors/all-exceptions.filter.ts": {
-    "mtime": 1797535763.1583042,
-    "seen": 1797536026.066211,
-    "ast_hash": "62415390486d515d21ff0271f02365b7",
-    "semantic_hash": ""
-  },
-  "apps/api/src/common/errors/api-exception.ts": {
-    "mtime": 1797535763.1454163,
-    "seen": 1797536026.0662122,
-    "ast_hash": "33b985f3a1afa323bb17c67af2d0fa2f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/common/http/request-context.ts": {
-    "mtime": 1797535763.136145,
-    "seen": 1797536026.0662131,
-    "ast_hash": "4339ac7918f361efc326b84be5c65a7a",
+    "mtime": 1797539657.010342,
+    "seen": 1797539734.421377,
+    "ast_hash": "5bb8484f6ae675ec7419d0d5ddb7e14b",
     "semantic_hash": ""
   },
   "apps/api/src/common/utils/id.ts": {
@@ -948,21 +834,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/infrastructure/database/schema/index.ts": {
-    "mtime": 1797537617.6827447,
-    "seen": 1797538030.709175,
-    "ast_hash": "46df0050059751776c38746f620210da",
+    "mtime": 1797539657.0124323,
+    "seen": 1797539734.4215198,
+    "ast_hash": "749bc50424810e3f72fa8ef61a4cf358",
     "semantic_hash": ""
   },
   "apps/api/src/infrastructure/logger/logger.ts": {
-    "mtime": 1797535763.1918004,
-    "seen": 1797536026.0662348,
-    "ast_hash": "c3d4f5208afcf66fd4debd210bff903f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/infrastructure/rate-limit/rate-limiter.ts": {
-    "mtime": 1797535763.2067661,
-    "seen": 1797536026.0662348,
-    "ast_hash": "187bbc88422a982db40d30f803300155",
+    "mtime": 1797539657.012759,
+    "seen": 1797539734.421522,
+    "ast_hash": "93589417e462001ac9c62aa2df546d7c",
     "semantic_hash": ""
   },
   "apps/api/src/modules/audit/audit.dto.ts": {
@@ -989,16 +869,10 @@
     "ast_hash": "33c30b5aa83651bcc952aad88ba4c2ed",
     "semantic_hash": ""
   },
-  "apps/api/src/modules/auth/admin-auth.middleware.ts": {
-    "mtime": 1797535901.530748,
-    "seen": 1797536026.066242,
-    "ast_hash": "342c4a4f5fa03d0d8b0b024f0ac9cfc7",
-    "semantic_hash": ""
-  },
   "apps/api/src/modules/auth/auth.controller.ts": {
-    "mtime": 1797535901.5038152,
-    "seen": 1797536026.0662432,
-    "ast_hash": "32e4a95a4c24ad605f0832b289118808",
+    "mtime": 1797539657.018125,
+    "seen": 1797539734.4217238,
+    "ast_hash": "560cf6903a35a9094f2ce770cd53f3d6",
     "semantic_hash": ""
   },
   "apps/api/src/modules/auth/auth.dto.ts": {
@@ -1037,24 +911,6 @@
     "ast_hash": "0a41e508c4c7e077d3d0a8ab645b53d7",
     "semantic_hash": ""
   },
-  "apps/api/src/modules/device-surface/device-surface.controller.ts": {
-    "mtime": 1797537053.1186981,
-    "seen": 1797537222.8000069,
-    "ast_hash": "b832c109e1c5d195a7a3887c37f17d1e",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/device-surface/device-surface.dto.ts": {
-    "mtime": 1797537053.0993586,
-    "seen": 1797537222.800009,
-    "ast_hash": "fff781f5d6a85d5d61f1a97b7fa19f7c",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/device-surface/device-surface.module.ts": {
-    "mtime": 1797535798.9807167,
-    "seen": 1797536026.066251,
-    "ast_hash": "1520ecc95484696b17c6ae0061e48228",
-    "semantic_hash": ""
-  },
   "apps/api/src/modules/health/health.controller.ts": {
     "mtime": 1797535798.9487588,
     "seen": 1797536026.066252,
@@ -1062,9 +918,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/users/users.controller.ts": {
-    "mtime": 1797535852.8514314,
-    "seen": 1797536026.066252,
-    "ast_hash": "7524884a95ebd8e616e6797c4225eceb",
+    "mtime": 1797539657.0433912,
+    "seen": 1797539734.422847,
+    "ast_hash": "1936c88f739421205fcfdd3940839046",
     "semantic_hash": ""
   },
   "apps/api/src/modules/users/users.dto.ts": {
@@ -1086,9 +942,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/users/users.policy.ts": {
-    "mtime": 1797535852.8189788,
-    "seen": 1797536026.066255,
-    "ast_hash": "6cc22f742c1a50be2eb64c46fd6ed8f4",
+    "mtime": 1797539657.0436325,
+    "seen": 1797539734.4229372,
+    "ast_hash": "218341102ecc47865179f9753452e55f",
     "semantic_hash": ""
   },
   "apps/api/src/modules/users/users.repository.ts": {
@@ -1104,33 +960,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/users/users.service.ts": {
-    "mtime": 1797535852.843811,
-    "seen": 1797536026.066257,
-    "ast_hash": "95850c4d328894eaa6f55653cf39c571",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/helpers/create-test-app.ts": {
-    "mtime": 1797535962.2093158,
-    "seen": 1797536026.066257,
-    "ast_hash": "6a12b6cfbcaf86579d6c07f0805fb35a",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/helpers/postgres-container.ts": {
-    "mtime": 1797535962.2190895,
-    "seen": 1797536026.066258,
-    "ast_hash": "6c0f0c0fa11ba710958a33e8a5b7f719",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/integration/identity-audit.int.test.ts": {
-    "mtime": 1797535962.292825,
-    "seen": 1797536026.066259,
-    "ast_hash": "73b9b12e1e2f96294ba5bc1c47f4096a",
+    "mtime": 1797539657.0440345,
+    "seen": 1797539734.422986,
+    "ast_hash": "e17d3e76adacb0d89ad3ee7882ea9e26",
     "semantic_hash": ""
   },
   "apps/api/tests/integration/surfaces.int.test.ts": {
-    "mtime": 1797537070.5331373,
-    "seen": 1797537222.801318,
-    "ast_hash": "06f6fa4e8052bd3f6a157ecf9ccb73ea",
+    "mtime": 1797539657.0492332,
+    "seen": 1797539734.422997,
+    "ast_hash": "3a479b3dae5e0ead39df1493b647bdd5",
     "semantic_hash": ""
   },
   "apps/api/tests/unit/audit/audit.utils.test.ts": {
@@ -1151,12 +989,6 @@
     "ast_hash": "38540bac36be15b9072c7fbbdcc17649",
     "semantic_hash": ""
   },
-  "apps/api/tests/unit/infrastructure/rate-limiter.test.ts": {
-    "mtime": 1797535962.25129,
-    "seen": 1797536026.066262,
-    "ast_hash": "55717d50ef62df4aaeacc7a9e5b98fff",
-    "semantic_hash": ""
-  },
   "apps/api/tests/unit/users/users.policy.test.ts": {
     "mtime": 1797535962.2699559,
     "seen": 1797536026.066263,
@@ -1175,22 +1007,16 @@
     "ast_hash": "d4f962e02568c0de060b8abfb052aff8",
     "semantic_hash": ""
   },
-  "apps/api/src/common/http/firmware-reference.dto.ts": {
-    "mtime": 1797536351.8966613,
-    "seen": 1797536684.463702,
-    "ast_hash": "b723101d3ed51cef97051c85d1cd85c3",
-    "semantic_hash": ""
-  },
   "apps/api/src/modules/devices/devices.controller.ts": {
-    "mtime": 1797536512.8234787,
-    "seen": 1797536684.464175,
-    "ast_hash": "86dffec42e8e78c76bda9f88a7d72d16",
+    "mtime": 1797539657.0204232,
+    "seen": 1797539734.4220212,
+    "ast_hash": "8a1cbe35b9f622f21a2dca97733b13cb",
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.dto.ts": {
-    "mtime": 1797536512.7518678,
-    "seen": 1797536684.4641762,
-    "ast_hash": "5b67f816a46a4e0b75fae79742c33d5d",
+    "mtime": 1797539657.020636,
+    "seen": 1797539734.4220219,
+    "ast_hash": "47eb9941ce339d05f832b7b3edacff80",
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.mapper.ts": {
@@ -1206,159 +1032,33 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.policy.ts": {
-    "mtime": 1797536512.774594,
-    "seen": 1797536684.4641778,
-    "ast_hash": "4560a60623bcf19e1d41e77d1dc1b871",
+    "mtime": 1797539657.02105,
+    "seen": 1797539734.422074,
+    "ast_hash": "c9ce923ed239dde8e78e6b0aaa9f8b79",
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.repository.ts": {
-    "mtime": 1797536512.8025544,
-    "seen": 1797536684.464179,
-    "ast_hash": "a03b4f882597aac09c5a62ed07093b85",
+    "mtime": 1797538266.6461487,
+    "seen": 1797538679.793741,
+    "ast_hash": "1544823e1a619973ac2abea6bef1f606",
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.schema.ts": {
-    "mtime": 1797536512.7395747,
-    "seen": 1797536684.464179,
-    "ast_hash": "c6c3e4afec6a97f8cfe52a5a8eadaf5c",
+    "mtime": 1797539657.0212162,
+    "seen": 1797539734.422101,
+    "ast_hash": "9d27706913dd52a682e9ddccc131aa2a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/devices/devices.service.ts": {
-    "mtime": 1797536512.8128867,
-    "seen": 1797536684.46418,
-    "ast_hash": "ca3f8ef2a903e91372621f3370041a49",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.controller.ts": {
-    "mtime": 1797536381.0350714,
-    "seen": 1797536684.464181,
-    "ast_hash": "4665dea68596dd1fadb3fe4987f9db50",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.dto.ts": {
-    "mtime": 1797536380.990333,
-    "seen": 1797536684.464181,
-    "ast_hash": "e6d49c0322139d15ddcf1e95ac0e190f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.mapper.ts": {
-    "mtime": 1797536381.0000384,
-    "seen": 1797536684.464182,
-    "ast_hash": "0a70ffb85f9c1c8c1f9971820ac9c628",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.module.ts": {
-    "mtime": 1797536381.0443187,
-    "seen": 1797536684.464183,
-    "ast_hash": "90a0cd5a3b88c6e8c95b282002ab0d3c",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.repository.ts": {
-    "mtime": 1797536381.0106497,
-    "seen": 1797536684.464183,
-    "ast_hash": "fc9e37ec9cde8f48dbedaa9204430566",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.schema.ts": {
-    "mtime": 1797536380.979841,
-    "seen": 1797536684.464184,
-    "ast_hash": "bc326b69f4bf68728feda94e9676e346",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/hardware-revisions/hardware-revisions.service.ts": {
-    "mtime": 1797536381.0262172,
-    "seen": 1797536684.464185,
-    "ast_hash": "494d19156d80a846aa298cb9e1aebb25",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.controller.ts": {
-    "mtime": 1797536453.769083,
-    "seen": 1797536684.4642031,
-    "ast_hash": "271dabffcc0f3cfa030f4a83423fd54c",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.dto.ts": {
-    "mtime": 1797536453.7260773,
-    "seen": 1797536684.4642031,
-    "ast_hash": "d12cddbbea49da0bd723c31b8ebbd80b",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.mapper.ts": {
-    "mtime": 1797536453.7374685,
-    "seen": 1797536684.464204,
-    "ast_hash": "4928721b5e820e6a3b9479c5078f34c2",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.module.ts": {
-    "mtime": 1797536453.7857037,
-    "seen": 1797536684.464205,
-    "ast_hash": "1b0eab2bc9b0deedb76b47a0e5ba57f3",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.repository.ts": {
-    "mtime": 1797536453.7499924,
-    "seen": 1797536684.464205,
-    "ast_hash": "5bf324ab1d7a41d011fdeeba9b0b05f0",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.schema.ts": {
-    "mtime": 1797536453.7152352,
-    "seen": 1797536684.464206,
-    "ast_hash": "4374b3186c19bdde87f3155b958171b6",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-batches/manufacturing-batches.service.ts": {
-    "mtime": 1797536453.7592235,
-    "seen": 1797536684.4642072,
-    "ast_hash": "2d80623aa28112ec852561a7bf4aaf76",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.controller.ts": {
-    "mtime": 1797536414.8471045,
-    "seen": 1797536684.4642072,
-    "ast_hash": "cfdd9a4417e5e5abbbf9b4065957d3c9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.dto.ts": {
-    "mtime": 1797536414.8026295,
-    "seen": 1797536684.464208,
-    "ast_hash": "dfd6f970cebbbe43dd66534a9a828ee9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.mapper.ts": {
-    "mtime": 1797536414.815328,
-    "seen": 1797536684.4642088,
-    "ast_hash": "abfe746107817ad182cb26333fd359c9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.module.ts": {
-    "mtime": 1797536414.8700264,
-    "seen": 1797536684.4642088,
-    "ast_hash": "226cb7c18ad719e835fbee583c464e4a",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.repository.ts": {
-    "mtime": 1797536414.824691,
-    "seen": 1797536684.46421,
-    "ast_hash": "235d8da59c6d92082a5ebc888d7f7a9c",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.schema.ts": {
-    "mtime": 1797536414.7901914,
-    "seen": 1797536684.464211,
-    "ast_hash": "19f1c78029c037a1078d4543d6a4b979",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-profiles/manufacturing-profiles.service.ts": {
-    "mtime": 1797536414.8336577,
-    "seen": 1797536684.464211,
-    "ast_hash": "ec4b53606e61e972fb2f5ed516454a0c",
+    "mtime": 1797539657.0215278,
+    "seen": 1797539734.422102,
+    "ast_hash": "e6ab7fb28a05ff702b033bc90cd734b8",
     "semantic_hash": ""
   },
   "apps/api/src/modules/products/products.controller.ts": {
-    "mtime": 1797536351.9683614,
-    "seen": 1797536684.464212,
-    "ast_hash": "66393112fdf90cd87045decc4115b304",
+    "mtime": 1797539657.038305,
+    "seen": 1797539734.422507,
+    "ast_hash": "72722a3f09bbec66c28f48237d36e834",
     "semantic_hash": ""
   },
   "apps/api/src/modules/products/products.dto.ts": {
@@ -1392,15 +1092,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/products/products.service.ts": {
-    "mtime": 1797536351.958706,
-    "seen": 1797536684.464216,
-    "ast_hash": "9b85fa709567fa23cec3d03e642f6279",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/integration/catalogue-devices.int.test.ts": {
-    "mtime": 1797536556.902345,
-    "seen": 1797536684.464374,
-    "ast_hash": "d8b8d593910c5d13ea1e74aab4fd8bde",
+    "mtime": 1797539657.0386992,
+    "seen": 1797539734.422631,
+    "ast_hash": "3bf246c9f8f71c95816c9ad47c437f5f",
     "semantic_hash": ""
   },
   "apps/api/tests/unit/devices/devices.policy.test.ts": {
@@ -1415,46 +1109,10 @@
     "ast_hash": "ac3f155a630c69b5fd0635885a6693e5",
     "semantic_hash": ""
   },
-  "apps/web/src/features/devices/device-detail-page.tsx": {
-    "mtime": 1797536655.0651014,
-    "seen": 1797536684.465034,
-    "ast_hash": "8a4f5bd3901743afac5db146b24e2be6",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/devices/devices-page.tsx": {
-    "mtime": 1797536655.0518098,
-    "seen": 1797536684.465035,
-    "ast_hash": "4c6315b3d623c13b7d166f588e9f1ff7",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/hardware-revisions/hardware-revisions-page.tsx": {
-    "mtime": 1797536655.0039854,
-    "seen": 1797536684.465036,
-    "ast_hash": "dfe71f28f806b8a0ab84ebd5162520a6",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/manufacturing-batches/manufacturing-batches-page.tsx": {
-    "mtime": 1797536655.0252333,
-    "seen": 1797536684.465036,
-    "ast_hash": "00099f7d57886c742667f5a183780fb1",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/manufacturing-profiles/manufacturing-profiles-page.tsx": {
-    "mtime": 1797536655.0149655,
-    "seen": 1797536684.465037,
-    "ast_hash": "e51d274ce671c0ec145c25a13c4fa9d7",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/products/products-page.tsx": {
-    "mtime": 1797536654.9899697,
-    "seen": 1797536684.465038,
-    "ast_hash": "b4056f73863d62951ad5e875fd5ad620",
-    "semantic_hash": ""
-  },
   "packages/contracts/src/catalogue.ts": {
-    "mtime": 1797536322.6198168,
-    "seen": 1797536684.465217,
-    "ast_hash": "556aea52c7f43e5d25ed2d2694b2b19a",
+    "mtime": 1797539657.0692248,
+    "seen": 1797539734.424038,
+    "ast_hash": "c17efd51aaa6485f10f9baacd9140464",
     "semantic_hash": ""
   },
   "apps/api/drizzle/meta/0002_snapshot.json": {
@@ -1463,28 +1121,16 @@
     "ast_hash": "1a130de370081cdebf98bba014d67c08",
     "semantic_hash": ""
   },
-  "apps/api/scripts/signing/generate-key.ts": {
-    "mtime": 1797536885.6682498,
-    "seen": 1797537222.799207,
-    "ast_hash": "504fbd747cf853e7b2f264104cc152a9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/infrastructure/storage/firmware-fs.ts": {
-    "mtime": 1797536843.7535987,
-    "seen": 1797537222.7995799,
-    "ast_hash": "f6ee5442fb72e37f9c57b0de851d7618",
-    "semantic_hash": ""
-  },
   "apps/api/src/modules/downloads/downloads.controller.ts": {
-    "mtime": 1797536917.9600701,
-    "seen": 1797537222.800239,
-    "ast_hash": "dab44deabac8aec412eaed3b5ab83e7a",
+    "mtime": 1797539160.835014,
+    "seen": 1797539440.479722,
+    "ast_hash": "c2b9bc383ea3bb02b03adfdc867d3731",
     "semantic_hash": ""
   },
   "apps/api/src/modules/downloads/downloads.dto.ts": {
-    "mtime": 1797536917.8943098,
-    "seen": 1797537222.800241,
-    "ast_hash": "4cafe6925728671dab553a22dc1abd6d",
+    "mtime": 1797539160.8209417,
+    "seen": 1797539440.479724,
+    "ast_hash": "2348e23e83f11bed5a85456e3790d55e",
     "semantic_hash": ""
   },
   "apps/api/src/modules/downloads/downloads.mapper.ts": {
@@ -1512,141 +1158,15 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/downloads/downloads.service.ts": {
-    "mtime": 1797536917.9454126,
-    "seen": 1797537222.800247,
-    "ast_hash": "87dc9a67d26ac8bc54a617f2922d6eb1",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.controller.ts": {
-    "mtime": 1797536944.4180698,
-    "seen": 1797537222.8002481,
-    "ast_hash": "c4d12a642539ec09e195c750b67d3702",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.dto.ts": {
-    "mtime": 1797536944.3346665,
-    "seen": 1797537222.800249,
-    "ast_hash": "57f712e37e82bada7ffe967f95a107c3",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.mapper.ts": {
-    "mtime": 1797536944.353111,
-    "seen": 1797537222.80025,
-    "ast_hash": "a84d7192edab2d089915c6d1437e0a71",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.module.ts": {
-    "mtime": 1797536944.4428928,
-    "seen": 1797537222.8002508,
-    "ast_hash": "88ee9db2541f378cf5d09297ecfe8532",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.repository.ts": {
-    "mtime": 1797536944.3769238,
-    "seen": 1797537222.800252,
-    "ast_hash": "cdadf5efdc4db1161be83655a6e83201",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.schema.ts": {
-    "mtime": 1797536944.3189402,
-    "seen": 1797537222.800253,
-    "ast_hash": "eacffeab4ee709def3db8648264cb1e9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-artifacts/firmware-artifacts.service.ts": {
-    "mtime": 1797536944.403094,
-    "seen": 1797537222.8002539,
-    "ast_hash": "8a0efc4ed05684fbc8e6b2cd2a65f6da",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.controller.ts": {
-    "mtime": 1797536990.8764496,
-    "seen": 1797537222.800255,
-    "ast_hash": "73754e6657d70288ff38ddefc6d846f5",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.dto.ts": {
-    "mtime": 1797537052.968814,
-    "seen": 1797537222.800256,
-    "ast_hash": "593cabaa77609da28954f71beae65cdd",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.mapper.ts": {
-    "mtime": 1797536990.8086228,
-    "seen": 1797537222.800257,
-    "ast_hash": "4033b1ac072bf778e3c9513e28ab6d54",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.module.ts": {
-    "mtime": 1797536990.897741,
-    "seen": 1797537222.8002582,
-    "ast_hash": "62246c6873545be8c791063a52c31db5",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.repository.ts": {
-    "mtime": 1797536990.8408232,
-    "seen": 1797537222.800259,
-    "ast_hash": "c0d58ebfcbce857e08f486e08d1bfd8f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.schema.ts": {
-    "mtime": 1797536990.765025,
-    "seen": 1797537222.80026,
-    "ast_hash": "39d89359c1f860aa85590beea0faebf8",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/firmware-releases/firmware-releases.service.ts": {
-    "mtime": 1797536990.857032,
-    "seen": 1797537222.800261,
-    "ast_hash": "ad9aea61f567a850c7735f09083c5592",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.controller.ts": {
-    "mtime": 1797537053.065292,
-    "seen": 1797537222.800826,
-    "ast_hash": "4ace7455b578315dc4f1d58771b8db81",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.dto.ts": {
-    "mtime": 1797537053.0015264,
-    "seen": 1797537222.8008268,
-    "ast_hash": "2eadf32790ce86a01177124e954e91d0",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.mapper.ts": {
-    "mtime": 1797537053.016823,
-    "seen": 1797537222.800828,
-    "ast_hash": "cafe3be494202d84c9c2959f5c48d80d",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.module.ts": {
-    "mtime": 1797537053.084766,
-    "seen": 1797537222.80083,
-    "ast_hash": "feb1908c2d953ef5775dbcc15db8fc96",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.repository.ts": {
-    "mtime": 1797537053.035271,
-    "seen": 1797537222.800831,
-    "ast_hash": "b59f82519eac5d47999a2532fe2c9126",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.schema.ts": {
-    "mtime": 1797537052.986383,
-    "seen": 1797537222.800832,
-    "ast_hash": "c738fd92905db8785ccf283b7f3c19f7",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/ota-deployments/ota-deployments.service.ts": {
-    "mtime": 1797537053.0507576,
-    "seen": 1797537222.800833,
-    "ast_hash": "f243b9d19d9bd0be687169d4313bb2d6",
+    "mtime": 1797539657.0226774,
+    "seen": 1797539734.4223979,
+    "ast_hash": "66ebcb65ed9a91ee0a52f11070e6cfe9",
     "semantic_hash": ""
   },
   "apps/api/src/modules/signing/signing.controller.ts": {
-    "mtime": 1797536885.6399333,
-    "seen": 1797537222.801006,
-    "ast_hash": "74b437e478316b134a7380214bac7e87",
+    "mtime": 1797539657.0417802,
+    "seen": 1797539734.42274,
+    "ast_hash": "6f503290d5571dbe25d0c2906819209a",
     "semantic_hash": ""
   },
   "apps/api/src/modules/signing/signing.dto.ts": {
@@ -1662,9 +1182,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/signing/signing.module.ts": {
-    "mtime": 1797536885.6542394,
-    "seen": 1797537222.80101,
-    "ast_hash": "e326602278dd3a27abc5811edd17ec6d",
+    "mtime": 1797539657.041951,
+    "seen": 1797539734.4227939,
+    "ast_hash": "8efd8b44157d92e89026c79478f4c6a7",
     "semantic_hash": ""
   },
   "apps/api/src/modules/signing/signing.repository.ts": {
@@ -1680,57 +1200,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/modules/signing/signing.service.ts": {
-    "mtime": 1797536885.6245892,
-    "seen": 1797537222.801013,
-    "ast_hash": "71c9efbd8bafb8ff69a34910cddc6569",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/integration/firmware-ota.int.test.ts": {
-    "mtime": 1797537115.916293,
-    "seen": 1797537222.801294,
-    "ast_hash": "0000eba189b78495a90851952f0f7fe4",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/unit/storage/firmware-fs.test.ts": {
-    "mtime": 1797537101.4593525,
-    "seen": 1797537222.801447,
-    "ast_hash": "99c994ccbce167d092cf512d86c7fc7a",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/downloads/downloads-page.tsx": {
-    "mtime": 1797537191.0993342,
-    "seen": 1797537222.802387,
-    "ast_hash": "52e949314cc86fae13065fe4ab40bb25",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/firmware-artifacts/firmware-artifacts-page.tsx": {
-    "mtime": 1797537191.0101285,
-    "seen": 1797537222.802389,
-    "ast_hash": "3fb510f21ced11850ce9450800009834",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/firmware-releases/firmware-releases-page.tsx": {
-    "mtime": 1797537191.028245,
-    "seen": 1797537222.80239,
-    "ast_hash": "cbee8234e3c2df4b73186308ecd2a30b",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/ota-deployments/ota-deployments-page.tsx": {
-    "mtime": 1797537191.0704985,
-    "seen": 1797537222.80247,
-    "ast_hash": "51a6cfa3f3063d340d703e3a04a3ce36",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/signing/signing-page.tsx": {
-    "mtime": 1797537190.9685936,
-    "seen": 1797537222.802497,
-    "ast_hash": "ede351eebfe91750ae91c728e2b899b8",
-    "semantic_hash": ""
-  },
-  "packages/contracts/src/firmware-ota.ts": {
-    "mtime": 1797536843.7089021,
-    "seen": 1797537222.802839,
-    "ast_hash": "6972ea79a75116b7232afe29176634fc",
+    "mtime": 1797539657.0425513,
+    "seen": 1797539734.4228458,
+    "ast_hash": "d83443901ec97e81bc1822b84553459f",
     "semantic_hash": ""
   },
   "apps/api/drizzle/meta/0003_snapshot.json": {
@@ -1739,220 +1211,34 @@
     "ast_hash": "1c464159cad6080b3675d4417ad6d95c",
     "semantic_hash": ""
   },
-  "apps/api/scripts/create-agent/index.ts": {
-    "mtime": 1797537325.8221982,
-    "seen": 1797538030.708839,
-    "ast_hash": "4ccfaa2de7d704a27635c91bc50b1377",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-auth.middleware.ts": {
-    "mtime": 1797537325.759944,
-    "seen": 1797538030.709277,
-    "ast_hash": "c9f921a5cf108b48dc6080f4b81ff817",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.controller.ts": {
-    "mtime": 1797537325.777682,
-    "seen": 1797538030.7092779,
-    "ast_hash": "6b05b20e57dc8063e607a1d9c3ef2b26",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.dto.ts": {
-    "mtime": 1797537325.6733286,
-    "seen": 1797538030.709279,
-    "ast_hash": "dc12abeee5d10c6899739db05295bc38",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.mapper.ts": {
-    "mtime": 1797537325.6899147,
-    "seen": 1797538030.70928,
-    "ast_hash": "b86559b18d6242f978b1556876e820cc",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.module.ts": {
-    "mtime": 1797537325.797035,
-    "seen": 1797538030.709281,
-    "ast_hash": "ed0abeeaef31de6a3d9da2cedaee60d1",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.repository.ts": {
-    "mtime": 1797537325.7160842,
-    "seen": 1797538030.7092822,
-    "ast_hash": "7b70c657eed919b955482fc76602bcf6",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.schema.ts": {
-    "mtime": 1797537325.6567504,
-    "seen": 1797538030.709283,
-    "ast_hash": "869744720e25139ed78f60173ed82f89",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-credentials/agent-credentials.service.ts": {
-    "mtime": 1797537325.7344549,
-    "seen": 1797538030.709284,
-    "ast_hash": "cf7be1df8a806755171c5e31321fcda7",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-provisioning/agent-provisioning.controller.ts": {
-    "mtime": 1797537652.4387805,
-    "seen": 1797538030.709285,
-    "ast_hash": "c729f8a47b0a230beb0d4a6d3d15ad84",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-provisioning/agent-provisioning.dto.ts": {
-    "mtime": 1797537606.3834753,
-    "seen": 1797538030.709287,
-    "ast_hash": "c0b60107ea167ac882c7c41468aa3471",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/agent-provisioning/agent-provisioning.module.ts": {
-    "mtime": 1797537606.3938572,
-    "seen": 1797538030.709288,
-    "ast_hash": "5bb6f8cc863e57c82a6523f67aeeb73b",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.controller.ts": {
-    "mtime": 1797537643.8205266,
-    "seen": 1797538030.710845,
-    "ast_hash": "36e6eda60c1396a3fddd370b35b29fa8",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.mapper.ts": {
-    "mtime": 1797537438.498503,
-    "seen": 1797538030.710846,
-    "ast_hash": "6a69be30295b1e028a6d57fc2c1745c9",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.module.ts": {
-    "mtime": 1797537438.5099802,
-    "seen": 1797538030.710847,
-    "ast_hash": "53ec0cd11ee9bc6c5473d4acba277818",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.policy.ts": {
-    "mtime": 1797537438.4958105,
-    "seen": 1797538030.710848,
-    "ast_hash": "612ab6a1650920d76bb3d75122edf852",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.repository.ts": {
-    "mtime": 1797537474.346132,
-    "seen": 1797538030.710849,
-    "ast_hash": "5b930fd9a6154a49e5abc038cc5f57bb",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.schema.ts": {
-    "mtime": 1797537438.4924812,
-    "seen": 1797538030.71085,
-    "ast_hash": "4a0fab9c809593f3534f81d1ac574feb",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/manufacturing-credentials/manufacturing-credentials.service.ts": {
-    "mtime": 1797537474.3502843,
-    "seen": 1797538030.710851,
-    "ast_hash": "3e141b895b9b854f2eafb19de027fd2f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.controller.ts": {
-    "mtime": 1797537658.5474675,
-    "seen": 1797538030.7113652,
-    "ast_hash": "5e99c30e98215fbc04d1bf538f86d60f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.dto.ts": {
-    "mtime": 1797537516.469367,
-    "seen": 1797538030.711366,
-    "ast_hash": "e0c51b2f5736e40e09e358f8b2c67015",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.mapper.ts": {
-    "mtime": 1797537516.4738264,
-    "seen": 1797538030.711367,
-    "ast_hash": "4559c035f504ac7c929a7e5df82945a3",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.module.ts": {
-    "mtime": 1797537581.948712,
-    "seen": 1797538030.7113678,
-    "ast_hash": "4a8b0a27a9dbe7f2dd3ccc0f7d2aacc6",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.repository.ts": {
-    "mtime": 1797537581.935383,
-    "seen": 1797538030.71137,
-    "ast_hash": "c4a4fc43cbfb621f9eef1ee2b827d46f",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.schema.ts": {
-    "mtime": 1797537516.4652538,
-    "seen": 1797538030.711371,
-    "ast_hash": "d06b9e6897949fbb67e5186c5f62a79b",
-    "semantic_hash": ""
-  },
-  "apps/api/src/modules/provisioning-jobs/provisioning-jobs.service.ts": {
-    "mtime": 1797537643.8318756,
-    "seen": 1797538030.711371,
-    "ast_hash": "a2580ebc0ae335448340f16cd122a084",
-    "semantic_hash": ""
-  },
   "apps/api/tests/integration/manufacturing.int.test.ts": {
-    "mtime": 1797537921.2496889,
-    "seen": 1797538030.7118511,
-    "ast_hash": "1bd21f14ce750f87cabb0020f5ba8f9e",
-    "semantic_hash": ""
-  },
-  "apps/api/tests/unit/manufacturing-credentials/manufacturing-credentials.policy.test.ts": {
-    "mtime": 1797537811.1668496,
-    "seen": 1797538030.711999,
-    "ast_hash": "75226963b78dcc09347476cbe2fa6846",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/api-client.ts": {
-    "mtime": 1797537769.044704,
-    "seen": 1797538030.712213,
-    "ast_hash": "dc839f04c03b2a67baa53ae90a187408",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/exec/safe-exec.ts": {
-    "mtime": 1797537705.9005153,
-    "seen": 1797538030.712238,
-    "ast_hash": "fb266640b52f56cb3ff31d9beea11cf3",
+    "mtime": 1797539657.0479739,
+    "seen": 1797539734.422994,
+    "ast_hash": "7e0de319dfd099101561efad57d44760",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/index.ts": {
-    "mtime": 1797537769.0764716,
-    "seen": 1797538030.712239,
-    "ast_hash": "4be99528a778a3931d29ab222ea699d8",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/job-runner.ts": {
-    "mtime": 1797538015.906353,
-    "seen": 1797538030.712241,
-    "ast_hash": "876e27d3e2c5250b18b07aa5b3458e05",
+    "mtime": 1797539657.0655503,
+    "seen": 1797539734.423326,
+    "ast_hash": "c53b96e7de5f62f2398841ee6905a31a",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/preflight.ts": {
-    "mtime": 1797537769.0613666,
-    "seen": 1797538030.712242,
-    "ast_hash": "f3f68d981898ae52ac0356575f3d33c8",
+    "mtime": 1797539657.065999,
+    "seen": 1797539734.423328,
+    "ast_hash": "9c8b96a41e2261c89990a828c066254a",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/providers.test.ts": {
-    "mtime": 1797537811.1606257,
-    "seen": 1797538030.7122428,
-    "ast_hash": "42896363a68749beff483ce42dca337f",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/providers/esp-matter.ts": {
-    "mtime": 1797537738.726727,
-    "seen": 1797538030.712244,
-    "ast_hash": "ba895431f22b68c9ba7f5b3ee626824f",
+    "mtime": 1797539657.0678732,
+    "seen": 1797539734.423329,
+    "ast_hash": "d3229a2e41c852051aace4845a7800f9",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/providers/esptool.ts": {
-    "mtime": 1797537738.720023,
-    "seen": 1797538030.712245,
-    "ast_hash": "a107ae67959072c3e03aa9f104661d96",
+    "mtime": 1797539657.0665255,
+    "seen": 1797539734.423331,
+    "ast_hash": "97207efcc62c401915f13ef388969893",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/providers/mock.ts": {
@@ -1962,51 +1248,1227 @@
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/providers/registry.ts": {
-    "mtime": 1797537738.7324505,
-    "seen": 1797538030.7122471,
-    "ast_hash": "2e88fb5d9c730c6ef43bf777d33335e3",
+    "mtime": 1797539657.0672204,
+    "seen": 1797539734.4233558,
+    "ast_hash": "f821bf47e044b874f318df01e364f3b0",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/providers/types.ts": {
-    "mtime": 1797537705.9202077,
-    "seen": 1797538030.712248,
-    "ast_hash": "e93c2697b0e2a1e688e1f4a06423ab8e",
-    "semantic_hash": ""
-  },
-  "apps/manufacturing-agent/src/storage/job-dir.ts": {
-    "mtime": 1797537705.9097848,
-    "seen": 1797538030.7122712,
-    "ast_hash": "8e04fedb141192b8096db384d7da85b8",
+    "mtime": 1797539657.0675626,
+    "seen": 1797539734.423358,
+    "ast_hash": "7798ccf3bc54875ed8157635a95f0440",
     "semantic_hash": ""
   },
   "apps/manufacturing-agent/src/toolchain/probe.ts": {
-    "mtime": 1797537705.9152608,
-    "seen": 1797538030.7122948,
-    "ast_hash": "a2309e707160a0a60bc7b1d1e82654f9",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/agent-credentials/agent-credentials-page.tsx": {
-    "mtime": 1797537988.434549,
-    "seen": 1797538030.712838,
-    "ast_hash": "cc25018774bfb11fb040a49901334032",
-    "semantic_hash": ""
-  },
-  "apps/web/src/features/provisioning/provisioning-jobs-page.tsx": {
-    "mtime": 1797537988.4428446,
-    "seen": 1797538030.713184,
-    "ast_hash": "afc8911ecedfeb3bbf6e94caa5d828c7",
+    "mtime": 1797539657.0686946,
+    "seen": 1797539734.423363,
+    "ast_hash": "cc8c976e470c4cc442110def37a2567d",
     "semantic_hash": ""
   },
   "packages/contracts/src/manufacturing.ts": {
-    "mtime": 1797537281.6161258,
-    "seen": 1797538030.713589,
-    "ast_hash": "795e06d488b35df5a57bf858b717f92f",
+    "mtime": 1797539657.0708144,
+    "seen": 1797539734.424128,
+    "ast_hash": "7f737f53d73ee1004329f8a35fb8763d",
+    "semantic_hash": ""
+  },
+  "apps/api/drizzle/meta/0004_snapshot.json": {
+    "mtime": 1797538504.7772722,
+    "seen": 1797538679.7922602,
+    "ast_hash": "867f6d3db7d6f990878af38de64d271f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.controller.ts": {
+    "mtime": 1797538473.1188042,
+    "seen": 1797538679.793522,
+    "ast_hash": "62d92a0f130c6c1ef7f6fb2a28a33f02",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.dto.ts": {
+    "mtime": 1797538473.075357,
+    "seen": 1797538679.7935228,
+    "ast_hash": "8fc50143aabf497d53e96dd47f5f6a58",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.mapper.ts": {
+    "mtime": 1797538473.0843976,
+    "seen": 1797538679.793525,
+    "ast_hash": "1597d5a671d6d4a69c72f0c46ede2126",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.module.ts": {
+    "mtime": 1797539657.0188336,
+    "seen": 1797539734.421963,
+    "ast_hash": "f273277a9691f77cf21f1f772aa3c798",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.repository.ts": {
+    "mtime": 1797538473.0932171,
+    "seen": 1797538679.7935271,
+    "ast_hash": "bc6ab43917f4f40898907905990ac42d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.schema.ts": {
+    "mtime": 1797539657.019122,
+    "seen": 1797539734.42199,
+    "ast_hash": "d2514530e2c36e1453d03403021dd4ac",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/commissioning.service.ts": {
+    "mtime": 1797539657.019528,
+    "seen": 1797539734.4219909,
+    "ast_hash": "8aeba83ce95be461a53881e08835e095",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/commissioning/controllers.ts": {
+    "mtime": 1797538473.066438,
+    "seen": 1797538679.793534,
+    "ast_hash": "f48caf44a8e695fa83706d02cb6d283f",
+    "semantic_hash": ""
+  },
+  "packages/contracts/src/matter.ts": {
+    "mtime": 1797539657.0710952,
+    "seen": 1797539734.42413,
+    "ast_hash": "52cea3ebd3ee43016a0670ce30db4070",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/eslint.config.mjs": {
+    "mtime": 1797538652.3395262,
+    "seen": 1797538679.798746,
+    "ast_hash": "913ba52799f0f6bd858d408300bd9bc3",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/package.json": {
+    "mtime": 1797538151.0442438,
+    "seen": 1797538679.798748,
+    "ast_hash": "8f4bdb1788682ed51d84c67d6ed18d82",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/src/codec.test.ts": {
+    "mtime": 1797538151.1121764,
+    "seen": 1797538679.798749,
+    "ast_hash": "0d18c4eecfda62eff4ce891a10a743be",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/src/index.ts": {
+    "mtime": 1797538151.1015537,
+    "seen": 1797538679.79875,
+    "ast_hash": "af1238d2e999b85f8fb543673ff18797",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/src/manual.ts": {
+    "mtime": 1797538151.0893643,
+    "seen": 1797538679.7987509,
+    "ast_hash": "19573ce988d3b3afab123940b97b28a7",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/src/qr.ts": {
+    "mtime": 1797538151.0809205,
+    "seen": 1797538679.798752,
+    "ast_hash": "48fdf51c7ebdbfd325d95b40af203c53",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/src/verhoeff.ts": {
+    "mtime": 1797538151.0740879,
+    "seen": 1797538679.798753,
+    "ast_hash": "920d60f823d5754f4247a8468d8706e5",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/tsconfig.cjs.json": {
+    "mtime": 1797538151.0669384,
+    "seen": 1797538679.7987552,
+    "ast_hash": "0c613e9fa961b393d577b8e5dacca895",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/tsconfig.esm.json": {
+    "mtime": 1797538151.0595164,
+    "seen": 1797538679.7987561,
+    "ast_hash": "959a27e520dbeeb45dcee0fe9eec4ada",
+    "semantic_hash": ""
+  },
+  "packages/matter-codec/tsconfig.json": {
+    "mtime": 1797538151.0521705,
+    "seen": 1797538679.798757,
+    "ast_hash": "5cf92e16a58802115a2478e147d98669",
+    "semantic_hash": ""
+  },
+  "apps/api/drizzle/meta/0005_snapshot.json": {
+    "mtime": 1797538867.7480102,
+    "seen": 1797538976.000649,
+    "ast_hash": "030789b89f8a98d1dce3c31e0de6c5fa",
+    "semantic_hash": ""
+  },
+  "apps/api/scripts/doctor/index.ts": {
+    "mtime": 1797538915.207304,
+    "seen": 1797538976.00075,
+    "ast_hash": "3fd94d7e0aa2ef796808afe3192ae9cb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.controller.ts": {
+    "mtime": 1797538776.6484098,
+    "seen": 1797538976.00234,
+    "ast_hash": "3f2caee6d6b2d98290eb20b086ea6d54",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.dto.ts": {
+    "mtime": 1797538776.603133,
+    "seen": 1797538976.002341,
+    "ast_hash": "5e5504c4ad3898d766185118a749cf89",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.mapper.ts": {
+    "mtime": 1797538776.6174269,
+    "seen": 1797538976.002343,
+    "ast_hash": "e1a635f97b733f0270faedf8dca2856c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.module.ts": {
+    "mtime": 1797538776.659556,
+    "seen": 1797538976.002344,
+    "ast_hash": "a36c59944c8e973141cbc2fd57279a70",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.repository.ts": {
+    "mtime": 1797538776.6279345,
+    "seen": 1797538976.0023448,
+    "ast_hash": "a4af21df7ba43214ad098b5184b43928",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.schema.ts": {
+    "mtime": 1797538776.5884962,
+    "seen": 1797538976.002346,
+    "ast_hash": "0254799b447c235c9caad3331c4918c1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/diagnostics/diagnostics.service.ts": {
+    "mtime": 1797539657.0220387,
+    "seen": 1797539734.422251,
+    "ast_hash": "4de759de47fa1a34ef4bf0b082d72ae0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/retention/retention.module.ts": {
+    "mtime": 1797538850.6881728,
+    "seen": 1797538976.004682,
+    "ast_hash": "333f6c6d402cb08c95011cac74f164d8",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/retention/retention.service.ts": {
+    "mtime": 1797539657.0408566,
+    "seen": 1797539734.4226649,
+    "ast_hash": "ad494eb3b5dd02a0c8b43de547a21201",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/diagnostics/diagnostics.health.test.ts": {
+    "mtime": 1797538891.288668,
+    "seen": 1797538976.005326,
+    "ast_hash": "aa46175352f59e545d955fd83cf1dba4",
+    "semantic_hash": ""
+  },
+  "packages/contracts/src/diagnostics.ts": {
+    "mtime": 1797538725.742036,
+    "seen": 1797538976.00734,
+    "ast_hash": "ec74a83ae4eb37edf519d77cbb30755e",
+    "semantic_hash": ""
+  },
+  "docs/manufacturing/bench-setup.md": {
+    "mtime": 1797538915.2743356,
+    "seen": 1797538976.009111,
+    "ast_hash": "53fa88a96c26b4c4c265fa044ffef234",
+    "semantic_hash": ""
+  },
+  "docs/manufacturing/hil-checklist.md": {
+    "mtime": 1797538915.2875712,
+    "seen": 1797538976.0091121,
+    "ast_hash": "a73a3bcfd5bde072ca78c144a9622790",
+    "semantic_hash": ""
+  },
+  "docs/operations/backup-restore.md": {
+    "mtime": 1797538915.2568572,
+    "seen": 1797538976.009113,
+    "ast_hash": "bbacc6420a12cb0f55eb3211bdf52c67",
+    "semantic_hash": ""
+  },
+  "docs/operations/deployment.md": {
+    "mtime": 1797538915.2310843,
+    "seen": 1797538976.009115,
+    "ast_hash": "38200fe7026fea4173f83ded2a75cf9a",
+    "semantic_hash": ""
+  },
+  "docs/security/threat-model.md": {
+    "mtime": 1797538915.315703,
+    "seen": 1797538976.009116,
+    "ast_hash": "f2d02cffa2fde19d9c620715862f8467",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/search/search.controller.ts": {
+    "mtime": 1797539418.3537376,
+    "seen": 1797539440.482017,
+    "ast_hash": "2e7c86f45afcd800358ab8a0f5df0227",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/search/search.dto.ts": {
+    "mtime": 1797539133.2032852,
+    "seen": 1797539440.4820192,
+    "ast_hash": "963ea4d4349ae4244cd9219bcf63e3cc",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/search/search.module.ts": {
+    "mtime": 1797539133.2619784,
+    "seen": 1797539440.4820201,
+    "ast_hash": "5c8044503c045ba6359caa0b9fa34625",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/search/search.service.ts": {
+    "mtime": 1797539657.0413425,
+    "seen": 1797539734.422739,
+    "ast_hash": "e6f9decf6c362c33c7b7d797998167af",
+    "semantic_hash": ""
+  },
+  "apps/api/scripts/createAdmin/index.ts": {
+    "mtime": 1797535962.164537,
+    "seen": 1797539734.421291,
+    "ast_hash": "4fc359242b2ec767e78cfb42206fee3e",
+    "semantic_hash": ""
+  },
+  "apps/api/scripts/createAgent/index.ts": {
+    "mtime": 1797539657.0446522,
+    "seen": 1797539734.421293,
+    "ast_hash": "e586b730de3036f9983ea861267648be",
+    "semantic_hash": ""
+  },
+  "apps/api/scripts/signing/generateKey.ts": {
+    "mtime": 1797536885.6682498,
+    "seen": 1797539734.421373,
+    "ast_hash": "504fbd747cf853e7b2f264104cc152a9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bootstrap/configurePlatform.ts": {
+    "mtime": 1797539657.0099244,
+    "seen": 1797539734.421375,
+    "ast_hash": "e8ee10a5677e1c4ed28a5c261a9a8e5b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/errors/allExceptions.filter.ts": {
+    "mtime": 1797539657.0110211,
+    "seen": 1797539734.4213781,
+    "ast_hash": "2927fdc474b6ab018eedaefb98a02a57",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/errors/apiException.ts": {
+    "mtime": 1797535763.1454163,
+    "seen": 1797539734.421379,
+    "ast_hash": "33b985f3a1afa323bb17c67af2d0fa2f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/http/firmwareReference.dto.ts": {
+    "mtime": 1797536351.8966613,
+    "seen": 1797539734.42138,
+    "ast_hash": "b723101d3ed51cef97051c85d1cd85c3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/common/http/requestContext.ts": {
+    "mtime": 1797535763.136145,
+    "seen": 1797539734.4213812,
+    "ast_hash": "4339ac7918f361efc326b84be5c65a7a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/infrastructure/metrics/metricsServer.ts": {
+    "mtime": 1797539657.0131671,
+    "seen": 1797539734.4215229,
+    "ast_hash": "a36df7d585dba0fddb6f6299f62ea610",
+    "semantic_hash": ""
+  },
+  "apps/api/src/infrastructure/rateLimit/rateLimiter.ts": {
+    "mtime": 1797539657.0134373,
+    "seen": 1797539734.421524,
+    "ast_hash": "62302caebbe0159bc1e6afe0d345b574",
+    "semantic_hash": ""
+  },
+  "apps/api/src/infrastructure/storage/firmwareFs.ts": {
+    "mtime": 1797539657.0137546,
+    "seen": 1797539734.421525,
+    "ast_hash": "de2d2ce5dbc2c63008fd595db6b99cf1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentAuth.middleware.ts": {
+    "mtime": 1797539657.0145116,
+    "seen": 1797539734.421528,
+    "ast_hash": "7a61dcf6a1f939d179ff705a4197c93a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.controller.ts": {
+    "mtime": 1797539657.0146716,
+    "seen": 1797539734.421529,
+    "ast_hash": "9453702af34fd5a7821b33673bba1c01",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.dto.ts": {
+    "mtime": 1797537325.6733286,
+    "seen": 1797539734.42153,
+    "ast_hash": "dc12abeee5d10c6899739db05295bc38",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.mapper.ts": {
+    "mtime": 1797539657.0154264,
+    "seen": 1797539734.421531,
+    "ast_hash": "76a83f27afc6be0ba705344b1c22194e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.module.ts": {
+    "mtime": 1797539657.0156496,
+    "seen": 1797539734.421532,
+    "ast_hash": "a5b965f931184026e76f703f4217c42d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.repository.ts": {
+    "mtime": 1797539657.0158694,
+    "seen": 1797539734.421534,
+    "ast_hash": "00b12cba699ff482a805aa3c85ff2ef4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.schema.ts": {
+    "mtime": 1797537325.6567504,
+    "seen": 1797539734.421535,
+    "ast_hash": "869744720e25139ed78f60173ed82f89",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentCredentials/agentCredentials.service.ts": {
+    "mtime": 1797539657.0161514,
+    "seen": 1797539734.421536,
+    "ast_hash": "867ace0be3252a7dbc2fd6c5ad1c9b71",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentProvisioning/agentProvisioning.controller.ts": {
+    "mtime": 1797539657.0165427,
+    "seen": 1797539734.421537,
+    "ast_hash": "e7b92619d5b0348f3c76ddf21dd6abf9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentProvisioning/agentProvisioning.dto.ts": {
+    "mtime": 1797537606.3834753,
+    "seen": 1797539734.421538,
+    "ast_hash": "c0b60107ea167ac882c7c41468aa3471",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/agentProvisioning/agentProvisioning.module.ts": {
+    "mtime": 1797539657.016815,
+    "seen": 1797539734.421539,
+    "ast_hash": "d74df19f6af5eb0c32b1ff07c38d37fd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/auth/adminAuth.middleware.ts": {
+    "mtime": 1797539657.0179436,
+    "seen": 1797539734.4217222,
+    "ast_hash": "a5b2644930c8ed9308189a1b6fbf38d0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/deviceSurface/deviceSurface.controller.ts": {
+    "mtime": 1797539657.019873,
+    "seen": 1797539734.422017,
+    "ast_hash": "1f0fde3f9876d69c09eb7445ae0d05ba",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/deviceSurface/deviceSurface.dto.ts": {
+    "mtime": 1797537053.0993586,
+    "seen": 1797539734.422018,
+    "ast_hash": "fff781f5d6a85d5d61f1a97b7fa19f7c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/deviceSurface/deviceSurface.module.ts": {
+    "mtime": 1797539657.0201275,
+    "seen": 1797539734.4220202,
+    "ast_hash": "a576aed6c3241de10a4e183799060e87",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.controller.ts": {
+    "mtime": 1797539657.0228684,
+    "seen": 1797539734.422399,
+    "ast_hash": "7e10ac60663ba4d22032a5bce5ca3599",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.dto.ts": {
+    "mtime": 1797536944.3346665,
+    "seen": 1797539734.4224,
+    "ast_hash": "57f712e37e82bada7ffe967f95a107c3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.mapper.ts": {
+    "mtime": 1797539657.0230808,
+    "seen": 1797539734.4224021,
+    "ast_hash": "693145f37189f10d56a7266c145798d3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.module.ts": {
+    "mtime": 1797539657.0232334,
+    "seen": 1797539734.422403,
+    "ast_hash": "9244675885ae776d345dbb741ce3cb86",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.repository.ts": {
+    "mtime": 1797539657.0233536,
+    "seen": 1797539734.422404,
+    "ast_hash": "1755507f88a8f5254a50c53edc5948d0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.schema.ts": {
+    "mtime": 1797536944.3189402,
+    "seen": 1797539734.422405,
+    "ast_hash": "eacffeab4ee709def3db8648264cb1e9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareArtifacts/firmwareArtifacts.service.ts": {
+    "mtime": 1797539657.0235066,
+    "seen": 1797539734.422406,
+    "ast_hash": "030dea1a4bbecca1d885920fbc71e99b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.controller.ts": {
+    "mtime": 1797539657.0237713,
+    "seen": 1797539734.422407,
+    "ast_hash": "5ec91702225166aec18152e33d6eceba",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.dto.ts": {
+    "mtime": 1797537052.968814,
+    "seen": 1797539734.4224079,
+    "ast_hash": "593cabaa77609da28954f71beae65cdd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.mapper.ts": {
+    "mtime": 1797539657.0239668,
+    "seen": 1797539734.422409,
+    "ast_hash": "854058d0712ad5f06014ab62967b464d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.module.ts": {
+    "mtime": 1797539657.0240908,
+    "seen": 1797539734.42241,
+    "ast_hash": "dc683795b706b04e19ea2bfec800768a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.repository.ts": {
+    "mtime": 1797539657.0242162,
+    "seen": 1797539734.422411,
+    "ast_hash": "69e8ca4d662584863564bf5d96201b6d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.schema.ts": {
+    "mtime": 1797539657.0244102,
+    "seen": 1797539734.422412,
+    "ast_hash": "10099f15e313dca95e752e2921aee084",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/firmwareReleases/firmwareReleases.service.ts": {
+    "mtime": 1797539657.0247302,
+    "seen": 1797539734.422413,
+    "ast_hash": "0d1b5ae91bf5fe9477b839f71e8c25a3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.controller.ts": {
+    "mtime": 1797539657.0250845,
+    "seen": 1797539734.422414,
+    "ast_hash": "08154d831dcf7473558729b5b4ba06c6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.dto.ts": {
+    "mtime": 1797536380.990333,
+    "seen": 1797539734.422415,
+    "ast_hash": "e6d49c0322139d15ddcf1e95ac0e190f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.mapper.ts": {
+    "mtime": 1797539657.0256045,
+    "seen": 1797539734.422416,
+    "ast_hash": "7980eeaf3adfe613b61917f9f50a9405",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.module.ts": {
+    "mtime": 1797539657.0257223,
+    "seen": 1797539734.422417,
+    "ast_hash": "05b2ffa67d75bc89f2df2fe9b4c806ec",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.repository.ts": {
+    "mtime": 1797539657.025825,
+    "seen": 1797539734.4224188,
+    "ast_hash": "e0410deb54134c79408ce109ea4e3f0b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.schema.ts": {
+    "mtime": 1797536380.979841,
+    "seen": 1797539734.42242,
+    "ast_hash": "bc326b69f4bf68728feda94e9676e346",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/hardwareRevisions/hardwareRevisions.service.ts": {
+    "mtime": 1797539657.0261123,
+    "seen": 1797539734.422421,
+    "ast_hash": "a6611f015171fd9312c3d08eb6d95cb4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.controller.ts": {
+    "mtime": 1797539657.0264215,
+    "seen": 1797539734.4224482,
+    "ast_hash": "e7ed7b2678570478cd3d188212628b86",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.dto.ts": {
+    "mtime": 1797538401.636817,
+    "seen": 1797539734.4224489,
+    "ast_hash": "0da105262f3f4d7f3cc9c6f5965f972e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.mapper.ts": {
+    "mtime": 1797539657.0266304,
+    "seen": 1797539734.422451,
+    "ast_hash": "b33683397d63dcf2a11a64d82fc780ec",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.module.ts": {
+    "mtime": 1797539657.0267842,
+    "seen": 1797539734.422452,
+    "ast_hash": "69fb7340968a9cde6f8ba51ec8c48c0f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.repository.ts": {
+    "mtime": 1797539657.027056,
+    "seen": 1797539734.422453,
+    "ast_hash": "f66ac06ac107bd4002610936ff19a7cf",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.schema.ts": {
+    "mtime": 1797538354.0262244,
+    "seen": 1797539734.422454,
+    "ast_hash": "0196af196f107efaccf64e3cd1481e47",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/labelStudio.service.ts": {
+    "mtime": 1797539657.027484,
+    "seen": 1797539734.422455,
+    "ast_hash": "8e49b1a37576dbbc5b1f1c395b8b632b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/seedTemplates.ts": {
+    "mtime": 1797538354.0573733,
+    "seen": 1797539734.422456,
+    "ast_hash": "54af895a29a9899841030a8b038634d7",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/svgRenderer.ts": {
+    "mtime": 1797538354.0454595,
+    "seen": 1797539734.422457,
+    "ast_hash": "b405afe662477a9b3d7a3a053177ee5d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/labelStudio/svgSanitizer.ts": {
+    "mtime": 1797539657.0279756,
+    "seen": 1797539734.4224582,
+    "ast_hash": "a6b0177a1727c052c2843087fba078b4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.controller.ts": {
+    "mtime": 1797539657.02822,
+    "seen": 1797539734.422459,
+    "ast_hash": "cb990a3e4e60fcde253933dc075d266f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.dto.ts": {
+    "mtime": 1797539657.028699,
+    "seen": 1797539734.4224598,
+    "ast_hash": "036dc0264c04dd4d9cb643ac9b92e606",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.mapper.ts": {
+    "mtime": 1797539657.028992,
+    "seen": 1797539734.422461,
+    "ast_hash": "cedc6f632bf682eec9cb37d1565b80e2",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.module.ts": {
+    "mtime": 1797539657.0293965,
+    "seen": 1797539734.422462,
+    "ast_hash": "114b18cec7de8aedf1cb78bab4467dcd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.repository.ts": {
+    "mtime": 1797539657.0296988,
+    "seen": 1797539734.422463,
+    "ast_hash": "f5b75b7a4464b365c50ce663d321ea3e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.schema.ts": {
+    "mtime": 1797539657.0298908,
+    "seen": 1797539734.422464,
+    "ast_hash": "f86ea522d8c7f4c34e3502255ad15b2e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingBatches/manufacturingBatches.service.ts": {
+    "mtime": 1797539657.0302248,
+    "seen": 1797539734.422465,
+    "ast_hash": "2431cbd90c204b9bfd26a506e01b6eea",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.controller.ts": {
+    "mtime": 1797539657.0304832,
+    "seen": 1797539734.422466,
+    "ast_hash": "a6921576ce045c9d90c1298da144c08d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.mapper.ts": {
+    "mtime": 1797539657.0307221,
+    "seen": 1797539734.422467,
+    "ast_hash": "814c3a934e43348902c487dbc94f8895",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.module.ts": {
+    "mtime": 1797539657.0308714,
+    "seen": 1797539734.4224682,
+    "ast_hash": "032c5d7ec05d9e9c13d2351038e5ed8d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.policy.ts": {
+    "mtime": 1797539657.031147,
+    "seen": 1797539734.4224691,
+    "ast_hash": "5545ca04465cc959c9d46e45bc8b0551",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.repository.ts": {
+    "mtime": 1797539657.031277,
+    "seen": 1797539734.4224699,
+    "ast_hash": "9055d9645b8334dfa5cf386111fda429",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.schema.ts": {
+    "mtime": 1797537438.4924812,
+    "seen": 1797539734.4224708,
+    "ast_hash": "4a0fab9c809593f3534f81d1ac574feb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingCredentials/manufacturingCredentials.service.ts": {
+    "mtime": 1797539657.0315654,
+    "seen": 1797539734.422472,
+    "ast_hash": "aad7447e386ddcec2c3c99a036c8e90a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.controller.ts": {
+    "mtime": 1797539657.0317023,
+    "seen": 1797539734.422472,
+    "ast_hash": "75fcd5cd97aa7de2cfad2c697a8ffea6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.dto.ts": {
+    "mtime": 1797539657.0319304,
+    "seen": 1797539734.422473,
+    "ast_hash": "8379731181ba0978af29383fc290c78c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.mapper.ts": {
+    "mtime": 1797539657.032042,
+    "seen": 1797539734.422474,
+    "ast_hash": "3858196888786c57b5b695621d40c6b9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.module.ts": {
+    "mtime": 1797539657.032254,
+    "seen": 1797539734.422475,
+    "ast_hash": "a948f1fb1ed9e8484bfd14ef39c703bb",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.repository.ts": {
+    "mtime": 1797539657.032367,
+    "seen": 1797539734.422476,
+    "ast_hash": "0bd99c5aa70a0cf98f613fd340666e5a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.schema.ts": {
+    "mtime": 1797539657.0325031,
+    "seen": 1797539734.422477,
+    "ast_hash": "74590b231bb33cd812f090a7ab99833b",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/manufacturingProfiles/manufacturingProfiles.service.ts": {
+    "mtime": 1797539657.0327806,
+    "seen": 1797539734.4224782,
+    "ast_hash": "5e2c280b451db000622ecb1269837ea4",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.controller.ts": {
+    "mtime": 1797539657.033106,
+    "seen": 1797539734.4224792,
+    "ast_hash": "40dc58f5bf1fb955f15f3fe51f3cc330",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.dto.ts": {
+    "mtime": 1797538210.8447077,
+    "seen": 1797539734.4224799,
+    "ast_hash": "38240cc7fd17b7008f016693c59f9f76",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.mapper.ts": {
+    "mtime": 1797539657.0335677,
+    "seen": 1797539734.4224808,
+    "ast_hash": "450bf01b96ba12ef0fdc35184702ff16",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.module.ts": {
+    "mtime": 1797539657.033965,
+    "seen": 1797539734.422482,
+    "ast_hash": "3e34b3a53b032afd0757aa333e9534a0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.repository.ts": {
+    "mtime": 1797539657.034087,
+    "seen": 1797539734.422483,
+    "ast_hash": "0eb8e10b58393f1fa2c8d88ff2320088",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.schema.ts": {
+    "mtime": 1797538662.4732218,
+    "seen": 1797539734.422484,
+    "ast_hash": "fded53c034c2e808228e3eb2e2fc67e2",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/matterIdentities.service.ts": {
+    "mtime": 1797539657.034638,
+    "seen": 1797539734.4224849,
+    "ast_hash": "dde87bdd7d91543df38ce7e50e3fe979",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/matterIdentities/providers.ts": {
+    "mtime": 1797539657.0349598,
+    "seen": 1797539734.422486,
+    "ast_hash": "3c38827c01023f499f24eba425ccd21f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.controller.ts": {
+    "mtime": 1797539657.0352066,
+    "seen": 1797539734.422487,
+    "ast_hash": "9c1702aeb7bb564a1db4767da493cca2",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.dto.ts": {
+    "mtime": 1797538312.8584745,
+    "seen": 1797539734.422488,
+    "ast_hash": "eb17c2e2fde429236b39f24038c9398e",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.mapper.ts": {
+    "mtime": 1797539657.035392,
+    "seen": 1797539734.422495,
+    "ast_hash": "81cfc1bbbe5fca21674c09740fca650a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.module.ts": {
+    "mtime": 1797539657.0356543,
+    "seen": 1797539734.422496,
+    "ast_hash": "683f5d2c775cdd62df24bbc6ee1c6b36",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.repository.ts": {
+    "mtime": 1797539657.0358014,
+    "seen": 1797539734.422497,
+    "ast_hash": "29d2cc68efe2162bfc290526e0dc8a89",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.schema.ts": {
+    "mtime": 1797539657.0360448,
+    "seen": 1797539734.422498,
+    "ast_hash": "c66d972729b561ac55bbd4e9785bdd9d",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/onboardingAssets/onboardingAssets.service.ts": {
+    "mtime": 1797539657.036199,
+    "seen": 1797539734.4224992,
+    "ast_hash": "8b442833b4a9cb8718dc5169fdb4efd9",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.controller.ts": {
+    "mtime": 1797539657.0365927,
+    "seen": 1797539734.4224992,
+    "ast_hash": "486604c720c7eccc4341f731172cd440",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.dto.ts": {
+    "mtime": 1797537053.0015264,
+    "seen": 1797539734.422501,
+    "ast_hash": "2eadf32790ce86a01177124e954e91d0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.mapper.ts": {
+    "mtime": 1797539657.036815,
+    "seen": 1797539734.4225018,
+    "ast_hash": "d9c52c996c9545215f541d02682eccc1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.module.ts": {
+    "mtime": 1797539657.0369656,
+    "seen": 1797539734.422503,
+    "ast_hash": "e9fdf99f833fc341e410dc4ba22193d0",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.repository.ts": {
+    "mtime": 1797539657.0373259,
+    "seen": 1797539734.422504,
+    "ast_hash": "009fb6f28ca7206b76a366e148000615",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.schema.ts": {
+    "mtime": 1797539657.037515,
+    "seen": 1797539734.422505,
+    "ast_hash": "cbc03e3e4f709787872323646b9b649c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/otaDeployments/otaDeployments.service.ts": {
+    "mtime": 1797539657.0379274,
+    "seen": 1797539734.422506,
+    "ast_hash": "49eace18d776aea6cc790c2f86bf565a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.controller.ts": {
+    "mtime": 1797539657.0389762,
+    "seen": 1797539734.422632,
+    "ast_hash": "aa146dd0c3aab263d041000186fcfc5f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.dto.ts": {
+    "mtime": 1797537516.469367,
+    "seen": 1797539734.422634,
+    "ast_hash": "e0c51b2f5736e40e09e358f8b2c67015",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.mapper.ts": {
+    "mtime": 1797539657.0393472,
+    "seen": 1797539734.422635,
+    "ast_hash": "3ed1ba77416051707fe1cc62222a24ad",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.module.ts": {
+    "mtime": 1797539657.0396304,
+    "seen": 1797539734.422636,
+    "ast_hash": "76d3436d8fb91cc9d82ff7f0473bb479",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.repository.ts": {
+    "mtime": 1797539657.039791,
+    "seen": 1797539734.422637,
+    "ast_hash": "33bb090dcfb8875d09d747e9d427b5f6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.schema.ts": {
+    "mtime": 1797539657.0400815,
+    "seen": 1797539734.4226382,
+    "ast_hash": "34aaa5ce440d6eb1c2071a705649364f",
+    "semantic_hash": ""
+  },
+  "apps/api/src/modules/provisioningJobs/provisioningJobs.service.ts": {
+    "mtime": 1797539657.0405676,
+    "seen": 1797539734.4226391,
+    "ast_hash": "adc0a828bb89646125aca24899a278e8",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/helpers/createTestApp.ts": {
+    "mtime": 1797539657.0460355,
+    "seen": 1797539734.422987,
+    "ast_hash": "8d324d43ba5000baf39ca375dd79ded7",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/helpers/postgresContainer.ts": {
+    "mtime": 1797535962.2190895,
+    "seen": 1797539734.422988,
+    "ast_hash": "6c0f0c0fa11ba710958a33e8a5b7f719",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/catalogueDevices.int.test.ts": {
+    "mtime": 1797539657.0464249,
+    "seen": 1797539734.4229891,
+    "ast_hash": "e179e078494caa1f5c4995ca9636970f",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/diagnosticsRetention.int.test.ts": {
+    "mtime": 1797539657.0466735,
+    "seen": 1797539734.42299,
+    "ast_hash": "c291fcfe506380dcff1520662d93e88d",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/firmwareOta.int.test.ts": {
+    "mtime": 1797539657.0470662,
+    "seen": 1797539734.422991,
+    "ast_hash": "453f437333924b568f8d97b2f4e96524",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/identityAudit.int.test.ts": {
+    "mtime": 1797539657.0474253,
+    "seen": 1797539734.422992,
+    "ast_hash": "ea93dd4f08f93aa435acb056bd2f9c2d",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/matterLabels.int.test.ts": {
+    "mtime": 1797539657.0483272,
+    "seen": 1797539734.4229949,
+    "ast_hash": "6d1c33a135140ab14d18d28722ecae8c",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/integration/p7Additions.int.test.ts": {
+    "mtime": 1797539657.0487604,
+    "seen": 1797539734.422996,
+    "ast_hash": "918340faa868f91937915e0549ead78c",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/infrastructure/rateLimiter.test.ts": {
+    "mtime": 1797539657.0508447,
+    "seen": 1797539734.423129,
+    "ast_hash": "474dc49ea20c9d41b729637287fc7543",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/labelStudio/svgSanitizer.test.ts": {
+    "mtime": 1797539657.051064,
+    "seen": 1797539734.42313,
+    "ast_hash": "af0d516b15b5187c96db7a3708e9c66b",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/manufacturingCredentials/manufacturingCredentials.policy.test.ts": {
+    "mtime": 1797539657.0513737,
+    "seen": 1797539734.423131,
+    "ast_hash": "045f0e65370bb8a44bb35006ba902597",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/storage/firmwareFs.test.ts": {
+    "mtime": 1797539657.0516171,
+    "seen": 1797539734.423132,
+    "ast_hash": "92b8e71f4eab9bb5b6cc97d3f637644c",
+    "semantic_hash": ""
+  },
+  "apps/api/tests/unit/tooling/moduleStructure.test.ts": {
+    "mtime": 1797539687.9167597,
+    "seen": 1797539734.423133,
+    "ast_hash": "03e0179619f0067e24a585bac437fb7b",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/apiClient.ts": {
+    "mtime": 1797537769.044704,
+    "seen": 1797539734.423299,
+    "ast_hash": "dc839f04c03b2a67baa53ae90a187408",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/exec/safeExec.ts": {
+    "mtime": 1797537705.9005153,
+    "seen": 1797539734.4233239,
+    "ast_hash": "fb266640b52f56cb3ff31d9beea11cf3",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/jobRunner.ts": {
+    "mtime": 1797539657.0657911,
+    "seen": 1797539734.423327,
+    "ast_hash": "e2ebfc2dff3d067ba55aa16808174aa5",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/providers/espMatter.ts": {
+    "mtime": 1797539657.0662224,
+    "seen": 1797539734.42333,
+    "ast_hash": "6ff9fef6c1080909c604bae2884b5803",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/specValidator.ts": {
+    "mtime": 1797533452.7873425,
+    "seen": 1797539734.423359,
+    "ast_hash": "5d49ef43d04bf8225289f2c83bfbca78",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/storage/jobDir.ts": {
+    "mtime": 1797537705.9097848,
+    "seen": 1797539734.42336,
+    "ast_hash": "8e04fedb141192b8096db384d7da85b8",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/targetLock.test.ts": {
+    "mtime": 1797539657.0683262,
+    "seen": 1797539734.423361,
+    "ast_hash": "d917c72033d6389d14f6cfd9a6a105cc",
+    "semantic_hash": ""
+  },
+  "apps/manufacturing-agent/src/targetLock.ts": {
+    "mtime": 1797533452.7848196,
+    "seen": 1797539734.423362,
+    "ast_hash": "d0d12e8c9808dd164f94eed96d4e9046",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/appShell.tsx": {
+    "mtime": 1797539657.05424,
+    "seen": 1797539734.423508,
+    "ast_hash": "57d795c5386507533efb8cf324c0b792",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/commandPalette.tsx": {
+    "mtime": 1797539255.9847076,
+    "seen": 1797539734.423509,
+    "ast_hash": "93ddb58f9d0ef74d7e80e9eb3dc7204a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/identifierChip.tsx": {
+    "mtime": 1797534610.3220234,
+    "seen": 1797539734.42351,
+    "ast_hash": "7f541ac4a9e73046f7e0e4d3ed51dbd3",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/oneTimeSecretDialog.tsx": {
+    "mtime": 1797534939.1781995,
+    "seen": 1797539734.423511,
+    "ast_hash": "7612435ef652c32c471146fe368c2ace",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/agentCredentials/agentCredentialsPage.tsx": {
+    "mtime": 1797539657.0584555,
+    "seen": 1797539734.423859,
+    "ast_hash": "f7ea89d10d33ea74a8d6d5d0a06821f9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/audit/auditLogsPage.tsx": {
+    "mtime": 1797535001.6720686,
+    "seen": 1797539734.42386,
+    "ast_hash": "feab4d24a210f3e561d3807ac0f385c9",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/auth/accountPage.tsx": {
+    "mtime": 1797539657.0588803,
+    "seen": 1797539734.423861,
+    "ast_hash": "800348a465dcaad1b7b4c45698546de8",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/auth/authContext.tsx": {
+    "mtime": 1797534939.1730125,
+    "seen": 1797539734.423862,
+    "ast_hash": "8c51d5f17a0cc6987337db7823719003",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/auth/loginPage.tsx": {
+    "mtime": 1797539657.0591516,
+    "seen": 1797539734.423863,
+    "ast_hash": "c02b46edf2eeb47282f2b3be1891ecb7",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/devices/deviceCrossDomainCards.tsx": {
+    "mtime": 1797539657.0593576,
+    "seen": 1797539734.4238641,
+    "ast_hash": "4197fec95bb37160ddb8706074f07772",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/devices/deviceDetailPage.tsx": {
+    "mtime": 1797539657.0595756,
+    "seen": 1797539734.423866,
+    "ast_hash": "777db137a77c5d1e051446ac4e17e4dc",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/devices/devicesPage.tsx": {
+    "mtime": 1797539657.0598094,
+    "seen": 1797539734.423867,
+    "ast_hash": "299683c1e16b3da3510ecdfd520afb66",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/diagnostics/diagnosticsPage.tsx": {
+    "mtime": 1797538936.6089096,
+    "seen": 1797539734.423868,
+    "ast_hash": "85c8645f4567fb5836367207ebe43c63",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/downloads/downloadsPage.tsx": {
+    "mtime": 1797537191.0993342,
+    "seen": 1797539734.423869,
+    "ast_hash": "52e949314cc86fae13065fe4ab40bb25",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/firmwareArtifacts/firmwareArtifactsPage.tsx": {
+    "mtime": 1797539657.060305,
+    "seen": 1797539734.4238698,
+    "ast_hash": "24bcbec0d4bff83844074d9b1f3a61c2",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/firmwareReleases/firmwareReleasesPage.tsx": {
+    "mtime": 1797539657.060669,
+    "seen": 1797539734.423871,
+    "ast_hash": "b3e6de6485c11212090620da1eb00774",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/hardwareRevisions/hardwareRevisionsPage.tsx": {
+    "mtime": 1797539657.0613747,
+    "seen": 1797539734.423872,
+    "ast_hash": "a735b58ab3d9ccf63478c9d096c1c88a",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/labelTemplates/labelTemplatesPage.tsx": {
+    "mtime": 1797538624.0995314,
+    "seen": 1797539734.423873,
+    "ast_hash": "95383faba7573ca657a236c78e89b3cf",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/manufacturingBatches/manufacturingBatchesPage.tsx": {
+    "mtime": 1797539657.0618632,
+    "seen": 1797539734.4238741,
+    "ast_hash": "f77c1799f46a9e27ad497a60c0354532",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/manufacturingProfiles/manufacturingProfilesPage.tsx": {
+    "mtime": 1797539657.062233,
+    "seen": 1797539734.423875,
+    "ast_hash": "a9c586d34803514d56eaa0ff1d047e47",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/matterIdentities/matterIdentitiesPage.tsx": {
+    "mtime": 1797539657.0626516,
+    "seen": 1797539734.423876,
+    "ast_hash": "c75dfb59dd0dde783e8703dbbba26410",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/otaDeployments/otaDeploymentsPage.tsx": {
+    "mtime": 1797539657.0628994,
+    "seen": 1797539734.423877,
+    "ast_hash": "18832290da60dcdf9056f75dd1d111b8",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/products/productsPage.tsx": {
+    "mtime": 1797539657.063112,
+    "seen": 1797539734.423878,
+    "ast_hash": "67e647d0b78e287eefd62654ecdb2cae",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/provisioning/provisioningJobsPage.tsx": {
+    "mtime": 1797539657.063449,
+    "seen": 1797539734.423879,
+    "ast_hash": "ebaeb355d9a546bbc36868cc67bbb6ae",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/signing/signingPage.tsx": {
+    "mtime": 1797537190.9685936,
+    "seen": 1797539734.4238799,
+    "ast_hash": "ede351eebfe91750ae91c728e2b899b8",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/users/usersPage.tsx": {
+    "mtime": 1797539657.063906,
+    "seen": 1797539734.423881,
+    "ast_hash": "cc0c0b2d1acea6c104336f8622e411de",
+    "semantic_hash": ""
+  },
+  "packages/contracts/src/authAudit.ts": {
+    "mtime": 1797539133.188915,
+    "seen": 1797539734.4240372,
+    "ast_hash": "061deb5daa5e249e739fccda51ecb790",
+    "semantic_hash": ""
+  },
+  "packages/contracts/src/firmwareOta.ts": {
+    "mtime": 1797539657.0699697,
+    "seen": 1797539734.424105,
+    "ast_hash": "7fd430720ce1079fef29ac0b109de62c",
+    "semantic_hash": ""
+  },
+  "packages/contracts/src/stateMachine.ts": {
+    "mtime": 1797534630.1621523,
+    "seen": 1797539734.4242141,
+    "ast_hash": "3128c29ee50a7f6bd99bc7cde680213f",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
-    "mtime": 1797535995.720919,
-    "seen": 1797536026.0680041,
-    "ast_hash": "faa0c2395664f9718eb481bfba968c3d",
+    "mtime": 1797538167.5689309,
+    "seen": 1797538679.800241,
+    "ast_hash": "57f673c9a1c6196c81d9b99b4180e355",
     "semantic_hash": ""
   }
 }

@@ -22,7 +22,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { FirmwareReferenceInputDto } from '@/common/http/firmware-reference.dto';
+import { FirmwareReferenceInputDto } from '@/common/http/firmwareReference.dto';
 
 export class HardwareIdentityInputDto {
   @IsOptional()

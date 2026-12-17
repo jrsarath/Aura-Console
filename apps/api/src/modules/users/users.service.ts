@@ -9,7 +9,7 @@ import {
   type UserStatus,
 } from '@aura/contracts';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ApiException } from '@/common/errors/api-exception';
+import { ApiException } from '@/common/errors/apiException';
 import { generateUuidV7 } from '@/common/utils/id';
 import { DatabaseService } from '@/infrastructure/database/database.service';
 import { decodeCursor, encodeCursor } from '@/infrastructure/database/helpers';

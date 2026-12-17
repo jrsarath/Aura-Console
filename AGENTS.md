@@ -88,17 +88,21 @@ pnpm --filter @aura/api db:migrate
 
 All new modules and refactors MUST follow [`docs/engineering/module-development-guidelines.md`](docs/engineering/module-development-guidelines.md):
 
-- **Project layout (`apps/api`):**
+- **Project layout (`apps/api` & `apps/web`):**
+  - Monorepo workspace folders under `apps/*` and `packages/*` may use `kebab-case` (e.g. `apps/manufacturing-agent`, `packages/matter-codec`).
+  - **No `kebab-case` inside projects** (`apps/*/src`, `apps/*/scripts`, `apps/*/tests`, `packages/*/src`): use `camelCase` for all folders and filenames (e.g. `modules/agentCredentials/agentCredentials.service.ts`, `components/commandPalette.tsx`).
+  - Frontend (`apps/web/src/`) organizes domain pages under `src/modules/<module>/` (matching backend `apps/api/src/modules/<module>/`, never `features/`).
   - `src/config/env.schema.ts` is the **only** place that reads `process.env`.
   - `src/common/` holds cross-module utilities with zero business rules; `src/infrastructure/` holds external adapters; `src/modules/<module>/` holds one business capability per folder.
   - New operator/dev scripts live in `scripts/<tool>/` (never in `src/`).
   - New tests live in `tests/unit/<area>/` (`<subject>.test.ts` or `<subject>.<flow>.test.ts`), `tests/integration/` (`<feature>.int.test.ts`), `tests/e2e/` (`<feature>.e2e.test.ts`), `tests/contracts/` (`<port>.contract.ts`), and `tests/helpers/`.
 - **Module structure (`src/modules/<module>/`):**
   - Allowed kinds: `<module>.{module,routes,controller,service,repository,schema,dto,types,errors,mapper,policy,audit,utils}.ts`, plus purpose-named helpers without a kind suffix.
-  - **Create only what you need**, and **allow at most one file of each kind per module** named after the module (`<module>.<kind>.ts`). Enforced automatically by `apps/api/tests/unit/tooling/module-structure.test.ts`.
+  - **Create only what you need**, and **allow at most one file of each kind per module** named after the module (`<module>.<kind>.ts`). Enforced automatically by `apps/api/tests/unit/tooling/moduleStructure.test.ts`.
   - **One-way dependencies:** `routes/controller → service → repository`. Services never touch Express; controllers never query Drizzle directly.
 - **Naming:**
-  - Files: `kebab-case.ts`. Folders: lowercase, plural where natural.
+  - Monorepo workspaces (`apps/*`, `packages/*`): `kebab-case`.
+  - Files & folders inside projects: `camelCase` (no hyphens `-`).
   - Classes: `PascalCase` + layer (`ProductsService`). Interfaces: no `I` prefix (`AuthContext`).
   - Functions: `camelCase`; `create…` / `build…` for factories and builders.
   - Constants & env vars: `SCREAMING_SNAKE_CASE` with time-unit suffixes (`*_MS`, `*_MINUTES`, `*_DAYS`).

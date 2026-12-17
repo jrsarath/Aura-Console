@@ -8,32 +8,34 @@ import {
   useRouterState,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { ShieldAlertIcon, ShieldCheckIcon } from 'lucide-react';
-import { AppShell } from '@/components/app-shell';
-import { IdentifierChip } from '@/components/identifier-chip';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ShieldCheckIcon } from 'lucide-react';
+import { AppShell } from '@/components/appShell';
+import { IdentifierChip } from '@/components/identifierChip';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { AgentCredentialsPage } from '@/features/agent-credentials/agent-credentials-page';
-import { AuditLogsPage } from '@/features/audit/audit-logs-page';
-import { AccountPage } from '@/features/auth/account-page';
-import { useSession } from '@/features/auth/auth-context';
-import { LoginPage } from '@/features/auth/login-page';
-import { DeviceDetailPage } from '@/features/devices/device-detail-page';
-import { DevicesPage } from '@/features/devices/devices-page';
-import { DownloadsPage } from '@/features/downloads/downloads-page';
-import { FirmwareArtifactsPage } from '@/features/firmware-artifacts/firmware-artifacts-page';
-import { FirmwareReleasesPage } from '@/features/firmware-releases/firmware-releases-page';
-import { FirmwaresPage } from '@/features/firmwares/firmwares-page';
-import { HardwareRevisionsPage } from '@/features/hardware-revisions/hardware-revisions-page';
-import { ManufacturingBatchesPage } from '@/features/manufacturing-batches/manufacturing-batches-page';
-import { ManufacturingProfilesPage } from '@/features/manufacturing-profiles/manufacturing-profiles-page';
-import { OtaDeploymentsPage } from '@/features/ota-deployments/ota-deployments-page';
-import { ProductsPage } from '@/features/products/products-page';
-import { ProvisioningJobsPage } from '@/features/provisioning/provisioning-jobs-page';
-import { SigningPage } from '@/features/signing/signing-page';
-import { UsersPage } from '@/features/users/users-page';
+import { AgentCredentialsPage } from '@/modules/agentCredentials/agentCredentialsPage';
+import { AuditLogsPage } from '@/modules/audit/auditLogsPage';
+import { AccountPage } from '@/modules/auth/accountPage';
+import { useSession } from '@/modules/auth/authContext';
+import { LoginPage } from '@/modules/auth/loginPage';
+import { DeviceDetailPage } from '@/modules/devices/deviceDetailPage';
+import { DevicesPage } from '@/modules/devices/devicesPage';
+import { DiagnosticsPage } from '@/modules/diagnostics/diagnosticsPage';
+import { DownloadsPage } from '@/modules/downloads/downloadsPage';
+import { FirmwareArtifactsPage } from '@/modules/firmwareArtifacts/firmwareArtifactsPage';
+import { FirmwareReleasesPage } from '@/modules/firmwareReleases/firmwareReleasesPage';
+import { FirmwaresPage } from '@/modules/firmwares/firmwaresPage';
+import { HardwareRevisionsPage } from '@/modules/hardwareRevisions/hardwareRevisionsPage';
+import { LabelTemplatesPage } from '@/modules/labelTemplates/labelTemplatesPage';
+import { ManufacturingBatchesPage } from '@/modules/manufacturingBatches/manufacturingBatchesPage';
+import { ManufacturingProfilesPage } from '@/modules/manufacturingProfiles/manufacturingProfilesPage';
+import { MatterIdentitiesPage } from '@/modules/matterIdentities/matterIdentitiesPage';
+import { OtaDeploymentsPage } from '@/modules/otaDeployments/otaDeploymentsPage';
+import { ProductsPage } from '@/modules/products/productsPage';
+import { ProvisioningJobsPage } from '@/modules/provisioning/provisioningJobsPage';
+import { SigningPage } from '@/modules/signing/signingPage';
+import { UsersPage } from '@/modules/users/usersPage';
 
 const SURFACE_DETAILS = [
   { id: HTTP_SURFACES[0], path: 'GET /', auth: 'None (200 OK empty liveness probe)' },
@@ -51,7 +53,7 @@ function OverviewPage() {
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Aura Console</h1>
-          <Badge variant="secondary">Phase P4 — Manufacturing &amp; Provisioning</Badge>
+          <Badge variant="secondary">v3.0 — All Phases Complete</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
           Signed in as {session?.user.name} ({session?.user.role}).
@@ -108,27 +110,6 @@ function OverviewPage() {
       </section>
     </div>
   );
-}
-
-function makePlaceholderPage(title: string, phase: string) {
-  return function PlaceholderPage() {
-    return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <Badge variant="outline">{phase}</Badge>
-        </div>
-        <Alert>
-          <ShieldAlertIcon />
-          <AlertTitle>Scheduled for {phase}</AlertTitle>
-          <AlertDescription>
-            This route is registered in the Operations Dashboard shell and will be connected once its backend module
-            ships.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  };
 }
 
 function RootLayout() {
@@ -276,19 +257,23 @@ const provisioningJobsRoute = createRoute({
   component: ProvisioningJobsPage,
 });
 
-const PLACEHOLDER_SPECS = [
-  ['/diagnostics', 'Device health', 'Phase P6'],
-  ['/matter-identities', 'Matter identities', 'Phase P5'],
-  ['/label-templates', 'Label studio', 'Phase P5'],
-] as const;
+const matterIdentitiesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/matter-identities',
+  component: MatterIdentitiesPage,
+});
 
-const placeholderRoutes = PLACEHOLDER_SPECS.map(([path, title, phase]) =>
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path,
-    component: makePlaceholderPage(title, phase),
-  }),
-);
+const labelTemplatesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/label-templates',
+  component: LabelTemplatesPage,
+});
+
+const diagnosticsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/diagnostics',
+  component: DiagnosticsPage,
+});
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
@@ -310,7 +295,9 @@ const routeTree = rootRoute.addChildren([
   downloadsRoute,
   agentCredentialsRoute,
   provisioningJobsRoute,
-  ...placeholderRoutes,
+  matterIdentitiesRoute,
+  labelTemplatesRoute,
+  diagnosticsRoute,
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

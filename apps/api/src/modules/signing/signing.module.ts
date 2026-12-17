@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { FirmwareFsService } from '@/infrastructure/storage/firmware-fs';
+import { FirmwareFsService } from '@/infrastructure/storage/firmwareFs';
 import { SigningController } from './signing.controller';
 import { SigningRepository } from './signing.repository';
 import { SigningService } from './signing.service';
