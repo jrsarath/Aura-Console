@@ -14,16 +14,20 @@ coverage/
 .env.local
 .env.*.local
 !.env.example
-keys/
+/keys/
+/apps/api/keys/
 *.pem
 *.key
 *.der
 
 # Runtime data & logs
-firmwares/
-logs/
+/firmwares/
+/apps/api/firmwares/
+/logs/
+/apps/api/logs/
 *.log
-manufacturing-data/
+/manufacturing-data/
+/apps/manufacturing-agent/manufacturing-data/
 
 # OS & editor files
 .DS_Store
