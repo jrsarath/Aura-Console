@@ -12,7 +12,7 @@ import {
   type ReleaseReadinessDto,
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusIcon, ShieldCheckIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon, ShieldCheckIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -44,6 +44,12 @@ export function FirmwareReleasesPage() {
   const [name, setName] = useState('');
   const [channel, setChannel] = useState<FirmwareChannel>('stable');
   const [readinessCheck, setReadinessCheck] = useState<ReleaseReadinessDto | null>(null);
+
+  const [editTarget, setEditTarget] = useState<FirmwareReleaseDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editVersion, setEditVersion] = useState('');
+  const [editChannel, setEditChannel] = useState<FirmwareChannel>('stable');
+  const [editReleaseNotes, setEditReleaseNotes] = useState('');
 
   const releasesQuery = useQuery({
     queryKey: ['firmware-releases'],
@@ -102,9 +108,47 @@ export function FirmwareReleasesPage() {
     onSuccess: (res) => setReadinessCheck(res),
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No release selected');
+      }
+      const payload: Record<string, unknown> = {
+        name: editName.trim(),
+        releaseNotes: editReleaseNotes.trim() || null,
+      };
+      if (editTarget.status === 'draft') {
+        payload.version = editVersion.trim();
+        payload.channel = editChannel;
+      }
+      return adminFetch<FirmwareReleaseDto>(`/firmware-releases/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['firmware-releases'] });
+    },
+  });
+
+  const openEditDialog = (rel: FirmwareReleaseDto) => {
+    setEditTarget(rel);
+    setEditName(rel.name);
+    setEditVersion(rel.version);
+    setEditChannel(rel.channel);
+    setEditReleaseNotes(rel.releaseNotes ?? '');
+    updateMutation.reset();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   return (
@@ -194,6 +238,12 @@ export function FirmwareReleasesPage() {
                           Check readiness
                         </Button>
                         <Can capability="firmware-releases:write">
+                          {rel.status !== 'retired' && (
+                            <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(rel)}>
+                              <PencilIcon data-icon="inline-start" />
+                              Edit
+                            </Button>
+                          )}
                           {nextStates.map((target) => (
                             <Button
                               key={target}
@@ -324,6 +374,86 @@ export function FirmwareReleasesPage() {
                 disabled={!productId || !hardwareRevisionId || !artifactId || createMutation.isPending}
               >
                 {createMutation.isPending ? 'Creating…' : 'Create release'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit firmware release {editTarget?.version}</DialogTitle>
+            <DialogDescription>
+              {editTarget?.status === 'draft'
+                ? 'Version and channel can only be modified while the release is in draft.'
+                : 'Identity fields are frozen outside draft; only name and release notes can be updated.'}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update release</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            {editTarget?.status === 'draft' && (
+              <>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="edit-rel-ver">Version (semver)</Label>
+                  <Input
+                    id="edit-rel-ver"
+                    required
+                    value={editVersion}
+                    onChange={(e) => setEditVersion(e.target.value)}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label>Channel</Label>
+                  <Select value={editChannel} onValueChange={(val) => setEditChannel(val as FirmwareChannel)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {FIRMWARE_CHANNELS.map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-rel-name">Name</Label>
+              <Input
+                id="edit-rel-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-rel-notes">Release notes</Label>
+              <textarea
+                id="edit-rel-notes"
+                className="min-h-24 w-full rounded-md border bg-background p-3 text-sm"
+                placeholder="Optional release notes"
+                value={editReleaseNotes}
+                onChange={(e) => setEditReleaseNotes(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>

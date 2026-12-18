@@ -8,7 +8,7 @@ import {
   type UserStatus,
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRoundIcon, PlusIcon } from 'lucide-react';
+import { KeyRoundIcon, PencilIcon, PlusIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { OneTimeSecretDialog } from '@/shared/components/OneTimeSecretDialog';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
@@ -40,6 +40,10 @@ export function UsersPage() {
   const [name, setName] = useState('');
   const [role, setRole] = useState<UserRole>('operator');
 
+  const [editTarget, setEditTarget] = useState<UserDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editRole, setEditRole] = useState<UserRole>('operator');
+
   const [secretModal, setSecretModal] = useState<{ title: string; description: string; value: string } | null>(null);
 
   const usersQuery = useQuery({
@@ -70,15 +74,27 @@ export function UsersPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (vars: { id: string; role?: UserRole; status?: UserStatus }) =>
+    mutationFn: (vars: { id: string; name?: string; role?: UserRole; status?: UserStatus }) =>
       adminFetch<UserDto>(`/users/${vars.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ role: vars.role, status: vars.status }),
+        body: JSON.stringify({
+          ...(vars.name !== undefined ? { name: vars.name } : {}),
+          ...(vars.role !== undefined ? { role: vars.role } : {}),
+          ...(vars.status !== undefined ? { status: vars.status } : {}),
+        }),
       }),
     onSuccess: () => {
+      setEditTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['users'] });
     },
   });
+
+  const openEditDialog = (user: UserDto) => {
+    setEditTarget(user);
+    setEditName(user.name);
+    setEditRole(user.role);
+    updateMutation.reset();
+  };
 
   const resetPasswordMutation = useMutation({
     mutationFn: (user: UserDto) =>
@@ -100,6 +116,19 @@ export function UsersPage() {
   const handleCreate = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEdit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!editTarget) {
+      return;
+    }
+    const isSelfEdit = editTarget.id === session?.user.id;
+    updateMutation.mutate({
+      id: editTarget.id,
+      name: editName.trim(),
+      ...(isSelfEdit ? {} : { role: editRole }),
+    });
   };
 
   return (
@@ -173,9 +202,13 @@ export function UsersPage() {
                     <TableCell className="text-right">
                       <Can capability="users:manage">
                         <div className="flex justify-end gap-2">
+                          <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(user)}>
+                            <PencilIcon data-icon="inline-start" />
+                            Edit
+                          </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant={user.status === 'active' ? 'destructive' : 'outline'}
                             size="sm"
                             disabled={isSelf || updateMutation.isPending}
                             onClick={() =>
@@ -255,6 +288,68 @@ export function UsersPage() {
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? 'Creating…' : 'Create operator'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit operator {editTarget?.email}</DialogTitle>
+            <DialogDescription>
+              Changing an operator&apos;s role revokes all active browser sessions for that account.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEdit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update operator</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-op-name">Name</Label>
+              <Input
+                id="edit-op-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-op-role">Role</Label>
+              <Select
+                value={editRole}
+                onValueChange={(val) => setEditRole(val as UserRole)}
+                disabled={editTarget?.id === session?.user.id}
+              >
+                <SelectTrigger id="edit-op-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {USER_ROLES.map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {r}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              {editTarget?.id === session?.user.id && (
+                <p className="text-xs text-muted-foreground">You cannot change your own role.</p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>

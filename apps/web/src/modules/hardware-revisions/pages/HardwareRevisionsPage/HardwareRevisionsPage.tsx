@@ -1,6 +1,6 @@
 import type { HardwareRevisionDto, PaginatedResponse, ProductDto } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -29,6 +29,13 @@ export function HardwareRevisionsPage() {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [chip, setChip] = useState('ESP32-C6');
+
+  const [editTarget, setEditTarget] = useState<HardwareRevisionDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editChip, setEditChip] = useState('');
+  const [editPartitionScheme, setEditPartitionScheme] = useState('');
+  const [editEspIdfVersion, setEditEspIdfVersion] = useState('');
+  const [editEspMatterVersion, setEditEspMatterVersion] = useState('');
 
   const productsQuery = useQuery({
     queryKey: ['products'],
@@ -67,9 +74,46 @@ export function HardwareRevisionsPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No revision selected');
+      }
+      return adminFetch<HardwareRevisionDto>(`/hardware-revisions/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editName.trim(),
+          chip: editChip.trim() || null,
+          partitionScheme: editPartitionScheme.trim() || null,
+          espIdfVersion: editEspIdfVersion.trim() || null,
+          espMatterVersion: editEspMatterVersion.trim() || null,
+        }),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['hardware-revisions'] });
+    },
+  });
+
+  const openEditDialog = (rev: HardwareRevisionDto) => {
+    setEditTarget(rev);
+    setEditName(rev.name);
+    setEditChip(rev.chip ?? '');
+    setEditPartitionScheme(rev.partitionScheme ?? '');
+    setEditEspIdfVersion(rev.espIdfVersion ?? '');
+    setEditEspMatterVersion(rev.espMatterVersion ?? '');
+    updateMutation.reset();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   return (
@@ -101,7 +145,7 @@ export function HardwareRevisionsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Chip</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -123,15 +167,21 @@ export function HardwareRevisionsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <Can capability="hardware-revisions:write">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={toggleMutation.isPending}
-                        onClick={() => toggleMutation.mutate({ id: rev.id, active: !rev.active })}
-                      >
-                        {rev.active ? 'Deactivate' : 'Activate'}
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(rev)}>
+                          <PencilIcon data-icon="inline-start" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={rev.active ? 'destructive' : 'outline'}
+                          size="sm"
+                          disabled={toggleMutation.isPending}
+                          onClick={() => toggleMutation.mutate({ id: rev.id, active: !rev.active })}
+                        >
+                          {rev.active ? 'Deactivate' : 'Activate'}
+                        </Button>
+                      </div>
                     </Can>
                   </TableCell>
                 </TableRow>
@@ -192,6 +242,75 @@ export function HardwareRevisionsPage() {
               </Button>
               <Button type="submit" disabled={!productId || createMutation.isPending}>
                 {createMutation.isPending ? 'Creating…' : 'Create revision'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit hardware revision {editTarget?.code}</DialogTitle>
+            <DialogDescription>Product and revision code are immutable after creation.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update revision</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-rev-name">Name</Label>
+              <Input
+                id="edit-rev-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-rev-chip">Chip</Label>
+              <Input id="edit-rev-chip" value={editChip} onChange={(e) => setEditChip(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-rev-partition">Partition scheme (optional)</Label>
+              <Input
+                id="edit-rev-partition"
+                placeholder="8MB dual OTA"
+                value={editPartitionScheme}
+                onChange={(e) => setEditPartitionScheme(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="edit-rev-idf">ESP-IDF version</Label>
+                <Input
+                  id="edit-rev-idf"
+                  placeholder="v5.4"
+                  value={editEspIdfVersion}
+                  onChange={(e) => setEditEspIdfVersion(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="edit-rev-matter">ESP-Matter version</Label>
+                <Input
+                  id="edit-rev-matter"
+                  placeholder="v1.4"
+                  value={editEspMatterVersion}
+                  onChange={(e) => setEditEspMatterVersion(e.target.value)}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>

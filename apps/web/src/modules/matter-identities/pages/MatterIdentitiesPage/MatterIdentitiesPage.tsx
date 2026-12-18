@@ -9,7 +9,7 @@ import {
   type PaginatedResponse,
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2Icon, KeyIcon, PlusIcon, ShieldAlertIcon, ShieldOffIcon } from 'lucide-react';
+import { CheckCircle2Icon, KeyIcon, PencilIcon, PlusIcon, ShieldAlertIcon, ShieldOffIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/components/ui/dialog';
+import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
 import { TableEmptyState } from '@/shared/components/TableEmptyState';
@@ -36,6 +37,11 @@ export function MatterIdentitiesPage() {
   const [deviceId, setDeviceId] = useState('');
   const [issueTargetId, setIssueTargetId] = useState<string | null>(null);
   const [issueProvider, setIssueProvider] = useState<CredentialProfile>('mock');
+
+  const [editTarget, setEditTarget] = useState<MatterIdentityDto | null>(null);
+  const [editVendorId, setEditVendorId] = useState('');
+  const [editProductId, setEditProductId] = useState('');
+  const [editDeviceType, setEditDeviceType] = useState('');
 
   const identitiesQuery = useQuery({
     queryKey: ['matter-identities'],
@@ -109,9 +115,42 @@ export function MatterIdentitiesPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No identity selected');
+      }
+      const payload: Record<string, number> = {};
+      if (editVendorId.trim()) payload.vendorId = Number.parseInt(editVendorId, 10);
+      if (editProductId.trim()) payload.productId = Number.parseInt(editProductId, 10);
+      if (editDeviceType.trim()) payload.deviceType = Number.parseInt(editDeviceType, 10);
+      return adminFetch<MatterIdentityDto>(`/matter-identities/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['matter-identities'] });
+    },
+  });
+
+  const openEditDialog = (ident: MatterIdentityDto) => {
+    setEditTarget(ident);
+    setEditVendorId(ident.matter.vendorId !== null ? String(ident.matter.vendorId) : '');
+    setEditProductId(ident.matter.productId !== null ? String(ident.matter.productId) : '');
+    setEditDeviceType(ident.matter.deviceType !== null ? String(ident.matter.deviceType) : '');
+    updateMutation.reset();
+  };
+
   const handleRegisterSubmit = (event: FormEvent) => {
     event.preventDefault();
     registerMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   const identities = identitiesQuery.data?.items ?? [];
@@ -236,6 +275,10 @@ export function MatterIdentitiesPage() {
                         )}
                         {ident.current && ident.status !== 'revoked' && (
                           <Can capability="matter-identities:write">
+                            <Button type="button" size="sm" variant="outline" onClick={() => openEditDialog(ident)}>
+                              <PencilIcon data-icon="inline-start" />
+                              Edit
+                            </Button>
                             <Button
                               type="button"
                               size="sm"
@@ -399,6 +442,73 @@ export function MatterIdentitiesPage() {
               </Button>
             </DialogFooter>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Matter identity {editTarget?.id.slice(0, 8)}…</DialogTitle>
+            <DialogDescription>
+              Update decimal Matter Vendor ID, Product ID, and Device Type metadata. Hardware binding is immutable.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update Matter identity</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="edit-mi-vid">Vendor ID</Label>
+                <Input
+                  id="edit-mi-vid"
+                  type="number"
+                  min={1}
+                  max={65535}
+                  placeholder="65521"
+                  value={editVendorId}
+                  onChange={(e) => setEditVendorId(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="edit-mi-pid">Product ID</Label>
+                <Input
+                  id="edit-mi-pid"
+                  type="number"
+                  min={1}
+                  max={65535}
+                  placeholder="4096"
+                  value={editProductId}
+                  onChange={(e) => setEditProductId(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="edit-mi-dtype">Device type</Label>
+                <Input
+                  id="edit-mi-dtype"
+                  type="number"
+                  min={0}
+                  max={65535}
+                  placeholder="266"
+                  value={editDeviceType}
+                  onChange={(e) => setEditDeviceType(e.target.value)}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

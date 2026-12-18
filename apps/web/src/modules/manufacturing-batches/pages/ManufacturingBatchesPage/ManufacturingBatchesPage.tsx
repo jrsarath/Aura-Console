@@ -9,7 +9,7 @@ import {
   type ProductDto,
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusIcon, UploadIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon, UploadIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -42,6 +42,10 @@ export function ManufacturingBatchesPage() {
   const [importBatch, setImportBatch] = useState<ManufacturingBatchDto | null>(null);
   const [serialLines, setSerialLines] = useState('');
   const [dryRunResult, setDryRunResult] = useState<BulkImportDevicesResult | null>(null);
+
+  const [editTarget, setEditTarget] = useState<ManufacturingBatchDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editNotes, setEditNotes] = useState('');
 
   const productsQuery = useQuery({
     queryKey: ['products'],
@@ -84,6 +88,32 @@ export function ManufacturingBatchesPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No batch selected');
+      }
+      return adminFetch<ManufacturingBatchDto>(`/manufacturing-batches/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editName.trim(),
+          notes: editNotes.trim() || null,
+        }),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['manufacturing-batches'] });
+    },
+  });
+
+  const openEditDialog = (batch: ManufacturingBatchDto) => {
+    setEditTarget(batch);
+    setEditName(batch.name);
+    setEditNotes(batch.notes ?? '');
+    updateMutation.reset();
+  };
+
   const bulkImportMutation = useMutation({
     mutationFn: (vars: { batchId: string; dryRun: boolean; serials: (string | null)[] }) =>
       adminFetch<BulkImportDevicesResult>(
@@ -117,6 +147,11 @@ export function ManufacturingBatchesPage() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   return (
@@ -189,11 +224,15 @@ export function ManufacturingBatchesPage() {
                           </Can>
                         )}
                         <Can capability="manufacturing-batches:write">
+                          <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(batch)}>
+                            <PencilIcon data-icon="inline-start" />
+                            Edit
+                          </Button>
                           {nextStates.map((target) => (
                             <Button
                               key={target}
                               type="button"
-                              variant="outline"
+                              variant={target === 'cancelled' ? 'destructive' : 'outline'}
                               size="sm"
                               disabled={transitionMutation.isPending}
                               onClick={() => transitionMutation.mutate({ id: batch.id, status: target })}
@@ -355,6 +394,51 @@ export function ManufacturingBatchesPage() {
               Commit import
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit batch {editTarget?.code}</DialogTitle>
+            <DialogDescription>Batch code, product, and hardware revision are immutable.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update batch</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-batch-name">Name</Label>
+              <Input
+                id="edit-batch-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-batch-notes">Notes</Label>
+              <Input
+                id="edit-batch-notes"
+                placeholder="Optional manufacturing notes"
+                value={editNotes}
+                onChange={(e) => setEditNotes(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </div>

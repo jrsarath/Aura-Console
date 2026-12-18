@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797540745.2758281,
-    "seen": 1797540790.72667,
-    "ast_hash": "71f372be57c05e952949363acd047787",
+    "mtime": 1797542922.8445814,
+    "seen": 1797572787.1967402,
+    "ast_hash": "9eea6603ca9af10c90f2ef9763e2682f",
     "semantic_hash": ""
   },
   "apps/web/index.html": {
@@ -2226,9 +2226,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/layouts/AppShell/AppShell.tsx": {
-    "mtime": 1797541517.6319754,
-    "seen": 1797541543.786998,
-    "ast_hash": "09facc7ad668a39dfc7bb1d526b4589f",
+    "mtime": 1797541947.4902887,
+    "seen": 1797572787.1939578,
+    "ast_hash": "230a654d160589101d68835d602a1396",
     "semantic_hash": ""
   },
   "apps/web/src/app/layouts/AppShell/index.ts": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/pages/OverviewPage/OverviewPage.tsx": {
-    "mtime": 1797540640.4233408,
-    "seen": 1797540790.721898,
-    "ast_hash": "766626263eba787db6b1b67282fadbe2",
+    "mtime": 1797541796.7391496,
+    "seen": 1797572787.193978,
+    "ast_hash": "547c71e93530ba0affa6f51002602d91",
     "semantic_hash": ""
   },
   "apps/web/src/app/pages/OverviewPage/index.ts": {
@@ -2352,9 +2352,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/devices/pages/DeviceDetailPage/DeviceDetailPage.tsx": {
-    "mtime": 1797541147.664622,
-    "seen": 1797541167.3351989,
-    "ast_hash": "5a259f7e891d6ea4243fd72a888e9f1b",
+    "mtime": 1797572673.5759547,
+    "seen": 1797572787.1943161,
+    "ast_hash": "579ebffd2fd10a19f29523ddd21c74c3",
     "semantic_hash": ""
   },
   "apps/web/src/modules/devices/pages/DeviceDetailPage/index.ts": {
@@ -2442,9 +2442,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/firmware-releases/pages/FirmwareReleasesPage/FirmwareReleasesPage.tsx": {
-    "mtime": 1797541147.6655073,
-    "seen": 1797541167.3354769,
-    "ast_hash": "9bc3e3783e2231b43b679fafb356b7bb",
+    "mtime": 1797572673.5821023,
+    "seen": 1797572787.1945689,
+    "ast_hash": "b3a5962140b35984e3f460b06ce6f729",
     "semantic_hash": ""
   },
   "apps/web/src/modules/firmware-releases/pages/FirmwareReleasesPage/index.ts": {
@@ -2460,9 +2460,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/hardware-revisions/pages/HardwareRevisionsPage/HardwareRevisionsPage.tsx": {
-    "mtime": 1797541147.666308,
-    "seen": 1797541167.33553,
-    "ast_hash": "5ac84881251aa8775ee34bc91011b86d",
+    "mtime": 1797572612.8666222,
+    "seen": 1797572787.194609,
+    "ast_hash": "bda46e10ebed2997e78aecc6523dc58e",
     "semantic_hash": ""
   },
   "apps/web/src/modules/hardware-revisions/pages/HardwareRevisionsPage/index.ts": {
@@ -2478,9 +2478,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/label-templates/pages/LabelTemplatesPage/LabelTemplatesPage.tsx": {
-    "mtime": 1797541147.6664994,
-    "seen": 1797541167.335584,
-    "ast_hash": "09b7480d8268ccbbb19f57c2a5691377",
+    "mtime": 1797572720.897059,
+    "seen": 1797572787.194645,
+    "ast_hash": "ea5462e42e016721b2e70f5d236fb56c",
     "semantic_hash": ""
   },
   "apps/web/src/modules/label-templates/pages/LabelTemplatesPage/index.ts": {
@@ -2496,9 +2496,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/manufacturing-batches/pages/ManufacturingBatchesPage/ManufacturingBatchesPage.tsx": {
-    "mtime": 1797541147.6666946,
-    "seen": 1797541167.335639,
-    "ast_hash": "97120d685e9b43c2c344d2518e8dc145",
+    "mtime": 1797572640.5861366,
+    "seen": 1797572787.1946812,
+    "ast_hash": "7b013fa93b7b31413f5ee6b426b5c038",
     "semantic_hash": ""
   },
   "apps/web/src/modules/manufacturing-batches/pages/ManufacturingBatchesPage/index.ts": {
@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/manufacturing-profiles/pages/ManufacturingProfilesPage/ManufacturingProfilesPage.tsx": {
-    "mtime": 1797541147.6668632,
-    "seen": 1797541167.335694,
-    "ast_hash": "889fab3fc2248a66699c64dfc3b13f99",
+    "mtime": 1797572640.5782666,
+    "seen": 1797572787.194718,
+    "ast_hash": "4831b7b9117585671ce07779f1daabd1",
     "semantic_hash": ""
   },
   "apps/web/src/modules/manufacturing-profiles/pages/ManufacturingProfilesPage/index.ts": {
@@ -2532,9 +2532,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/matter-identities/pages/MatterIdentitiesPage/MatterIdentitiesPage.tsx": {
-    "mtime": 1797541147.667088,
-    "seen": 1797541167.3357491,
-    "ast_hash": "23cb852f749f517a2643794a212dbd9a",
+    "mtime": 1797572774.3072326,
+    "seen": 1797572787.194755,
+    "ast_hash": "6133b5d3afe278152a8fd1f3d9a0caf3",
     "semantic_hash": ""
   },
   "apps/web/src/modules/matter-identities/pages/MatterIdentitiesPage/index.ts": {
@@ -2568,9 +2568,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/products/pages/ProductsPage/ProductsPage.tsx": {
-    "mtime": 1797541147.6674821,
-    "seen": 1797541167.3358579,
-    "ast_hash": "bf65d6f3af15b461799c339a22c98cb4",
+    "mtime": 1797572612.8605022,
+    "seen": 1797572787.194844,
+    "ast_hash": "0fcec0fb6f3386e16c7781e4970bd2ed",
     "semantic_hash": ""
   },
   "apps/web/src/modules/products/pages/ProductsPage/index.ts": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/modules/users/pages/UsersPage/UsersPage.tsx": {
-    "mtime": 1797541147.6678846,
-    "seen": 1797541167.3360481,
-    "ast_hash": "8fe19118eb9f8ed3022fc419c7003074",
+    "mtime": 1797572749.2737005,
+    "seen": 1797572787.194983,
+    "ast_hash": "0e21db20caad11bae6be519a999e69f2",
     "semantic_hash": ""
   },
   "apps/web/src/modules/users/pages/UsersPage/index.ts": {
@@ -2877,6 +2877,30 @@
     "mtime": 1797541353.357124,
     "seen": 1797541543.7918022,
     "ast_hash": "a9bc11a34ee4da44bc321e74f92dc1d2",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/firmwares/index.ts": {
+    "mtime": 1797540021.6077404,
+    "seen": 1797572787.194589,
+    "ast_hash": "b012a884fd0c05ef65e0b763c88f6803",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/firmwares/pages/FirmwaresPage/FirmwaresPage.tsx": {
+    "mtime": 1797541147.6660922,
+    "seen": 1797572787.1945899,
+    "ast_hash": "572a7d1490386b9161dd11ca15c3345d",
+    "semantic_hash": ""
+  },
+  "apps/web/src/modules/firmwares/pages/FirmwaresPage/index.ts": {
+    "mtime": 1797540021.6075122,
+    "seen": 1797572787.194591,
+    "ast_hash": "af63c3bc2b2e907c8d3ce759ee960521",
+    "semantic_hash": ""
+  },
+  "assets/aura.svg": {
+    "mtime": 1797542158.8974032,
+    "seen": 1797572787.197004,
+    "ast_hash": "d423d50c3d42fb710f597a6f61fd2029",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

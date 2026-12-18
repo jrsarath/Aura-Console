@@ -7,12 +7,21 @@ import {
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
+import { PencilIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { IdentifierChip } from '@/shared/components/IdentifierChip';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { TableEmptyState } from '@/shared/components/TableEmptyState';
@@ -26,6 +35,8 @@ export function DeviceDetailPage() {
   const queryClient = useQueryClient();
   const [macInput, setMacInput] = useState('');
   const [efuseInput, setEfuseInput] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
+  const [editSerialNumber, setEditSerialNumber] = useState('');
 
   const deviceQuery = useQuery({
     queryKey: ['devices', deviceRef],
@@ -47,8 +58,10 @@ export function DeviceDetailPage() {
     onSuccess: () => {
       setMacInput('');
       setEfuseInput('');
+      setEditOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['devices', deviceRef] });
       void queryClient.invalidateQueries({ queryKey: ['devices', deviceRef, 'timeline'] });
+      void queryClient.invalidateQueries({ queryKey: ['devices'] });
     },
   });
 
@@ -77,23 +90,47 @@ export function DeviceDetailPage() {
     }
   };
 
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate({ serialNumber: editSerialNumber.trim() || null });
+  };
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <h1 className="font-mono text-2xl font-semibold tracking-tight">{device.publicDeviceId}</h1>
-          <Badge variant={device.status === 'retired' ? 'destructive' : 'secondary'}>{device.status}</Badge>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <h1 className="font-mono text-2xl font-semibold tracking-tight">{device.publicDeviceId}</h1>
+            <Badge variant={device.status === 'retired' ? 'destructive' : 'secondary'}>{device.status}</Badge>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <IdentifierChip kind="publicDeviceId" value={device.publicDeviceId} />
+            {device.serialNumber && <IdentifierChip kind="serial" value={device.serialNumber} />}
+            {device.hardwareIdentity.macAddress && (
+              <IdentifierChip kind="mac" value={device.hardwareIdentity.macAddress} />
+            )}
+            {device.hardwareIdentity.efuseId && (
+              <IdentifierChip kind="efuse" value={device.hardwareIdentity.efuseId} />
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <IdentifierChip kind="publicDeviceId" value={device.publicDeviceId} />
-          {device.serialNumber && <IdentifierChip kind="serial" value={device.serialNumber} />}
-          {device.hardwareIdentity.macAddress && (
-            <IdentifierChip kind="mac" value={device.hardwareIdentity.macAddress} />
-          )}
-          {device.hardwareIdentity.efuseId && (
-            <IdentifierChip kind="efuse" value={device.hardwareIdentity.efuseId} />
-          )}
-        </div>
+        {device.status !== 'retired' && (
+          <Can capability="devices:write">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setEditSerialNumber(device.serialNumber ?? '');
+                updateMutation.reset();
+                setEditOpen(true);
+              }}
+            >
+              <PencilIcon data-icon="inline-start" />
+              Edit unit
+            </Button>
+          </Can>
+        )}
       </header>
 
       {updateMutation.isError && (
@@ -254,6 +291,45 @@ export function DeviceDetailPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit device {device.publicDeviceId}</DialogTitle>
+            <DialogDescription>
+              Public ID, product, and hardware revision are immutable. Retire the unit via Lifecycle controls instead of
+              deleting.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update device</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-device-serial">Serial number</Label>
+              <Input
+                id="edit-device-serial"
+                placeholder="SN-0001"
+                value={editSerialNumber}
+                onChange={(e) => setEditSerialNumber(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

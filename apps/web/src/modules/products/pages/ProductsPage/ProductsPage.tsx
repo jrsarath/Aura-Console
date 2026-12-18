@@ -1,6 +1,6 @@
 import type { PaginatedResponse, ProductDto, ProductStatus } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -28,6 +28,11 @@ export function ProductsPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [matterVendorId, setMatterVendorId] = useState('');
+
+  const [editTarget, setEditTarget] = useState<ProductDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editMatterVendorId, setEditMatterVendorId] = useState('');
 
   const productsQuery = useQuery({
     queryKey: ['products'],
@@ -66,9 +71,42 @@ export function ProductsPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No product selected');
+      }
+      return adminFetch<ProductDto>(`/products/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editName.trim(),
+          description: editDescription.trim() || null,
+          matterVendorId: editMatterVendorId.trim() ? Number.parseInt(editMatterVendorId, 10) : null,
+        }),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['products'] });
+    },
+  });
+
+  const openEditDialog = (product: ProductDto) => {
+    setEditTarget(product);
+    setEditName(product.name);
+    setEditDescription(product.description ?? '');
+    setEditMatterVendorId(product.matterVendorId !== null ? String(product.matterVendorId) : '');
+    updateMutation.reset();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   return (
@@ -77,7 +115,8 @@ export function ProductsPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
           <p className="text-sm text-muted-foreground">
-            Product codes and slugs are permanently reserved and immutable after creation.
+            Product codes and slugs are immutable after creation; deactivate instead of deleting to preserve device and
+            firmware history.
           </p>
         </div>
         <Can capability="products:write">
@@ -102,7 +141,7 @@ export function ProductsPage() {
                 <TableHead>Slug</TableHead>
                 <TableHead>Matter VID</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -128,20 +167,26 @@ export function ProductsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <Can capability="products:write">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={statusMutation.isPending}
-                        onClick={() =>
-                          statusMutation.mutate({
-                            id: product.id,
-                            status: product.status === 'active' ? 'inactive' : 'active',
-                          })
-                        }
-                      >
-                        {product.status === 'active' ? 'Deactivate' : 'Activate'}
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(product)}>
+                          <PencilIcon data-icon="inline-start" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={product.status === 'active' ? 'destructive' : 'outline'}
+                          size="sm"
+                          disabled={statusMutation.isPending}
+                          onClick={() =>
+                            statusMutation.mutate({
+                              id: product.id,
+                              status: product.status === 'active' ? 'inactive' : 'active',
+                            })
+                          }
+                        >
+                          {product.status === 'active' ? 'Deactivate' : 'Activate'}
+                        </Button>
+                      </div>
                     </Can>
                   </TableCell>
                 </TableRow>
@@ -209,6 +254,64 @@ export function ProductsPage() {
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending ? 'Creating…' : 'Create product'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit product {editTarget?.code}</DialogTitle>
+            <DialogDescription>
+              Code ({editTarget?.code}) and slug ({editTarget?.slug}) are immutable.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update product</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prod-name">Name</Label>
+              <Input
+                id="edit-prod-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prod-vid">Matter Vendor ID (decimal, optional)</Label>
+              <Input
+                id="edit-prod-vid"
+                type="number"
+                min={1}
+                max={65535}
+                placeholder="65521"
+                value={editMatterVendorId}
+                onChange={(e) => setEditMatterVendorId(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prod-desc">Description</Label>
+              <Input
+                id="edit-prod-desc"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>

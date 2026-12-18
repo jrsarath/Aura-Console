@@ -7,7 +7,7 @@ import {
   type ProductDto,
 } from '@aura/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PlusIcon } from 'lucide-react';
+import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Badge } from '@/shared/components/ui/badge';
@@ -37,6 +37,12 @@ export function ManufacturingProfilesPage() {
   const [name, setName] = useState('');
   const [provisioningProvider, setProvisioningProvider] = useState('esp-matter');
   const [credentialProfile, setCredentialProfile] = useState<CredentialProfile>('development');
+
+  const [editTarget, setEditTarget] = useState<ManufacturingProfileDto | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editProvisioningProvider, setEditProvisioningProvider] = useState('');
+  const [editCredentialProfile, setEditCredentialProfile] = useState<CredentialProfile>('development');
 
   const productsQuery = useQuery({
     queryKey: ['products'],
@@ -73,9 +79,58 @@ export function ManufacturingProfilesPage() {
     },
   });
 
+  const toggleMutation = useMutation({
+    mutationFn: (vars: { id: string; active: boolean }) =>
+      adminFetch<ManufacturingProfileDto>(`/manufacturing-profiles/${vars.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: vars.active }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['manufacturing-profiles'] });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: () => {
+      if (!editTarget) {
+        throw new Error('No profile selected');
+      }
+      return adminFetch<ManufacturingProfileDto>(`/manufacturing-profiles/${editTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editName.trim(),
+          description: editDescription.trim() || null,
+          provisioningProvider: editProvisioningProvider.trim() || null,
+          espMatter: {
+            ...editTarget.espMatter,
+            credentialProfile: editCredentialProfile,
+          },
+        }),
+      });
+    },
+    onSuccess: () => {
+      setEditTarget(null);
+      void queryClient.invalidateQueries({ queryKey: ['manufacturing-profiles'] });
+    },
+  });
+
+  const openEditDialog = (profile: ManufacturingProfileDto) => {
+    setEditTarget(profile);
+    setEditName(profile.name);
+    setEditDescription(profile.description ?? '');
+    setEditProvisioningProvider(profile.provisioningProvider ?? '');
+    setEditCredentialProfile(profile.espMatter?.credentialProfile ?? 'development');
+    updateMutation.reset();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     createMutation.mutate();
+  };
+
+  const handleEditSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    updateMutation.mutate();
   };
 
   return (
@@ -108,12 +163,13 @@ export function ManufacturingProfilesPage() {
                 <TableHead>Provider</TableHead>
                 <TableHead>Credential profile</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(profilesQuery.data?.items ?? []).length === 0 ? (
                 <TableEmptyState
-                  colSpan={4}
+                  colSpan={5}
                   title="No manufacturing profiles yet"
                   description="Define a profile linking product, hardware revision, and provisioning settings."
                 />
@@ -129,6 +185,25 @@ export function ManufacturingProfilesPage() {
                     <Badge variant={profile.active ? 'default' : 'secondary'}>
                       {profile.active ? 'active' : 'inactive'}
                     </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Can capability="manufacturing-profiles:write">
+                      <div className="flex justify-end gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => openEditDialog(profile)}>
+                          <PencilIcon data-icon="inline-start" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant={profile.active ? 'destructive' : 'outline'}
+                          size="sm"
+                          disabled={toggleMutation.isPending}
+                          onClick={() => toggleMutation.mutate({ id: profile.id, active: !profile.active })}
+                        >
+                          {profile.active ? 'Deactivate' : 'Activate'}
+                        </Button>
+                      </div>
+                    </Can>
                   </TableCell>
                 </TableRow>
               ))
@@ -231,6 +306,78 @@ export function ManufacturingProfilesPage() {
               </Button>
               <Button type="submit" disabled={!productId || !hardwareRevisionId || createMutation.isPending}>
                 {createMutation.isPending ? 'Creating…' : 'Create profile'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editTarget !== null} onOpenChange={(next) => (!next ? setEditTarget(null) : undefined)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit manufacturing profile</DialogTitle>
+            <DialogDescription>Product and hardware revision bindings are immutable.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="flex flex-col gap-4">
+            {updateMutation.isError && (
+              <Alert variant="destructive">
+                <AlertTitle>Unable to update profile</AlertTitle>
+                <AlertDescription>
+                  {updateMutation.error instanceof ApiError ? updateMutation.error.message : 'Update failed.'}
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prof-name">Profile name</Label>
+              <Input
+                id="edit-prof-name"
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prof-desc">Description</Label>
+              <Input
+                id="edit-prof-desc"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="edit-prof-provider">Provisioning provider</Label>
+              <Input
+                id="edit-prof-provider"
+                value={editProvisioningProvider}
+                onChange={(e) => setEditProvisioningProvider(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>ESP-Matter credential profile</Label>
+              <Select
+                value={editCredentialProfile}
+                onValueChange={(val) => setEditCredentialProfile(val as CredentialProfile)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {CREDENTIAL_PROFILES.map((cp) => (
+                      <SelectItem key={cp} value={cp}>
+                        {cp}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditTarget(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? 'Saving…' : 'Save changes'}
               </Button>
             </DialogFooter>
           </form>
